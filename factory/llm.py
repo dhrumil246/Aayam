@@ -11,6 +11,8 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
@@ -23,6 +25,12 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+
+# Providers spoken to over the OpenAI-compatible chat API with stdlib HTTP (no SDK).
+# FACTORY_BASE_URL overrides the URL, e.g. Gemini's
+# https://generativelanguage.googleapis.com/v1beta/openai for "openai-compatible".
+OPENAI_COMPATIBLE = {"groq": "https://api.groq.com/openai/v1", "openai-compatible": None}
+RATE_LIMIT_RETRIES = 5
 
 
 class OfflineCacheMiss(RuntimeError):
@@ -38,7 +46,10 @@ def _runs() -> Path:
 
 
 def _usd(model: str, in_tokens: int, out_tokens: int) -> float:
-    pin, pout = PRICES.get(model, PRICES[DEFAULT_MODEL])
+    # Unknown Anthropic models are priced as the default; other providers' unknown
+    # models are free-tier by assumption and cost 0.
+    is_anthropic = os.environ.get("FACTORY_PROVIDER", "anthropic") == "anthropic"
+    pin, pout = PRICES.get(model) or (PRICES[DEFAULT_MODEL] if is_anthropic else (0.0, 0.0))
     return (in_tokens * pin + out_tokens * pout) / 1_000_000
 
 
@@ -53,6 +64,8 @@ def _spent(pair_id: str) -> float:
 def _call(prompt: str, model: str) -> tuple[str, int, int]:
     """Provider call. Returns (text, input_tokens, output_tokens)."""
     provider = os.environ.get("FACTORY_PROVIDER", "anthropic")
+    if provider in OPENAI_COMPATIBLE:
+        return _call_openai_compatible(prompt, model, os.environ.get("FACTORY_BASE_URL") or OPENAI_COMPATIBLE[provider])
     if provider != "anthropic":
         raise NotImplementedError(f"provider {provider!r} not wired yet; add it here only")
     import anthropic
@@ -71,6 +84,29 @@ def _call(prompt: str, model: str) -> tuple[str, int, int]:
         raise RuntimeError(f"model refused: {getattr(resp.stop_details, 'category', None)}")
     text = "".join(b.text for b in resp.content if b.type == "text")
     return text, resp.usage.input_tokens, resp.usage.output_tokens
+
+
+def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[str, int, int]:
+    """POST /chat/completions; on HTTP 429 wait (Retry-After, else backoff) and retry."""
+    if not base:
+        raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
+    req = urllib.request.Request(
+        f"{base.rstrip('/')}/chat/completions", method="POST",
+        data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}]}).encode(),
+        # A non-default User-Agent: some providers' CDNs block urllib's.
+        headers={"Authorization": f"Bearer {os.environ.get('FACTORY_API_KEY', '')}",
+                 "Content-Type": "application/json", "User-Agent": "aayam-factory"})
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                data = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == RATE_LIMIT_RETRIES:
+                raise RuntimeError(f"{base} returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
+            time.sleep(float(e.headers.get("retry-after") or 5 * 2 ** attempt))
+    usage = data.get("usage") or {}
+    return data["choices"][0]["message"]["content"] or "", usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
 
 
 def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None = None,

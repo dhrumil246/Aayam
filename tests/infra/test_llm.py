@@ -76,3 +76,47 @@ def test_load_prompt(tmp_path, monkeypatch):
 def test_live_smoke(tmp_path, monkeypatch):
     monkeypatch.setenv("FACTORY_RUNS", str(tmp_path))
     assert "4" in llm.llm("What is 2+2? Reply with the digit only.", role="smoke")
+
+
+class _Resp:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, *a):
+        return json.dumps(self.body).encode()
+
+
+def test_groq_openai_compatible_call(monkeypatch):
+    import urllib.error
+    monkeypatch.setenv("FACTORY_PROVIDER", "groq")
+    monkeypatch.setenv("FACTORY_API_KEY", "k")
+    monkeypatch.delenv("FACTORY_BASE_URL", raising=False)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    seen = []
+
+    def urlopen(req, timeout):
+        seen.append(req)
+        if len(seen) == 1:  # first try is rate-limited
+            raise urllib.error.HTTPError(req.full_url, 429, "slow down", {"retry-after": "1"}, None)
+        return _Resp({"choices": [{"message": {"content": "hi"}}], "usage": {"prompt_tokens": 3, "completion_tokens": 1}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    assert llm._call("p", "some-model") == ("hi", 3, 1)
+    req = seen[-1]
+    assert req.full_url == "https://api.groq.com/openai/v1/chat/completions"
+    assert req.get_header("Authorization") == "Bearer k"
+    assert json.loads(req.data) == {"model": "some-model", "messages": [{"role": "user", "content": "p"}]}
+    assert llm._usd("some-model", 10**6, 10**6) == 0.0  # unknown non-Anthropic models are free-tier
+
+
+def test_openai_compatible_needs_base_url(monkeypatch):
+    monkeypatch.setenv("FACTORY_PROVIDER", "openai-compatible")
+    monkeypatch.delenv("FACTORY_BASE_URL", raising=False)
+    with pytest.raises(RuntimeError, match="FACTORY_BASE_URL"):
+        llm._call("p", "m")

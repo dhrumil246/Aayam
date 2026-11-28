@@ -66,6 +66,6 @@ def test_golden_pair_one_model(pair, tmp_path, monkeypatch):
     """Real run: blind-solve both golden tickets with one model and score them."""
     import os
     monkeypatch.setenv("FACTORY_RUNS", str(tmp_path / "runs"))
-    result = sensitivity.sensitivity([pair], os.environ.get("FACTORY_MODEL_SOLVER", "claude-sonnet-5-5"))
+    result = sensitivity.sensitivity([pair], os.environ.get("FACTORY_MODEL_SOLVER") or os.environ.get("FACTORY_MODEL_DEFAULT", "claude-sonnet-5-5"))
     print(result["rates"], result["pairs"][0]["label"])
     assert result["pairs"][0]["label"] in {"diagonal", "same_outcome", "shared_fail", "both_pass", "pivot_miss"}
