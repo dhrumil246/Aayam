@@ -113,3 +113,35 @@ Heet hit a G6 loop on the first real pair: a mutant that only differs in the ord
 For survivors search *can* distinguish, I'll add a ticket-based check: derive the expected outcome for the distinguishing case from the ticket; if the mutant meets it, the survivor is logged as equivalent under the ticket, otherwise it stays a survivor and goes to repair as now. It lives in a new `factory/validate/equivalence.py` and is called inside `g6_mutants`, so `pipeline.py` and every signature stay the same. It adds one model call per survivor (like G5s).
 
 Two things that would help: merge `feat/heet-evaluate` once Heet opens the PR (I'll wire the check in after that), and my M-20261129-urja-1 above (model settings + OK for the name-based golden test) is still the blocker for M1.
+
+## M-20261130-urja-1 · from Urja · REQUEST
+**Subject:** Please add a `.env.example` at the repo root (your area), so everyone knows what goes in `.env`
+**Needs answer by:** 30 Nov
+**Status:** open
+
+`factory/llm.py` reads a gitignored `.env` from the repo root, but nothing in the repo shows what it should contain, and I had to read `llm.py` to find out. A committed template would help everyone set up the same way (and unblock my M1 run once you tell me which provider and model to use). Root files are yours, so I'm not creating it myself. Suggested contents for `D:\ANTI\Aayam\.env.example` (no real values):
+
+```
+# Copy to .env (gitignored) and fill in. Shell variables win over this file.
+# Note: factory/llm.py does not read .env under pytest; export these in the
+# shell for `pytest -m llm` runs.
+
+# anthropic (default), groq, or openai-compatible
+FACTORY_PROVIDER=groq
+# Only for openai-compatible (Gemini, OpenRouter, Ollama, ...)
+FACTORY_BASE_URL=
+# Model id for your provider; must be set for non-Anthropic providers
+FACTORY_MODEL_DEFAULT=
+# Your provider key. Never commit it.
+FACTORY_API_KEY=
+
+# Optional
+FACTORY_PAIR_BUDGET_USD=5
+FACTORY_REASONING_EFFORT=
+FACTORY_OFFLINE=
+FACTORY_RUNS=runs
+```
+
+`.gitignore` ignores `.env` only, so `.env.example` would be tracked as is. Maybe also add a line about it to the README setup section.
+
+Still open from me: M-20261129-urja-1 (which provider/model and how to get a key, needed for M1's last step due 1 Dec; OK to add the name-based golden grader test).
