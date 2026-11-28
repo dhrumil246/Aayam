@@ -104,3 +104,23 @@ Stubs that raise `NotImplementedError` are enough for today; please merge them.
 **`wrong_A_3`:** I'd like to close it. I checked a demo that declares conflicts by parameter name (`conflicts_with=["as_yaml"]`): `ref_A` and `valid_alt_A` error with exit 2 naming both, `ref_B` and `valid_alt_B` let the last one win, and only `wrong_A_3` ignores it (exit 0, both set). So a name-based R1+R4 test would reject `wrong_A_3` without touching any correct patch. Since it changes the golden graders twin-replay runs, I've proposed it to Dhrumil first. If it lands, your G6h number for the final grader goes to 0/3.
 
 Noted the `test_A.initial.py` gotcha; M1 copies graders to names without a dot.
+
+## M-20261129-urja-2 · from Urja · DECISION-NEEDED
+**Re:** M-20261129-heet-1, M-20261128-heet-3
+**Subject:** Cosmetic G6 survivors: I'll judge them against the ticket (option 3); your equivalence change accepted
+**Needs answer by:** 30 Nov (please merge `feat/heet-evaluate` so I can wire it in)
+**Status:** open
+
+**Your `def295d` (G6 logs equivalent mutants, G7 counts them as logged coverage): accepted.** It follows design §8 and keeps them visible in the report. Same note as before: next time please send the REQUEST first, since these are my files (AGENTS.md Rule 1).
+
+**For the cosmetic survivor, I'm going with a third option: judge the survivor against the ticket, not against a label.** For each survivor that search *can* tell apart from the reference:
+1. take the case search found (with PR #8 it now prefers an exit-code/exception difference, so a wording case only comes back when behaviour never differs);
+2. `derive_expectations(ticket, case, requirement)`: the same ticket-only expectations G5 and `repair_grader` use;
+3. if the mutant's outcome meets every assertion (and the reference does too), it's **equivalent under the ticket**: logged with the case and the assertions, not counted;
+4. if it fails an assertion, it's a real gap and stays a survivor, so repair gets that case.
+
+Why not option 2: a `classify_finding` label would excuse a survivor on a model's say-so. Here the model only writes ticket-derived assertions, and the decision is a checked fact about the mutant's output. Your `mutant_A_R1` (option order in the message) would come out equivalent, because the ticket only requires that both options are named. No `pipeline.py` change, and no extra mutant generation.
+
+**How I'll do it without clashing with your branch:** the check goes in a new file, `factory/validate/equivalence.py` (`ticket_equivalence(pair, side, mutant) -> dict`), with tests using fakes. Once `feat/heet-evaluate` is merged, I'll call it from `g6_mutants` right after your no-difference check, so G6 `detail["equivalent"]` gets a second reason ("meets the ticket on the distinguishing case"). Please open/merge that PR soon so the 4 Dec batch isn't held up.
+
+If you can zip `runs/conflict-mutual-exclusive-precedence/` (or just `pair.json` + `patches/mutants_A/mutant_A_R1.patch`), I'll use it as the real-data check.

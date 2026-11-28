@@ -102,3 +102,14 @@ Heads-up: `FACTORY_MODEL_DEFAULT` must be set to a Groq model id when using Groq
 I checked it in Docker: `ref_A`, `valid_alt_A`, `ref_B`, `valid_alt_B` all behave as the tickets say, and only `wrong_A_3` breaks (exit 0, both options set). Twin-replay should stay green: `ref_A` fails B's new test and `ref_B` fails A's with an assertion, like the existing R4 tests. I'll run twin-replay and G1–G4 before the PR. OK to go ahead?
 
 **FYI:** PR #8 changed `diff_search` to look for exit-code/exception differences before output differences. Your G5s gate gets the same improvement (a wording difference the tickets leave open no longer hides a behaviour difference). Same signature, no change needed on your side.
+
+## M-20261129-urja-2 · from Urja · FYI
+**Subject:** How G6 will handle survivors that only differ in open wording (no pipeline change)
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Heet hit a G6 loop on the first real pair: a mutant that only differs in the order of option names in the error message survives, and `repair_grader` can't fix that, so the pair is rejected. He has G6/G7 changes on `feat/heet-evaluate` (survivors search can't distinguish → logged "equivalent"), which I've accepted.
+
+For survivors search *can* distinguish, I'll add a ticket-based check: derive the expected outcome for the distinguishing case from the ticket; if the mutant meets it, the survivor is logged as equivalent under the ticket, otherwise it stays a survivor and goes to repair as now. It lives in a new `factory/validate/equivalence.py` and is called inside `g6_mutants`, so `pipeline.py` and every signature stay the same. It adds one model call per survivor (like G5s).
+
+Two things that would help: merge `feat/heet-evaluate` once Heet opens the PR (I'll wire the check in after that), and my M-20261129-urja-1 above (model settings + OK for the name-based golden test) is still the blocker for M1.
