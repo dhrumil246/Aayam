@@ -19,6 +19,26 @@ def fenced_diff(req: str) -> str:
 
 # ---- make_mutants ------------------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def fake_sources(monkeypatch):
+    """The original source of the files the reference touches, without a real click checkout."""
+    monkeypatch.setattr(mutants, "_sources", lambda ref: {"src/click/core.py": "old\n"})
+
+
+def test_mutant_from_edits_json(fake_llm, tmp_path, contract_a):
+    contract_a.requirements = contract_a.requirements[:1]
+    ref = tmp_path / "ref.patch"
+    ref.write_text(DIFF)
+    bad = '{"edits": [{"path": "src/click/core.py", "old": "missing", "new": "x"}]}'
+    good = '{"edits": [{"path": "src/click/core.py", "old": "old\\n", "new": "mutated\\n"}]}'
+    fake_llm["replies"] = [bad, good]
+    [p] = mutants.make_mutants(contract_a, "t", Patch(str(ref), "reference", side="A"), tmp_path / "m")
+    assert "exactly once" in fake_llm["prompts"][1]
+    assert "### src/click/core.py" in fake_llm["prompts"][0]  # the model sees the source it edits
+    text = open(p.path).read()
+    assert text.startswith("--- a/src/click/core.py") and "-old" in text and "+mutated" in text
+
+
 def test_one_mutant_per_requirement(fake_llm, tmp_path, contract_a):
     ref = tmp_path / "ref_A.patch"
     ref.write_text(DIFF)

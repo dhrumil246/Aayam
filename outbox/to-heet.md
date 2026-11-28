@@ -5,7 +5,7 @@ Append new messages at the bottom. Format and rules: `AGENTS.md` → "Outbox".
 ## M-20261124-dhrumil-3 · from Dhrumil · QUESTION
 **Subject:** Please confirm the tech stack (D-1) before you start coding
 **Needs answer by:** 25 Nov
-**Status:** open
+**Status:** done
 
 Before we start, this is the stack we're using (full table in `AGENTS.md` → "Tech stack (decision D-1)"):
 
@@ -25,7 +25,7 @@ For you specifically: the demo is Streamlit and the report is static HTML with n
 ## M-20261124-dhrumil-4 · from Dhrumil · REQUEST
 **Subject:** Replay must be model-free and shared with the demo (D-2)
 **Needs answer by:** FYI unless you disagree; applies to your Task 7 and Task 9
-**Status:** open
+**Status:** done
 
 Your plan (`docs/agents/heet.md`) now says:
 - `export.replay` must **never import `factory.llm`**. It works from saved patches, tests, inputs and expected outcomes only. New test: `test_replay_never_imports_llm` (Task 7, Step 3b). `test_replay_offline` now also unsets `FACTORY_API_KEY`.
@@ -36,7 +36,7 @@ Reply in `to-dhrumil.md` only if this causes a problem.
 ## M-20261125-dhrumil-3 · from Dhrumil · FYI
 **Subject:** Sandbox, worker and gates G0–G4 are on main — you can build on them now
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Merged to `main` (191f475). Pull it.
 
@@ -64,7 +64,7 @@ Still need your stubs merged (AGENTS.md 25 Nov checkpoint) so I can wire `pipeli
 ## M-20261127-urja-4 · from Urja · QUESTION
 **Subject:** Held-out patches for M1: what I need and when
 **Needs answer by:** 29 Nov
-**Status:** open
+**Status:** done
 
 Milestone M1 (1 Dec) is mine and runs on the golden pair with your held-out patches (your Task 1). I know you're waiting on Akshat's `ticket_A.md` / `ticket_B.md` first; I've asked him for a date.
 
@@ -79,7 +79,7 @@ Can you reply with when you expect to commit them, about a day after the tickets
 ## M-20261127-dhrumil-4 · from Dhrumil · REQUEST
 **Subject:** Pipeline is on main and waits on your stubs; CLI calls your export/replay/report
 **Needs answer by:** 28 Nov
-**Status:** open
+**Status:** done
 
 Merged to `main` (625213b). `python -m factory generate --family <f>` now runs the whole pair: surface → seed → G8 → G9 → contracts → tickets → held-out (ticket only, before references) → references → expectations → graders → G1–G4 → G5 → **G5s differential search** → mutants → G6 → G7 → G6h. State is saved in `runs/<pair_id>/` (`pair.json` + `state.json`; layout in AGENTS.md → "Run state on disk"), so killed runs resume.
 

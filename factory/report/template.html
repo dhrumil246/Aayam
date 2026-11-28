@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin-ticket evidence report</title>
+<style>
+  :root { --fg: #1d232b; --muted: #5d6874; --line: #d8dde3; --bg: #ffffff; --panel: #f5f7f9;
+          --ok: #1a7f37; --bad: #b42318; --draft: #8a94a0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e6e9ed; --muted: #9aa5b1; --line: #36404b; --bg: #15191e; --panel: #1d232a;
+            --ok: #4ac26b; --bad: #ff7b72; --draft: #6b7580; }
+  }
+  body { margin: 0 auto; max-width: 1100px; padding: 24px 16px 64px; background: var(--bg); color: var(--fg);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 36px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .headline { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stat { flex: 1 1 200px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .stat b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code, pre { font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  pre { background: var(--panel); padding: 8px; border-radius: 6px; white-space: pre-wrap; margin: 0; }
+  .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  tr.draft td { color: var(--draft); }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Twin-ticket evidence report</h1>
+<p class="sub">$subtitle</p>
+$body
+</body>
+</html>

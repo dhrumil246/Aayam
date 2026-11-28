@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from factory import adapter_click, sandbox, worker
+from factory.evaluate.solver import edits_from_reply, to_diff
 from factory.llm import llm, llm_json, load_prompt
 from factory.schema import Contract, Patch, RepoPin
 
@@ -15,6 +16,15 @@ def _extract_diff(text: str) -> str:
     m = re.search(r"```(?:diff|patch)?\s*\n(.*?)```", text, re.S)
     diff = m.group(1) if m else text
     return diff.strip() + "\n"
+
+
+def _reply_diff(text: str, files: dict[str, str]) -> str:
+    """Search/replace edits (preferred) built into a diff by difflib; a plain diff reply still works.
+
+    Raises ValueError when the edits don't match the source exactly.
+    """
+    edits = edits_from_reply(text)
+    return _extract_diff(text) if edits is None else to_diff(files, edits)
 
 
 def _touched_paths(diff: str) -> list[str]:
@@ -82,8 +92,12 @@ def write_reference(contract: Contract, ticket: str, pin: RepoPin, out: Path) ->
             files_content=files_content,
             feedback=feedback,
         )
-        diff = _extract_diff(llm(prompt, role="reference", pair_id=contract.pair_id))
-        err = _verify_diff(diff, contract, pin, out)
+        try:
+            diff = _reply_diff(llm(prompt, role="reference", pair_id=contract.pair_id), files)
+        except ValueError as e:
+            diff, err = "", f"Edits could not be applied: {e}"
+        else:
+            err = _verify_diff(diff, contract, pin, out)
         if err is None:
             return Patch(path=str(out), kind="reference", side=contract.side)
         last_err = err
@@ -108,8 +122,12 @@ def repair_reference(contract: Contract, ticket: str, pin: RepoPin, patch: Patch
             failure=cur_failure,
             files_content=files_content,
         )
-        diff = _extract_diff(llm(prompt, role="repair_reference", pair_id=contract.pair_id))
-        err = _verify_diff(diff, contract, pin, out)
+        try:
+            diff = _reply_diff(llm(prompt, role="repair_reference", pair_id=contract.pair_id), files)
+        except ValueError as e:
+            diff, err = prev_diff, f"Edits could not be applied: {e}"
+        else:
+            err = _verify_diff(diff, contract, pin, out)
         if err is None:
             return Patch(path=str(out), kind="reference", side=contract.side)
         prev_diff = diff

@@ -160,10 +160,14 @@ def write_contracts(seed: Seed, surface: str) -> tuple[Contract, Contract]:
             feedback=feedback,
         )
         raw = llm_json(prompt, role="contracts", pair_id=seed.pair_id)
-        a = _build(Contract, raw["A"])
-        b = _build(Contract, raw["B"])
-        last_errors = validate_contracts(a, b)
-        if not last_errors:
-            return a, b
+        try:
+            a = _build(Contract, raw["A"])
+            b = _build(Contract, raw["B"])
+        except (KeyError, TypeError) as exc:  # wrong or missing field names: retry with feedback
+            last_errors = [f"reply does not match the contract JSON shape: {exc!r}"]
+        else:
+            last_errors = validate_contracts(a, b)
+            if not last_errors:
+                return a, b
         feedback = "Previous attempt failed validation with:\n" + "\n".join(f"- {e}" for e in last_errors)
     raise ValueError("invalid contracts after retries: " + "; ".join(last_errors))
