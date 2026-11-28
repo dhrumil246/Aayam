@@ -6,6 +6,11 @@
 3. The repaired grader rejects the wrong patch and still accepts Heet's valid
    alternative (and ref_A).
 
+M1 uses wrong_A_1 (order bug) and wrong_A_2 (error names neither option).
+wrong_A_3 is left out on purpose: its defect only shows when conflicts are
+declared by parameter name, which the golden demo app never does, so no
+search over that app can find it (a G6h finding, see heldout/notes.md).
+
 Skipped until Heet's held-out patches are in fixtures/golden/heldout/. Steps 1
 and 2's search need Docker only; the repair needs a model key (llm marker).
 Run artefacts go to runs/m1/ (gitignored); copy the summary into docs/m1.md.
@@ -27,7 +32,7 @@ from factory.validate.search import diff_search
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
 HELDOUT = GOLDEN / "heldout"
 WEAK = GOLDEN / "graders" / "test_A_weak.py"
-WRONG = sorted(HELDOUT.glob("wrong_A_*.patch")) if HELDOUT.exists() else []
+WRONG = [p for p in (HELDOUT / "wrong_A_1.patch", HELDOUT / "wrong_A_2.patch") if p.exists()]
 VALID_ALT = HELDOUT / "valid_alt_A.patch"
 OUT = Path("runs") / "m1"
 
@@ -57,9 +62,9 @@ def weak_results():
     return {p.name: run_tests(p, WEAK) for p in WRONG}
 
 
-def test_m1_before_weak_grader_accepts_a_wrong_patch(weak_results):
-    accepted_by_weak = [name for name, run in weak_results.items() if accepted(run)]
-    assert accepted_by_weak, {n: r.failed for n, r in weak_results.items()}
+def test_m1_before_weak_grader_accepts_the_wrong_patches(weak_results):
+    assert weak_results and all(accepted(r) for r in weak_results.values()), \
+        {n: r.failed for n, r in weak_results.items()}
 
 
 def test_m1_weak_grader_still_accepts_correct_patches():
@@ -67,13 +72,21 @@ def test_m1_weak_grader_still_accepts_correct_patches():
     assert accepted(run_tests(VALID_ALT, WEAK))
 
 
-def test_m1_search_finds_a_small_case(weak_results):
+def test_m1_search_finds_each_bug():
     c = contract_a()
-    for name, run in weak_results.items():
-        if accepted(run):
-            [finding] = diff_search(PIN, str(GOLDEN / "ref_A.patch"), str(HELDOUT / name), c.demo_app, c.grammar)
-            assert len(finding.invocation.argv) <= c.grammar.get("max_tokens", 6)
-            assert finding.replayed_fresh
+    ref = str(GOLDEN / "ref_A.patch")
+    found = {p.name: diff_search(PIN, ref, str(p), c.demo_app, c.grammar) for p in WRONG}
+    for name, findings in found.items():
+        [f] = findings
+        assert f.replayed_fresh and len(f.invocation.argv) <= c.grammar.get("max_tokens", 6)
+    if "wrong_A_1.patch" in found:  # order bug: behaviour differs on the reversed order
+        [f] = found["wrong_A_1.patch"]
+        assert f.invocation.argv == ["--yaml", "--json"]
+        assert (f.outcome_a.exit_code, f.outcome_b.exit_code) == (2, 0)
+    if "wrong_A_2.patch" in found:  # same exit code; the message doesn't name the options
+        [f] = found["wrong_A_2.patch"]
+        assert sorted(f.invocation.argv) == ["--json", "--yaml"]
+        assert "--yaml" not in f.outcome_b.output
 
 
 @pytest.mark.llm

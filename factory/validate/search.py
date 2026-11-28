@@ -76,27 +76,48 @@ def same_outcome(a: Outcome, b: Outcome) -> bool:
             and _norm(a.output) == _norm(b.output))
 
 
+def same_behaviour(a: Outcome, b: Outcome) -> bool:
+    """Same exit code and exception type; output text is not compared."""
+    return a.exit_code == b.exit_code and a.exception_type == b.exception_type
+
+
 # ---- search -----------------------------------------------------------------
 
 def diff_search(pin: RepoPin, patch_a: str | None, patch_b: str | None, demo_app: str,
                 grammar: dict, budget: int = 200) -> list[Finding]:
     """Find, shrink and fresh-replay an input where the two patches disagree.
 
-    Returns at most one finding. Returns [] when no disagreement is found
-    within `budget` examples ("no distinguishing case found within budget";
-    that doesn't prove there is none) or when the case found doesn't
-    reproduce in fresh processes.
-    """
-    with Worker(pin, patch_a, demo_app) as wa, Worker(pin, patch_b, demo_app) as wb:
-        def disagrees(inv: Invocation) -> bool:
-            return not same_outcome(wa.call(inv), wb.call(inv))
+    Two passes, each with up to `budget` examples. The first only compares
+    behaviour (exit code and exception type), so a real difference such as
+    "errors vs. silently succeeds" isn't hidden behind a wording difference
+    that shows up on more inputs. Only if behaviour never differs does the
+    second pass compare the full output too.
 
-        try:
-            inv = find(invocations(grammar), disagrees,
-                       settings=settings(max_examples=budget, database=None, deadline=None,
-                                         suppress_health_check=list(HealthCheck)))
-        except NoSuchExample:
-            return []
+    Returns at most one finding. Returns [] when no disagreement is found
+    within the budget ("no distinguishing case found within budget"; that
+    doesn't prove there is none) or when the case found doesn't reproduce in
+    fresh processes.
+    """
+    inv = None
+    with Worker(pin, patch_a, demo_app) as wa, Worker(pin, patch_b, demo_app) as wb:
+        seen: dict[str, tuple[Outcome, Outcome]] = {}
+
+        def outcomes(i: Invocation) -> tuple[Outcome, Outcome]:
+            key = json.dumps([i.argv, i.env, i.input], sort_keys=True)
+            if key not in seen:
+                seen[key] = (wa.call(i), wb.call(i))
+            return seen[key]
+
+        for same in (same_behaviour, same_outcome):
+            try:
+                inv = find(invocations(grammar), lambda i: not same(*outcomes(i)),
+                           settings=settings(max_examples=budget, database=None, deadline=None,
+                                             suppress_health_check=list(HealthCheck)))
+                break
+            except NoSuchExample:
+                continue
+    if inv is None:
+        return []
 
     # Persistent workers could leak state between calls; only a case that
     # still disagrees in brand-new processes counts.

@@ -38,10 +38,27 @@ def trailing_spaces(inv: Invocation) -> Outcome:
     return Outcome(0, "ok   \n\n")
 
 
+def order_bug_other_wording(inv: Invocation) -> Outcome:
+    """Like conflict_errors, but its own error wording, and `--yaml --json` slips through (order bug)."""
+    argv = inv.argv
+    if "--json" in argv and "--yaml" in argv:
+        if argv.index("--json") < argv.index("--yaml"):
+            return Outcome(2, "Error: cannot combine --json and --yaml\n")
+        return Outcome(0, "ok\n")
+    return Outcome(0, "ok\n")
+
+
+def other_wording_only(inv: Invocation) -> Outcome:
+    if "--json" in inv.argv and "--yaml" in inv.argv:
+        return Outcome(2, "Error: conflicting options\n")
+    return Outcome(0, "ok\n")
+
+
 @pytest.fixture
 def fake_workers(monkeypatch):
     """Patches are names of plain functions; no Docker involved."""
-    funcs = {"a": conflict_errors, "b": never_errors, "spaces": trailing_spaces}
+    funcs = {"a": conflict_errors, "b": never_errors, "spaces": trailing_spaces,
+             "order_bug": order_bug_other_wording, "wording": other_wording_only}
     calls = {"persistent": 0, "fresh": 0}
 
     class FakeWorker:
@@ -128,6 +145,21 @@ def test_finds_and_shrinks(fake_workers):
     assert finding.outcome_a.exit_code == 2 and finding.outcome_b.exit_code == 0
     assert finding.replayed_fresh is True
     assert finding.label is None
+
+
+def test_behaviour_difference_beats_wording(fake_workers):
+    """Wording differs on every conflicting input, but the real bug is an exit code on the reversed order."""
+    [finding] = search.diff_search(PIN, "a", "order_bug", DEMO, GRAMMAR, budget=300)
+    argv = finding.invocation.argv
+    assert sorted(argv) == ["--json", "--yaml"] and argv.index("--yaml") < argv.index("--json")
+    assert (finding.outcome_a.exit_code, finding.outcome_b.exit_code) == (2, 0)
+
+
+def test_wording_difference_still_found(fake_workers):
+    """With no exit-code or exception difference anywhere, an output difference is reported."""
+    [finding] = search.diff_search(PIN, "a", "wording", DEMO, GRAMMAR, budget=300)
+    assert sorted(finding.invocation.argv) == ["--json", "--yaml"]
+    assert finding.outcome_a.exit_code == finding.outcome_b.exit_code == 2
 
 
 def test_normalises_whitespace(fake_workers):
