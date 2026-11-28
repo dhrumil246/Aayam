@@ -88,6 +88,8 @@ def fake_runs(monkeypatch):
         return results[m]
 
     monkeypatch.setattr(sandbox, "run_tests", run_tests)
+    # By default search tells every survivor apart from the reference (a real survivor).
+    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: ["a distinguishing finding"])
     return results
 
 
@@ -165,3 +167,24 @@ def test_g7_uncited_test(pair, tmp_path):
     g = trace.g7_trace(pair, "A", g6_result({"m1": "R1", "m2": "R2", "m3": "R3", "m4": "R4"}))
     assert not g.passed
     assert g.detail["uncited_tests"] == ["test_extra"]
+
+
+def test_g6_equivalent_survivor_is_logged_not_counted(fake_runs, pair, monkeypatch):
+    fake_runs.update({
+        "m_R1.patch": TestRun([], {T + "test_new__R1__x": "assertion"}, "l"),
+        "m_R3.patch": TestRun([T + "test_new__R1__x", T + "test_new__R3__y"], {}, "l"),
+    })
+    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: [])  # nothing tells it apart
+    g = mutants.g6_mutants(pair, "A", [mutant("R1"), mutant("R3")])
+    assert g.passed and g.detail["survivors"] == []
+    assert list(g.detail["equivalent"]) == ["m_R3.patch"]
+
+
+def test_g7_requirement_covered_only_by_equivalent_mutant(pair):
+    reqs = [r.id for r in pair.contracts["A"].requirements]
+    g6 = GateResult("G6", True, {"killed": {f"m_{r}.patch": ["t"] for r in reqs[1:]},
+                                 "equivalent": {f"m_{reqs[0]}.patch": "no distinguishing input"},
+                                 "mutant_requirements": {f"m_{r}.patch": r for r in reqs}})
+    g = trace.g7_trace(pair, "A", g6)
+    assert reqs[0] not in g.detail["missing_kills"]
+    assert g.detail["covered_by_equivalent_mutant"] == [reqs[0]]

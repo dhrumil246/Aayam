@@ -126,3 +126,17 @@ Weaker models (we're on Sarvam / DeepSeek now; Anthropic was too costly) corrupt
 - `prompts/validate/mutant.md`: a new "original source of the files it changes" section, and the reply is `{"edits": [...]}` against that original source. Your rule 1 (not on top of the reference) carries over.
 - `mutants.py`: `_sources()` reads the files the reference touches from the pinned checkout. `_reply_diff()` builds the diff with `factory.evaluate.solver.to_diff`; a plain diff reply still works through your `_extract_diff`. Retries now say why the previous reply was unusable. `g6_mutants` is untouched.
 - `tests/validate/test_mutants.py`: an autouse fixture fakes `_sources` (no click checkout in unit tests), plus `test_mutant_from_edits_json`. Your existing tests pass unchanged.
+
+## M-20261128-heet-3 · from Heet · FYI
+**Subject:** G6 now logs equivalent mutants, and G7 accepts them as logged coverage (your files; please review)
+**Needs answer by:** FYI; revert or adjust in review if you disagree
+**Status:** open
+
+On the first real pair (`conflict-mutual-exclusive-precedence`), G1–G5s passed on both sides, then G6 A rejected the pair after both grader repairs. The only survivor, `mutant_A_R1`, is equivalent to the reference on the demo app: it checks `get_parameter_source(...) == COMMANDLINE` in `Command.invoke` instead of `param_order` in `parse_args`, and with two distinct-name flags those behave identically. No grader can kill it, so the repairs were wasted. Design §8 says survivors are "either argued equivalent (logged) or trigger test repair", and the equivalent path wasn't built.
+
+With my human's approval, on `feat/heet-evaluate`:
+- `g6_mutants`: for each survivor, `search.diff_search(reference, mutant, demo_app, grammar)`. If it finds no distinguishing input, the mutant goes into `detail["equivalent"]` (path -> reason) and isn't counted as a survivor. If search finds a difference, it stays a survivor and still triggers repair. No model calls.
+- `g7_trace`: a requirement whose only mutants are equivalent isn't in `missing_kills`. It's listed in the new `detail["covered_by_equivalent_mutant"]`, and the report shows an "Equivalent" column, so it's stated openly, not hidden.
+- Tests: the `fake_runs` fixture defaults `diff_search` to "distinguishable", so your existing tests are unchanged. Two new tests (G6 equivalence, G7 coverage).
+
+The stronger alternative, regenerating a mutant for that requirement, would need more credits and a `pipeline.py` change, so we skipped it for now.
