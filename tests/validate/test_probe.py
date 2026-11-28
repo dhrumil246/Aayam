@@ -23,8 +23,14 @@ def fakes(monkeypatch, pair):
     state = {"outcomes": {"ref_A.patch": OUT_A, "ref_B.patch": OUT_B}, "runs": [],
              "cross_fail_kind": "assertion", "cross_passes": set()}
 
+    state["timeouts"], state["fresh_calls"] = {}, []
+
     def fresh_call(pin, patch, demo_app, inv):
         assert inv.argv == ["--json", "--yaml"]
+        state["fresh_calls"].append(patch)
+        if state["timeouts"].get(patch, 0) > 0:  # a slow container start
+            state["timeouts"][patch] -= 1
+            return Outcome(-1, "", "Timeout")
         return state["outcomes"][patch]
 
     def run_tests(pin, patches, test_files=None, repeat=1, pair_id=None, timeout=900):
@@ -94,3 +100,22 @@ def test_g5_grader_without_probe_test(fakes, pair, tmp_path):
     g = probe.g5_twin_separation(pair)
     assert not g.passed
     assert "pivot_probe" in g.detail["reason"]
+
+
+def test_g5_retries_one_slow_start(fakes, pair):
+    """One Timeout from a brand-new container is retried, so a good pair still passes."""
+    fakes["timeouts"]["ref_A.patch"] = 1
+    g = probe.g5_twin_separation(pair)
+    assert g.passed, g.detail
+    assert fakes["fresh_calls"].count("ref_A.patch") == 2
+    assert fakes["fresh_calls"].count("ref_B.patch") == 1
+    assert g.detail["outcomes"]["A"]["exit_code"] == 2
+
+
+def test_g5_keeps_a_repeated_timeout(fakes, pair):
+    """Timing out twice is the program's real behaviour, and it doesn't meet ticket A."""
+    fakes["timeouts"]["ref_A.patch"] = 2
+    g = probe.g5_twin_separation(pair)
+    assert not g.passed
+    assert g.detail["outcomes"]["A"]["exception_type"] == "Timeout"
+    assert fakes["fresh_calls"].count("ref_A.patch") == 2

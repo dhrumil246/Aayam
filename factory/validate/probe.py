@@ -14,7 +14,7 @@ from factory import sandbox, worker
 from factory.gates_basic import parse_test_name
 from factory.schema import GateResult, Pair
 from factory.validate.expect import check
-from factory.validate.search import same_outcome
+from factory.validate.search import retry_slow_start, same_outcome
 
 TWIN = {"A": "B", "B": "A"}
 
@@ -46,7 +46,8 @@ def g5_twin_separation(pair: Pair) -> GateResult:
         if not asserts[s]:
             return fail(f"no ticket-derived pivot assertions for {s}")
 
-    out = {s: worker.fresh_call(pair.pin, pair.references[s].path, pair.contracts[s].demo_app, probe)
+    out = {s: retry_slow_start(worker.fresh_call, pair.pin, pair.references[s].path,
+                               pair.contracts[s].demo_app, probe)
            for s in TWIN}
     detail["outcomes"] = {s: dataclasses.asdict(o) for s, o in out.items()}
     if same_outcome(out["A"], out["B"]):

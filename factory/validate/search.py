@@ -76,6 +76,19 @@ def same_outcome(a: Outcome, b: Outcome) -> bool:
             and _norm(a.output) == _norm(b.output))
 
 
+def retry_slow_start(call, *args) -> Outcome:
+    """Run `call(*args)` (a fresh_call); if it times out, run it once more.
+
+    A brand-new container sometimes takes longer than the worker's start-up
+    grace on a busy machine, and one such Timeout used to fail G5 on a good
+    pair. A second Timeout is kept: that's the program's real behaviour.
+    """
+    out = call(*args)
+    if out.exception_type == "Timeout":
+        out = call(*args)
+    return out
+
+
 def same_behaviour(a: Outcome, b: Outcome) -> bool:
     """Same exit code and exception type; output text is not compared."""
     return a.exit_code == b.exit_code and a.exception_type == b.exception_type
@@ -121,8 +134,8 @@ def diff_search(pin: RepoPin, patch_a: str | None, patch_b: str | None, demo_app
 
     # Persistent workers could leak state between calls; only a case that
     # still disagrees in brand-new processes counts.
-    out_a = fresh_call(pin, patch_a, demo_app, inv)
-    out_b = fresh_call(pin, patch_b, demo_app, inv)
+    out_a = retry_slow_start(fresh_call, pin, patch_a, demo_app, inv)
+    out_b = retry_slow_start(fresh_call, pin, patch_b, demo_app, inv)
     if same_outcome(out_a, out_b):
         return []
     return [Finding(inv, out_a, out_b, replayed_fresh=True)]

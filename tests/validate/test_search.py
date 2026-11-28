@@ -226,3 +226,30 @@ def test_classify_gives_up(fake_llm):
     fake_llm["replies"] = [json.dumps({"label": "x"})] * 3
     with pytest.raises(ValueError):
         search.classify_finding(FINDING, TICKET_A, TICKET_B)
+
+
+def test_fresh_replay_retries_one_slow_start(fake_workers, monkeypatch):
+    funcs, _ = fake_workers
+    slow = {"a": 1}
+
+    def fresh_call(pin, patch, demo_app, inv):
+        if slow.get(patch, 0) > 0:
+            slow[patch] -= 1
+            return Outcome(-1, "", "Timeout")
+        return funcs[patch](inv)
+
+    monkeypatch.setattr(search, "fresh_call", fresh_call)
+    [finding] = search.diff_search(PIN, "a", "b", DEMO, GRAMMAR, budget=300)
+    assert finding.outcome_a.exit_code == 2 and finding.outcome_a.exception_type is None
+
+
+def test_retry_slow_start_keeps_second_timeout():
+    calls = []
+
+    def always_slow(*args):
+        calls.append(args)
+        return Outcome(-1, "", "Timeout")
+
+    assert search.retry_slow_start(always_slow, 1, 2).exception_type == "Timeout"
+    assert len(calls) == 2
+    assert search.retry_slow_start(lambda *a: Outcome(0, "ok"), 1).exit_code == 0
