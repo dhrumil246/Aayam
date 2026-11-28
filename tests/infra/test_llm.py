@@ -120,3 +120,18 @@ def test_openai_compatible_needs_base_url(monkeypatch):
     monkeypatch.delenv("FACTORY_BASE_URL", raising=False)
     with pytest.raises(RuntimeError, match="FACTORY_BASE_URL"):
         llm._call("p", "m")
+
+
+def test_openai_compatible_retries_a_hung_connection(monkeypatch):
+    monkeypatch.setenv("FACTORY_PROVIDER", "groq")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    calls = []
+
+    def urlopen(req, timeout):
+        calls.append(timeout)
+        if len(calls) == 1:
+            raise TimeoutError("The read operation timed out")
+        return _Resp({"choices": [{"message": {"content": "ok"}}], "usage": {}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    assert llm._call("p", "m") == ("ok", 0, 0) and len(calls) == 2
