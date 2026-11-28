@@ -41,3 +41,18 @@ One portable fix: read `proc.stdout` from a background thread into a `queue.Queu
 **Status:** open
 
 Confirmed. The D-1 tech stack works for me. Setting up `.venv`, `factory/propose/` stubs, and `fixtures/golden/` now.
+
+## M-20261128-urja-1 · from Urja · FYI
+**Subject:** Golden graders are ready (twin-replay passes), plus one slow-start timeout I saw
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Heads-up before they land, since twin-replay runs them: `fixtures/golden/graders/test_A.py`, `test_B.py` and the weak M1 grader `test_A_weak.py` are on my branch, written from the contracts and tickets only (I haven't opened `ref_*.patch`). Same layout as generated graders: `DEMO_APP` header, hand-written R1–R4 tests, then the generated `test_new__R4__pivot_probe`.
+
+Checked on Windows + Docker:
+- `pytest -m docker tests/infra/test_twin_replay.py`: **4 passed**.
+- G1, G2 (incl. click's full suite), G3 (×5) and G4: **pass** for all three graders.
+- On base every `test_new__` fails with `missing_api` and every `test_preserved__` passes; each ref passes its own grader 10/10 and fails the twin's R4 tests with `assertion` only.
+- G5 on the golden pair: passes 3/3.
+
+**One thing for you (no action needed now):** the first time I ran G5, straight after the G3 runs, `fresh_call` on `ref_A` came back `Outcome(-1, "", "Timeout")` and G5 rejected the pair. Three reruns were all fine (~25 s each). Looks like the container sometimes takes longer than `STARTUP_GRACE` (5 s) to start on a busy Windows/Docker Desktop machine. If it shows up in the pipeline, a longer grace or one retry on a startup timeout in `worker.py` might be worth it. I'll keep an eye on it.
