@@ -106,11 +106,13 @@ def build_report(runs_dir: Path, out: Path) -> Path:
         for side in ("A", "B"):
             if g6 := _gate(p, "G6", side):
                 for path, req in g6.detail.get("mutant_requirements", {}).items():
-                    k = per_req.setdefault(f"{p.seed.pair_id} {side} {req}", [0, 0])
+                    k = per_req.setdefault(f"{p.seed.pair_id} {side} {req}", [0, 0, 0])
                     k[0] += path in g6.detail.get("killed", {})
-                    k[1] += 1
-    parts.append(_section("Mutant kill rate", _table(["Pair / side / requirement", "Killed", "Total"],
-                                                     [[escape(k), v[0], v[1]] for k, v in sorted(per_req.items())])))
+                    k[1] += path in g6.detail.get("equivalent", {})
+                    k[2] += 1
+    parts.append(_section("Mutant kill rate", _table(
+        ["Pair / side / requirement", "Killed", "Equivalent (no distinguishing input)", "Total"],
+        [[escape(k), *v] for k, v in sorted(per_req.items())])))
 
     # 6. Blind solver and three-way diagnosis.
     verdicts = Counter(r["diagnosis"]["verdict"] for _, s in entries for r in (s.get("solver") or {}).values())

@@ -34,13 +34,17 @@ def g7_trace(pair: Pair, side: str, g6: GateResult) -> GateResult:
     for path in g6.detail.get("killed", {}):
         if owners.get(path) in reqs:
             reqs[owners[path]]["killed_mutants"].append(path)
+    # A requirement whose only mutants G6 found equivalent has no killable wrong version
+    # within the grammar: covered, but listed separately so the report says so.
+    equivalent = {owners[p] for p in g6.detail.get("equivalent", {}) if owners.get(p) in reqs}
     for entry in reqs.values():
         entry["tests"].sort()
         entry["killed_mutants"].sort()
     detail = {
         "requirements": reqs,
         "missing_tests": sorted(r for r, e in reqs.items() if not e["tests"]),
-        "missing_kills": sorted(r for r, e in reqs.items() if not e["killed_mutants"]),
+        "missing_kills": sorted(r for r, e in reqs.items() if not e["killed_mutants"] and r not in equivalent),
+        "covered_by_equivalent_mutant": sorted(r for r, e in reqs.items() if not e["killed_mutants"] and r in equivalent),
         "uncited_tests": sorted(uncited),
         "unknown_requirements": sorted(unknown),
     }
