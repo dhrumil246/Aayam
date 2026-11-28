@@ -135,3 +135,14 @@ def test_openai_compatible_retries_a_hung_connection(monkeypatch):
 
     monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
     assert llm._call("p", "m") == ("ok", 0, 0) and len(calls) == 2
+
+
+def test_dotenv_fills_unset_variables_only(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text('# comment\nFACTORY_X_ONE="from file"\nFACTORY_X_TWO=from file\n\nnot a pair\n')
+    monkeypatch.delenv("FACTORY_X_ONE", raising=False)
+    monkeypatch.setenv("FACTORY_X_TWO", "from shell")
+    llm._load_dotenv(env)
+    import os
+    assert os.environ["FACTORY_X_ONE"] == "from file" and os.environ["FACTORY_X_TWO"] == "from shell"
+    monkeypatch.delenv("FACTORY_X_ONE")

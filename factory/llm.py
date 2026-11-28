@@ -16,6 +16,18 @@ import urllib.request
 from pathlib import Path
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+
+
+def _load_dotenv(path: Path = PROMPTS.parent / ".env") -> None:
+    """KEY=VALUE lines from the repo's .env (gitignored); variables already set in the shell win."""
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() and not key.lstrip().startswith("#"):
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # USD per 1M tokens (input, output). Unknown models are priced as the default
