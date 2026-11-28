@@ -19,8 +19,18 @@ Rules:
 
 {feedback}
 
-Reply with JSON only:
+Reply with JSON only. Each contract has exactly these fields, with these names:
 {{
-  "A": {{ ...Contract fields... }},
-  "B": {{ ...Contract fields... }}
+  "A": {{
+    "pair_id": "{pair_id}",
+    "side": "A",
+    "family": "{family}",
+    "requirements": [{{"id": "R1", "text": "one testable sentence", "pivot": false}}],
+    "open_items": ["behaviour deliberately left unspecified"],
+    "public_api": "the signature(s) the feature adds, as text",
+    "demo_app": "Python source defining `cli`",
+    "grammar": {{"options": [{{"flag": "--x", "kind": "flag"}}, {{"flag": "--name", "kind": "value", "values": ["a", ""]}}]}},
+    "probe": {{"argv": ["--x"], "env": {{}}, "input": null}}
+  }},
+  "B": {{ the same fields, with "side": "B" }}
 }}
