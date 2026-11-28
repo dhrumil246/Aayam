@@ -2,8 +2,8 @@
 import pytest
 
 from factory import sandbox
-from factory.schema import GateResult, Patch, TestRun
-from factory.validate import mutants, trace
+from factory.schema import Assertion, Finding, GateResult, Invocation, Outcome, Patch, TestRun
+from factory.validate import expect, mutants, trace
 
 DIFF = """--- a/src/click/core.py
 +++ b/src/click/core.py
@@ -88,9 +88,19 @@ def fake_runs(monkeypatch):
         return results[m]
 
     monkeypatch.setattr(sandbox, "run_tests", run_tests)
-    # By default search tells every survivor apart from the reference (a real survivor).
-    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: ["a distinguishing finding"])
+    # By default search tells every survivor apart from the reference, and the
+    # survivor breaks the ticket-derived assertion there (a real survivor).
+    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: [GAP_FINDING])
+    monkeypatch.setattr(expect, "derive_expectations", lambda ticket, inv, req: list(EXIT_2))
     return results
+
+
+EXIT_2 = [Assertion("R4", "usage error", "outcome.exit_code == 2"),
+          Assertion("R4", "names both", "'--json' in outcome.output and '--yaml' in outcome.output")]
+REF_OUT = Outcome(2, "Error: Options '--json', '--yaml' cannot be used together.\n")
+GAP_FINDING = Finding(Invocation(["--yaml", "--json"]), REF_OUT, Outcome(0, "fmt=json verbose=False\n"))
+COSMETIC_FINDING = Finding(Invocation(["--yaml", "--json"]), REF_OUT,
+                           Outcome(2, "Error: Options '--yaml', '--json' cannot be used together.\n"))
 
 
 T = "_feature_tests/test_A.py::"
@@ -178,6 +188,39 @@ def test_g6_equivalent_survivor_is_logged_not_counted(fake_runs, pair, monkeypat
     g = mutants.g6_mutants(pair, "A", [mutant("R1"), mutant("R3")])
     assert g.passed and g.detail["survivors"] == []
     assert list(g.detail["equivalent"]) == ["m_R3.patch"]
+
+
+def _one_survivor(fake_runs):
+    fake_runs.update({
+        "m_R1.patch": TestRun([], {T + "test_new__R1__x": "assertion"}, "l"),
+        "m_R4.patch": TestRun([T + "test_new__R1__x", T + "test_new__R4__y"], {}, "l"),
+    })
+    return [mutant("R1"), mutant("R4")]
+
+
+def test_g6_cosmetic_survivor_is_equivalent_under_the_ticket(fake_runs, pair, monkeypatch):
+    """Heet's case: the only difference is the order of option names in the message."""
+    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: [COSMETIC_FINDING])
+    g = mutants.g6_mutants(pair, "A", _one_survivor(fake_runs))
+    assert g.passed and g.detail["survivors"] == []
+    assert "meets everything the ticket requires" in g.detail["equivalent"]["m_R4.patch"]
+    check = g.detail["survivor_checks"]["m_R4.patch"]
+    assert check["verdict"] == "equivalent" and check["invocation"]["argv"] == ["--yaml", "--json"]
+
+
+def test_g6_real_gap_stays_a_survivor_with_its_case(fake_runs, pair):
+    g = mutants.g6_mutants(pair, "A", _one_survivor(fake_runs))
+    assert not g.passed and g.detail["survivors"] == ["m_R4.patch"] and g.detail["equivalent"] == {}
+    check = g.detail["survivor_checks"]["m_R4.patch"]
+    assert check["verdict"] == "gap" and "outcome.exit_code == 2" in check["mutant_failed"]
+
+
+def test_g6_unclear_survivor_is_not_excused(fake_runs, pair, monkeypatch):
+    bad_ref = Finding(Invocation(["--json", "--yaml"]), Outcome(0, "fmt=yaml"), Outcome(1, "boom"))
+    monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: [bad_ref])
+    g = mutants.g6_mutants(pair, "A", _one_survivor(fake_runs))
+    assert not g.passed and g.detail["survivors"] == ["m_R4.patch"]
+    assert g.detail["survivor_checks"]["m_R4.patch"]["verdict"] == "unclear"
 
 
 def test_g7_requirement_covered_only_by_equivalent_mutant(pair):

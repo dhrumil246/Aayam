@@ -15,7 +15,7 @@ from factory import adapter_click, sandbox
 from factory.evaluate.solver import edits_from_reply, to_diff
 from factory.llm import DEFAULT_MODEL, llm, load_prompt
 from factory.schema import Contract, GateResult, Pair, Patch
-from factory.validate import search
+from factory.validate import equivalence, search  # noqa: F401  (tests patch mutants.search.diff_search)
 
 MAX_TRIES = 3  # first try + 2 retries
 KILL_KINDS = ("assertion", "missing_api")
@@ -89,10 +89,13 @@ def make_mutants(contract: Contract, ticket: str, reference: Patch, out_dir: Pat
 def g6_mutants(pair: Pair, side: str, mutants: list[Patch]) -> GateResult:
     """Run the grader on each mutant (gate="G6", detail["killed"], detail["survivors"]).
 
-    Passes when at least one mutant is killed and none survive. A survivor that no
-    input within the contract grammar tells apart from the reference is logged as
-    equivalent (design §8), not counted. Whether every requirement has a killed
-    mutant is G7's job.
+    Passes when at least one mutant is killed and none survive. Each survivor is
+    judged against the ticket (`equivalence.ticket_equivalence`): if no input
+    within the contract grammar tells it apart from the reference, or it meets
+    every ticket-derived assertion on the input that does, it's logged as
+    equivalent (design §8), not counted. Otherwise it stays a survivor, and
+    `detail["survivor_checks"]` has the distinguishing case and the assertions
+    it broke, for repair. Whether every requirement has a killed mutant is G7's job.
     """
     grader = pair.graders[side]
     killed: dict[str, list[str]] = {}
@@ -109,15 +112,15 @@ def g6_mutants(pair: Pair, side: str, mutants: list[Patch]) -> GateResult:
             invalid.append(m.path)  # didn't apply, crashed, or failed only with errors: graded nothing
         else:
             survivors.append(m.path)
-    contract = pair.contracts[side]
-    equivalent = {m: "no distinguishing input within the contract grammar" for m in survivors
-                  if not search.diff_search(pair.pin, pair.references[side].path, m, contract.demo_app,
-                                            contract.grammar)}
-    survivors = [m for m in survivors if m not in equivalent]
+    by_path = {m.path: m for m in mutants}
+    checks = {path: equivalence.ticket_equivalence(pair, side, by_path[path]) for path in survivors}
+    equivalent = {path: c["reason"] for path, c in checks.items() if c["verdict"] == equivalence.EQUIVALENT}
+    survivors = [path for path in survivors if path not in equivalent]
     detail = {
         "killed": killed,
         "survivors": survivors,
         "equivalent": equivalent,
+        "survivor_checks": checks,
         "invalid": invalid,
         "mutant_requirements": {m.path: m.requirement_id for m in mutants},
         "logs": logs,

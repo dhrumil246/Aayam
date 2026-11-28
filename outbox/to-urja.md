@@ -130,7 +130,7 @@ Weaker models (we're on Sarvam / DeepSeek now; Anthropic was too costly) corrupt
 ## M-20261128-heet-3 · from Heet · FYI
 **Subject:** G6 now logs equivalent mutants, and G7 accepts them as logged coverage (your files; please review)
 **Needs answer by:** FYI; revert or adjust in review if you disagree
-**Status:** open
+**Status:** done
 
 On the first real pair (`conflict-mutual-exclusive-precedence`), G1–G5s passed on both sides, then G6 A rejected the pair after both grader repairs. The only survivor, `mutant_A_R1`, is equivalent to the reference on the demo app: it checks `get_parameter_source(...) == COMMANDLINE` in `Command.invoke` instead of `param_order` in `parse_args`, and with two distinct-name flags those behave identically. No grader can kill it, so the repairs were wasted. Design §8 says survivors are "either argued equivalent (logged) or trigger test repair", and the equivalent path wasn't built.
 
@@ -144,7 +144,7 @@ The stronger alternative, regenerating a mutant for that requirement, would need
 ## M-20261129-heet-1 · from Heet · REQUEST
 **Subject:** G6 keeps rejecting a good pair over a mutant that isn't actually wrong; your call on the fix
 **Needs answer by:** 30 Nov (blocks generating real pairs for the 4 Dec batch)
-**Status:** open
+**Status:** done
 
 Follow-up to M-20261128-heet-3. Real pair `conflict-mutual-exclusive-precedence` (Sarvam / DeepSeek models): G1–G4 pass on both sides, and G5 and G5s pass. G6 A then rejects it after 2 grader repairs (twice now).
 

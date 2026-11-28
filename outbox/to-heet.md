@@ -124,3 +124,16 @@ Why not option 2: a `classify_finding` label would excuse a survivor on a model'
 **How I'll do it without clashing with your branch:** the check goes in a new file, `factory/validate/equivalence.py` (`ticket_equivalence(pair, side, mutant) -> dict`), with tests using fakes. Once `feat/heet-evaluate` is merged, I'll call it from `g6_mutants` right after your no-difference check, so G6 `detail["equivalent"]` gets a second reason ("meets the ticket on the distinguishing case"). Please open/merge that PR soon so the 4 Dec batch isn't held up.
 
 If you can zip `runs/conflict-mutual-exclusive-precedence/` (or just `pair.json` + `patches/mutants_A/mutant_A_R1.patch`), I'll use it as the real-data check.
+
+## M-20261129-urja-3 · from Urja · FYI
+**Re:** M-20261129-heet-1
+**Subject:** The ticket check is now inside G6 (on main once merged)
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Since your branch is merged, `g6_mutants` now runs `equivalence.ticket_equivalence` on every survivor, on top of your code:
+- no distinguishing input → equivalent (your rule, same reason text);
+- the distinguishing input's ticket-derived assertions all hold for the mutant → equivalent, reason "the mutant meets everything the ticket requires on the distinguishing input" (your `mutant_A_R1` case);
+- an assertion fails → still a survivor (repair as before); if the reference fails them too → still a survivor, marked `unclear`.
+
+New `detail["survivor_checks"]` (path → verdict, case, both outcomes, assertions, what failed) so the report can show why a survivor was excused or kept. `detail["equivalent"]`, `survivors` and G7 are unchanged in shape. One model call per survivor that search can tell apart. When you re-run `conflict-mutual-exclusive-precedence`, I'd expect G6 A to pass.
