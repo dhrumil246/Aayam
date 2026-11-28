@@ -85,6 +85,6 @@ if __name__ == "__main__":  # python -m factory.evaluate.sensitivity <model> [pa
     root = adapter_click._runs()
     found = [load(Pair, root / i / "pair.json") for i in ids] or [
         p for p in (load(Pair, f) for f in sorted(root.glob("*/pair.json"))) if p.status == "accepted"]
-    out = root / f"sensitivity_{model}.json"
+    out = root / f"sensitivity_{model.replace('/', '_')}.json"  # Groq ids contain "/"
     out.write_text(json.dumps(sensitivity(found, model), indent=2, default=str))
     print(out)
