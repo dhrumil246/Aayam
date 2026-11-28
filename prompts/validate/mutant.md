@@ -26,11 +26,16 @@ Write a **different implementation** of the same feature: the most plausible one
 {reference}
 ```
 
+## The original source of the files it changes
+
+{sources}
+
 ## Rules
 
-1. Reply with one complete unified diff against the **original** click source (the same base the correct implementation applies to), not a diff on top of it. Use `--- a/...` / `+++ b/...` headers and `@@` hunks.
+1. Write your implementation as exact search/replace edits against the **original** source above (the same base the correct implementation applies to), not on top of the correct implementation. Each `old` must be copied verbatim from that source (including indentation) and appear exactly once in its file; `new` replaces it.
 2. Keep the same public API, so code using the feature still loads.
 3. Only {requirement_id} may behave differently from the ticket. Everything else, including click's existing behaviour, must keep working.
 4. No comments that say the code is wrong, and no dead code.
 
-Reply with the diff in one ```diff block.
+Reply with JSON only:
+{{"edits": [{{"path": "src/click/core.py", "old": "exact existing text", "new": "replacement text"}}]}}

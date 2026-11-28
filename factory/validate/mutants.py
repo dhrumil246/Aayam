@@ -11,7 +11,8 @@ import os
 import re
 from pathlib import Path
 
-from factory import sandbox
+from factory import adapter_click, sandbox
+from factory.evaluate.solver import edits_from_reply, to_diff
 from factory.llm import DEFAULT_MODEL, llm, load_prompt
 from factory.schema import Contract, GateResult, Pair, Patch
 
@@ -30,6 +31,25 @@ def _extract_diff(text: str) -> str | None:
     return None
 
 
+def _sources(reference_diff: str) -> dict[str, str]:
+    """Original source of every file the reference touches (search/replace edits are made against it)."""
+    repo = adapter_click.repo_dir(adapter_click.PIN)
+    paths = sorted({line[6:].strip() for line in reference_diff.splitlines() if line.startswith("+++ b/")})
+    return {p: (repo / p).read_text(encoding="utf-8") for p in paths if (repo / p).is_file()}
+
+
+def _reply_diff(text: str, sources: dict[str, str]) -> tuple[str | None, str]:
+    """(diff, problem): edits JSON is built into a diff by difflib; a plain diff reply still works."""
+    edits = edits_from_reply(text)
+    if edits is None:
+        diff = _extract_diff(text)
+        return diff, "" if diff else "it had neither edits JSON nor a unified diff"
+    try:
+        return to_diff(sources, edits), ""
+    except ValueError as e:
+        return None, str(e)
+
+
 def make_mutants(contract: Contract, ticket: str, reference: Patch, out_dir: Path) -> list[Patch]:
     """Write one plausible wrong patch per requirement into `out_dir`.
 
@@ -41,19 +61,22 @@ def make_mutants(contract: Contract, ticket: str, reference: Patch, out_dir: Pat
     ref_text = Path(reference.path).read_text()
     model = os.environ.get("FACTORY_MODEL_DEFAULT", DEFAULT_MODEL)
     others = {r.id: r.text for r in contract.requirements}
+    sources = _sources(ref_text)
     patches = []
     for req in contract.requirements:
         prompt = load_prompt(
             "validate", "mutant",
             ticket=ticket, reference=ref_text, public_api=contract.public_api,
             requirement_id=req.id, requirement=req.text,
+            sources="\n\n".join(f"### {p}\n```python\n{body}```" for p, body in sources.items()),
             others="\n".join(f"- {k}: {v}" for k, v in others.items() if k != req.id) or "- (none)",
         )
+        problem = ""
         for attempt in range(1, MAX_TRIES + 1):
             ask = prompt if attempt == 1 else (
-                f"{prompt}\n\nAttempt {attempt} of {MAX_TRIES}. Your previous reply had no unified diff "
-                "(--- / +++ / @@ lines). Reply with the diff in one ```diff block.")
-            diff = _extract_diff(llm(ask, role="mutant", model=model))
+                f"{prompt}\n\nAttempt {attempt} of {MAX_TRIES}. Your previous reply could not be used: {problem}. "
+                "Reply with the edits JSON only.")
+            diff, problem = _reply_diff(llm(ask, role="mutant", model=model), sources)
             if diff:
                 path = out_dir / f"mutant_{contract.side}_{req.id}.patch"
                 path.write_text(diff)

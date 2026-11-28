@@ -90,3 +90,26 @@ def test_smoke_probe_no_crash(tmp_path, monkeypatch):
     reference.write_reference(contract_a, ticket_a, adapter_click.PIN, out)
     assert len(prompts) == 2
     assert "TypeError" in prompts[1]
+
+
+def test_edits_reply_builds_the_diff_and_bad_edits_are_fed_back(tmp_path, monkeypatch):
+    """Models reply with search/replace edits; the diff is built by code, and a bad `old` gets one more try."""
+    import json
+    contract_a = load(Contract, GOLDEN / "contract_A.json")
+    ticket_a = (GOLDEN / "ticket_A.md").read_text(encoding="utf-8")
+    repo = _fake_repo(tmp_path)
+    monkeypatch.setattr(adapter_click, "repo_dir", lambda pin: repo)
+    monkeypatch.setattr(reference, "llm_json", lambda p, role, pair_id=None: {"files": ["src/click/core.py"]})
+    bad = {"edits": [{"path": "src/click/core.py", "old": "class Missing:", "new": "x"}]}
+    good = {"edits": [{"path": "src/click/core.py", "old": "    pass\n", "new": "    # patched\n    pass\n"}]}
+    replies, prompts = iter([json.dumps(bad), json.dumps(good)]), []
+    monkeypatch.setattr(reference, "llm", lambda p, role, pair_id=None: prompts.append(p) or next(replies))
+    monkeypatch.setattr(sandbox, "apply_check", lambda pin, p: (True, ""))
+    monkeypatch.setattr(sandbox, "run_tests", lambda pin, ps, pair_id=None: TestRun(["t1"], {}, "log"))
+    monkeypatch.setattr(worker, "fresh_call", lambda pin, p, app, inv: Outcome(2, "error"))
+
+    out = tmp_path / "ref_A.patch"
+    reference.write_reference(contract_a, ticket_a, adapter_click.PIN, out)
+    assert "Edits could not be applied" in prompts[1] and "exactly once" in prompts[1]
+    assert out.read_text(encoding="utf-8").splitlines()[:2] == ["--- a/src/click/core.py", "+++ b/src/click/core.py"]
+    assert "+    # patched" in out.read_text(encoding="utf-8")
