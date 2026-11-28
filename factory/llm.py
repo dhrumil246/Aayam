@@ -104,9 +104,12 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[
     """POST /chat/completions; on HTTP 429/503 or a hung connection, wait (Retry-After, else backoff) and retry."""
     if not base:
         raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
+    body: dict = {"model": model, "messages": [{"role": "user", "content": prompt}]}
+    if effort := os.environ.get("FACTORY_REASONING_EFFORT"):  # e.g. "low": reasoning models can think forever
+        body["reasoning_effort"] = effort
     req = urllib.request.Request(
         f"{base.rstrip('/')}/chat/completions", method="POST",
-        data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}]}).encode(),
+        data=json.dumps(body).encode(),
         # A non-default User-Agent: some providers' CDNs block urllib's.
         headers={"Authorization": f"Bearer {os.environ.get('FACTORY_API_KEY', '')}",
                  "Content-Type": "application/json", "User-Agent": "aayam-factory"})
@@ -123,8 +126,12 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[
             if attempt == RATE_LIMIT_RETRIES:
                 raise RuntimeError(f"{base} did not answer after {attempt + 1} tries: {e}") from e
             time.sleep(5 * 2 ** attempt)
-    usage = data.get("usage") or {}
-    return data["choices"][0]["message"]["content"] or "", usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
+    choice, usage = data["choices"][0], data.get("usage") or {}
+    text = choice["message"].get("content") or ""
+    if not text.strip():  # raised, not returned, so an empty reply is never cached as an answer
+        raise RuntimeError(f"{model} returned an empty reply (finish_reason={choice.get('finish_reason')!r}); "
+                           "for reasoning models try FACTORY_REASONING_EFFORT=low")
+    return text, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
 
 
 def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None = None,

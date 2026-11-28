@@ -146,3 +146,18 @@ def test_dotenv_fills_unset_variables_only(tmp_path, monkeypatch):
     import os
     assert os.environ["FACTORY_X_ONE"] == "from file" and os.environ["FACTORY_X_TWO"] == "from shell"
     monkeypatch.delenv("FACTORY_X_ONE")
+
+
+def test_reasoning_effort_sent_and_empty_reply_raises(monkeypatch):
+    monkeypatch.setenv("FACTORY_PROVIDER", "groq")
+    monkeypatch.setenv("FACTORY_REASONING_EFFORT", "low")
+    bodies = []
+
+    def urlopen(req, timeout):
+        bodies.append(json.loads(req.data))
+        return _Resp({"choices": [{"message": {"content": ""}, "finish_reason": "stop"}], "usage": {}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    with pytest.raises(RuntimeError, match="empty reply"):
+        llm._call("p", "m")
+    assert bodies[0]["reasoning_effort"] == "low"
