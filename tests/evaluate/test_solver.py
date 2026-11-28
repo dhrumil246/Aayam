@@ -52,3 +52,14 @@ def test_bad_edits_go_back_to_the_model(pair, fake_llm, fake_sandbox, fake_repo,
     fake_llm["replies"] = [{"files": ["src/click/core.py"]}, bad, EDIT]
     path, error = solver.write_patch("task", pair.pin, tmp_path / "p.patch", role="solver")
     assert error is None and "exactly once" in fake_llm["prompts"][2]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ('{"edits": [{"path": "a", "old": "x", "new": "y"}]}', [{"path": "a", "old": "x", "new": "y"}]),
+    ('Sure:\n```json\n{"edits": []}\n```\n', []),
+    ("--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1 +1 @@\n-x\n+y\n", None),
+    ('```diff\n--- a/x\n```', None),
+    ('{"files": ["x"]}', None),
+])
+def test_edits_from_reply(text, expected):
+    assert solver.edits_from_reply(text) == expected

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -46,6 +47,16 @@ def to_diff(sources: dict[str, str], edits: list[dict]) -> str:
     if not diff:
         raise ValueError("the edits change nothing")
     return diff
+
+
+def edits_from_reply(text: str) -> list[dict] | None:
+    """The `edits` list from a JSON reply (bare or in a ```json block); None if it isn't edits JSON."""
+    m = re.search(r"```(?:json)?[ \t]*\n(.*?)```", text, re.S)
+    try:
+        data = json.loads(m.group(1) if m else text)
+    except json.JSONDecodeError:
+        return None
+    return data["edits"] if isinstance(data, dict) and isinstance(data.get("edits"), list) else None
 
 
 def write_patch(task: str, pin: RepoPin, out: Path, *, role: str, model: str | None = None,
