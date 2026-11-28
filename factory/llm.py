@@ -87,7 +87,7 @@ def _call(prompt: str, model: str) -> tuple[str, int, int]:
 
 
 def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[str, int, int]:
-    """POST /chat/completions; on HTTP 429 wait (Retry-After, else backoff) and retry."""
+    """POST /chat/completions; on HTTP 429 or 503 wait (Retry-After, else backoff) and retry."""
     if not base:
         raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
     req = urllib.request.Request(
@@ -102,7 +102,7 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[
                 data = json.load(r)
             break
         except urllib.error.HTTPError as e:
-            if e.code != 429 or attempt == RATE_LIMIT_RETRIES:
+            if e.code not in (429, 503) or attempt == RATE_LIMIT_RETRIES:  # rate limit or overloaded
                 raise RuntimeError(f"{base} returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
             time.sleep(float(e.headers.get("retry-after") or 5 * 2 ** attempt))
     usage = data.get("usage") or {}
