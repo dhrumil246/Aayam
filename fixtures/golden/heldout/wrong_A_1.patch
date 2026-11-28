@@ -1,0 +1,43 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..4dd5294 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -144,6 +144,12 @@ def augment_usage_errors(
+         raise
+ 
+ 
++def _conflicting(param: Parameter, other: Parameter) -> bool:
++    """Does ``param`` list ``other`` (by name or flag) in its ``conflicts_with``?"""
++    names = getattr(param, "conflicts_with", ())
++    return other is not param and any(n == other.name or n in other.opts or n in other.secondary_opts for n in names)
++
++
+ def iter_params_for_processing(
+     invocation_order: cabc.Sequence[Parameter],
+     declaration_order: cabc.Sequence[Parameter],
+@@ -1374,6 +1380,14 @@ class Command:
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            pos = {p: i for i, p in enumerate(param_order)}
++            given = [p for p in self.get_params(ctx) if p in pos]
++            for i, param in enumerate(given):
++                for other in given[i + 1 :]:
++                    if _conflicting(param, other) and pos[param] < pos[other]:
++                        raise UsageError(f"{param.get_error_hint(ctx)} cannot be used together with {other.get_error_hint(ctx)}.", ctx=ctx)
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2999,8 +3013,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())
+         super().__init__(
+             param_decls,
+             type=type,

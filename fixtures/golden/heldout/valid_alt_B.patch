@@ -1,0 +1,48 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..e0d35e6 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -144,6 +144,12 @@ def augment_usage_errors(
+         raise
+ 
+ 
++def _conflicting(param: Parameter, other: Parameter) -> bool:
++    """Does ``param`` list ``other`` (by name or flag) in its ``conflicts_with``?"""
++    names = getattr(param, "conflicts_with", ())
++    return other is not param and any(n == other.name or n in other.opts or n in other.secondary_opts for n in names)
++
++
+ def iter_params_for_processing(
+     invocation_order: cabc.Sequence[Parameter],
+     declaration_order: cabc.Sequence[Parameter],
+@@ -1370,6 +1376,19 @@ class Command:
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        if not ctx.resilient_parsing:
++            last = {p: i for i, p in enumerate(param_order)}
++            losers = {
++                p
++                for p in last
++                for q in last
++                if last[p] < last[q] and (_conflicting(p, q) or _conflicting(q, p))
++            }
++            winners = {q.name for q in last if q not in losers}
++            for p in losers:
++                if p.name not in winners:  # a shared slot is filled by the winner anyway
++                    opts.pop(p.name, None)  # type: ignore[attr-defined]
++            param_order = [p for p in param_order if p not in losers]
+ 
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+@@ -2999,8 +3018,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())
+         super().__init__(
+             param_decls,
+             type=type,
