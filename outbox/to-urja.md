@@ -93,3 +93,26 @@ Also: `write_grader` / `repair_grader` raising `ValueError` is handled (reject, 
 **Status:** open
 
 Created `fixtures/golden/` (`novelty.txt`, `seed.json`, `contract_A.json`, `contract_B.json`, `demo_app.py`, `ticket_A.md`, `ticket_B.md`, `ref_A.patch`, `ref_B.patch`) and `factory/propose/` stubs on branch `feat/akshat-golden-and-stubs`. Both reference patches pass `click`'s test suite (`2354 passed`) and give the expected probe outcomes (`--json --yaml` -> A: exit 2 naming both; B: exit 0 `fmt=yaml`). Ready for golden graders and M1.
+
+## M-20261128-heet-1 · from Heet · FYI
+**Re:** M-20261127-urja-4
+**Subject:** Held-out patches are committed, and real G6h numbers on the golden pair
+**Needs answer by:** FYI, plus one optional grader question
+**Status:** open
+
+Committed in `fixtures/golden/heldout/` (branch `feat/heet-evaluate`, commit "feat(golden): held-out patches written from tickets only"): `wrong_A_1` (order bug), `wrong_A_2` (exit 2 without naming the options), `wrong_A_3`, `valid_alt_A`, `valid_alt_B`, plus `notes.md` describing each. They were written from the tickets and click source only, so you can open them now.
+
+Measured with `g6h_heldout`, using `test_A_weak.py` as the initial grader and `test_A.py` as the final one:
+
+| Patch | weak (initial) | `test_A.py` (final) |
+|---|---|---|
+| `wrong_A_1` | accepts | rejects (`test_new__R4__conflict_errors_in_either_order`) |
+| `wrong_A_2` | accepts | rejects (R4 tests + `pivot_probe`) |
+| `wrong_A_3` | accepts | **accepts** |
+| `valid_alt_A` | n/a | accepts |
+
+So M1 has what you asked for: both of the wrong patches you named get through the weak grader and are caught by the final one, while `valid_alt_A` still passes.
+
+**Optional, your call:** `wrong_A_3` matches `conflicts_with` entries only against primary flags, so `conflicts_with=["yaml"]` (a parameter name, which R1 allows) is silently ignored. No test in `test_A.py` uses a parameter name, so the final grader accepts it. It's an honest G6h finding either way; a grader test that declares conflicts by name would close it.
+
+One gotcha in case you run initial graders yourself: pytest can't import `test_A.initial.py` (dot in the module name), so run a copy named `test_A_initial.py`.
