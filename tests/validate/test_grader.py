@@ -235,3 +235,56 @@ def test_repair_needs_factory_layout(tmp_path, contract_a):
     path.write_text("def test_new__R1__x():\n    assert True\n")
     with pytest.raises(ValueError, match="layout"):
         grader.repair_grader(contract_a, TICKET_A, str(path), "G1 failed", [])
+
+
+# ---- repair from G6 survivors ------------------------------------------------
+
+def g6_failure(checks: dict) -> str:
+    """The failure text the pipeline passes for a G6 failure."""
+    return json.dumps({"gate": "G6", "findings": [],
+                       "detail": {"survivors": [p for p, c in checks.items() if c["verdict"] != "equivalent"],
+                                  "survivor_checks": checks}})
+
+
+GAP_R2 = {"verdict": "gap", "requirement": "R2", "invocation": {"argv": ["--yaml"], "env": {}, "input": None},
+          "assertions": ["outcome.exit_code == 0", "'fmt=yaml' in outcome.output"],
+          "mutant_failed": ["'fmt=yaml' in outcome.output"]}
+EQUIV_R4 = {"verdict": "equivalent", "requirement": "R4",
+            "invocation": {"argv": ["--yaml", "--json"], "env": {}, "input": None},
+            "assertions": ["outcome.exit_code == 2"]}
+
+
+def test_repair_turns_g6_gaps_into_tests(fake_llm, tmp_path, contract_a):
+    path = write_sample(tmp_path, contract_a)
+    failure = g6_failure({"m_R2.patch": GAP_R2, "m_R4.patch": EQUIV_R4,
+                          "m_R2_dup.patch": dict(GAP_R2),  # same case twice -> one test
+                          "m_R9.patch": {**GAP_R2, "requirement": "R9"}})  # unknown requirement -> skipped
+    fake_llm["replies"] = [fenced(BODY)]  # the rewrite call, since failure isn't empty
+    grader.repair_grader(contract_a, TICKET_A, path, failure, [])
+    src = open(path).read()
+    assert src.count("def test_new__R2__mutant_case_") == 1
+    assert "def test_new__R2__mutant_case_1():" in src
+    assert "run(['--yaml'], env={}, input=None)" in src
+    assert "'fmt=yaml' in outcome.output" in src
+    assert "--yaml', '--json'], env" not in src.split("pivot_probe")[1]  # equivalent survivor not added
+    assert "test_new__R4__pivot_probe" in src
+    assert grader.check_grader_names(path, contract_a) == []
+
+
+def test_repair_numbers_mutant_cases_after_existing_ones(fake_llm, tmp_path, contract_a):
+    path = write_sample(tmp_path, contract_a)
+    fake_llm["replies"] = [fenced(BODY), fenced(BODY)]
+    grader.repair_grader(contract_a, TICKET_A, path, g6_failure({"m_R2.patch": GAP_R2}), [])
+    other = {**GAP_R2, "invocation": {"argv": ["--json"], "env": {}, "input": None}}
+    grader.repair_grader(contract_a, TICKET_A, path, g6_failure({"m_R2b.patch": other}), [])
+    src = open(path).read()
+    assert "mutant_case_1()" in src and "mutant_case_2()" in src
+    assert grader.check_grader_names(path, contract_a) == []
+
+
+def test_repair_ignores_non_g6_failure_json(fake_llm, tmp_path, contract_a):
+    path = write_sample(tmp_path, contract_a)
+    fake_llm["replies"] = [fenced(BODY)]
+    failure = json.dumps({"gate": "G1", "detail": {"survivor_checks": {"m.patch": GAP_R2}}, "findings": []})
+    grader.repair_grader(contract_a, TICKET_A, path, failure, [])
+    assert "mutant_case" not in open(path).read()

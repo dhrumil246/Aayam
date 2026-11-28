@@ -17,6 +17,7 @@ a missing-API error rather than a collection error (which G1 rejects).
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
 import tempfile
@@ -210,6 +211,40 @@ def _ask_until_valid(prompt: str, role: str, contract: Contract, out: Path, prob
     raise ValueError(f"no valid grader after {MAX_TRIES} tries: {errors}")
 
 
+def _gap_tests(failure: str, contract: Contract, first: int) -> list[str]:
+    """Tests for G6 survivors judged a "gap" against the ticket.
+
+    The pipeline passes `failure` as JSON {gate, detail, findings}. For G6,
+    detail["survivor_checks"] holds, per survivor, the distinguishing case and
+    the assertions derived from the ticket for it (see validate/equivalence.py).
+    A "gap" survivor breaks one of them, so a test asserting them kills it,
+    and the reference already meets them. Anything else returns [].
+    """
+    try:
+        data = json.loads(failure)
+    except (ValueError, TypeError):
+        return []
+    if not isinstance(data, dict) or data.get("gate") != "G6":
+        return []
+    ids = {r.id for r in contract.requirements}
+    tests, seen, n = [], set(), first
+    for _, c in sorted((data.get("detail") or {}).get("survivor_checks", {}).items()):
+        if c.get("verdict") != "gap" or c.get("requirement") not in ids or not c.get("assertions"):
+            continue
+        inv = Invocation(**c["invocation"])
+        key = json.dumps([inv.argv, inv.env, inv.input, c["requirement"]], sort_keys=True)
+        if key in seen:
+            continue
+        seen.add(key)
+        assertions = [Assertion(c["requirement"], "from the ticket (G6 survivor)", py) for py in c["assertions"]]
+        try:
+            tests.append(_probe_test(assertions, inv, c["requirement"], f"mutant_case_{n}"))
+            n += 1
+        except ValueError:
+            continue
+    return tests
+
+
 # ---- generation and repair ---------------------------------------------------
 
 def write_grader(contract: Contract, ticket: str, assertions: list[Assertion], out: Path) -> str:
@@ -227,6 +262,8 @@ def repair_grader(contract: Contract, ticket: str, grader_path: str, failure: st
 
     Each finding labelled "pivot" becomes a new test whose expectations come
     from `derive_expectations` on this ticket, never from either outcome.
+    For a G6 failure, each survivor judged a "gap" against the ticket becomes
+    a `test_new__<req>__mutant_case_N` test from its ticket-derived assertions.
     When `failure` is non-empty, a model also rewrites the tests section.
     """
     out = Path(grader_path)
@@ -241,6 +278,7 @@ def repair_grader(contract: Contract, ticket: str, grader_path: str, failure: st
         if assertions:
             added.append(_probe_test(assertions, f.invocation, pivot, f"pivot_case_{n}"))
             n += 1
+    added += _gap_tests(failure, contract, len(re.findall(r"^def test_new__\w+?__mutant_case_", probes, re.M)) + 1)
     probe_tests = [probes, *added]
 
     if not failure.strip():
