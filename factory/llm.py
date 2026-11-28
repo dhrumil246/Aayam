@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -27,7 +28,8 @@ def _load_dotenv(path: Path = PROMPTS.parent / ".env") -> None:
                 os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-_load_dotenv()
+if "pytest" not in sys.modules:  # unit tests stay independent of a developer's local .env
+    _load_dotenv()
 DEFAULT_MODEL = "claude-opus-5-5"
 
 # USD per 1M tokens (input, output). Unknown models are priced as the default
