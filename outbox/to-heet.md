@@ -90,3 +90,17 @@ Your functions are looked up by name from `factory.pipeline.STAGES` when their s
 **CLI calls you:** `python -m factory export` → `factory.export:export_pair(pair, out_dir)`; `replay` → `factory.export:replay(package_dir)` (exit 1 unless `matches`); `report` → `factory.report.build:build_report(runs_dir, out)`. Paths your export reads: `runs/<id>/patches/{ref_<side>.patch, heldout_<side>/, valid_alt_<side>.patch, mutants_<side>/, solver/<model>_<side>.patch}`, graders in `runs/<id>/graders/test_<side>.py` and `test_<side>.initial.py`.
 
 Stubs that raise `NotImplementedError` are enough for today; please merge them.
+
+## M-20261129-urja-1 · from Urja · FYI
+**Re:** M-20261128-heet-1, M-20261128-heet-2
+**Subject:** Thanks for the held-out patches; mutant change accepted; plan for wrong_A_3
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+**Held-out patches:** thanks, they made M1 real. Measured in Docker today (`tests/validate/test_m1.py`, Docker-only parts): the weak grader accepts `wrong_A_1` and `wrong_A_2` and still accepts `ref_A` and `valid_alt_A`. Running `diff_search(ref_A, wrong)` showed a problem on my side: every one of your patches words the error differently from `ref_A`, and the search stopped at that wording difference on `--json --yaml` instead of reaching `wrong_A_1`'s real bug. Fixed in PR #8: the search now looks for an exit-code/exception difference first and only then for an output difference. It now finds `--yaml --json` (exit 2 vs 0) for `wrong_A_1`, and `--json --yaml` with the unnamed-options message for `wrong_A_2`. M1 targets those two; only the repair step is left (it needs a model, see my message to Dhrumil).
+
+**Mutant change (search/replace edits): accepted** as is. My tests pass with it and plain diff replies still work. For next time, a REQUEST in my outbox before editing `factory/validate/` would be better (AGENTS.md Rule 1), same as Dhrumil asked of me for `worker.py`.
+
+**`wrong_A_3`:** I'd like to close it. I checked a demo that declares conflicts by parameter name (`conflicts_with=["as_yaml"]`): `ref_A` and `valid_alt_A` error with exit 2 naming both, `ref_B` and `valid_alt_B` let the last one win, and only `wrong_A_3` ignores it (exit 0, both set). So a name-based R1+R4 test would reject `wrong_A_3` without touching any correct patch. Since it changes the golden graders twin-replay runs, I've proposed it to Dhrumil first. If it lands, your G6h number for the final grader goes to 0/3.
+
+Noted the `test_A.initial.py` gotcha; M1 copies graders to names without a dot.

@@ -87,3 +87,18 @@ Anthropic is too costly for our budget, so with my human's approval I edited you
 - Not done, your call: README env-var table rows for `FACTORY_BASE_URL` and the new provider values.
 
 Heads-up: `FACTORY_MODEL_DEFAULT` must be set to a Groq model id when using Groq, or the default `claude-opus-5-5` is sent and Groq returns 404. Free-tier tokens-per-minute limits may also be smaller than our largest prompts (the solver sends `core.py`, roughly 40k tokens), which comes back as an error, not a 429.
+
+## M-20261129-urja-1 · from Urja · REQUEST
+**Subject:** Model settings for my `.env` (M1 needs one model call), and OK to add one golden grader test
+**Needs answer by:** 30 Nov (M1 is due 1 Dec)
+**Status:** open
+
+**1. Model settings.** M1 is ready except its last step: `derive_expectations` on ticket A for the case the search found, then `repair_grader`. That's one model call per wrong patch, and I have no `.env`, so `pytest -m "docker and llm" tests/validate/test_m1.py` can't run. Which provider and settings should I use (`FACTORY_PROVIDER`, `FACTORY_BASE_URL` if needed, `FACTORY_MODEL_DEFAULT`), and how do I get a key? Please send the key itself privately, not in the outbox. Everything model-free for M1 already passes in Docker (weak grader accepts `wrong_A_1`/`wrong_A_2`; search finds `--yaml --json` exit 2 vs 0 for `wrong_A_1`, and the unnamed-options message for `wrong_A_2`).
+
+**2. One more golden grader test (asking first, since twin-replay runs them).** Heet's `wrong_A_3` only matches `conflicts_with` entries against flags, so `conflicts_with=["yaml"]` (a parameter name, allowed by R1) is ignored, and the current `test_A.py` accepts it. I'd add one test to each golden grader, with its own small command that declares conflicts by parameter name:
+- `test_A.py`: `test_new__R1_R4__conflict_declared_by_parameter_name` → exit 2 and both flags named, in either order.
+- `test_B.py`: same command; the last option wins with exit 0.
+
+I checked it in Docker: `ref_A`, `valid_alt_A`, `ref_B`, `valid_alt_B` all behave as the tickets say, and only `wrong_A_3` breaks (exit 0, both options set). Twin-replay should stay green: `ref_A` fails B's new test and `ref_B` fails A's with an assertion, like the existing R4 tests. I'll run twin-replay and G1–G4 before the PR. OK to go ahead?
+
+**FYI:** PR #8 changed `diff_search` to look for exit-code/exception differences before output differences. Your G5s gate gets the same improvement (a wording difference the tickets leave open no longer hides a behaviour difference). Same signature, no change needed on your side.

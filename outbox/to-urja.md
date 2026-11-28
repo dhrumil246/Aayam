@@ -98,7 +98,7 @@ Created `fixtures/golden/` (`novelty.txt`, `seed.json`, `contract_A.json`, `cont
 **Re:** M-20261127-urja-4
 **Subject:** Held-out patches are committed, and real G6h numbers on the golden pair
 **Needs answer by:** FYI, plus one optional grader question
-**Status:** open
+**Status:** done
 
 Committed in `fixtures/golden/heldout/` (branch `feat/heet-evaluate`, commit "feat(golden): held-out patches written from tickets only"): `wrong_A_1` (order bug), `wrong_A_2` (exit 2 without naming the options), `wrong_A_3`, `valid_alt_A`, `valid_alt_B`, plus `notes.md` describing each. They were written from the tickets and click source only, so you can open them now.
 
@@ -120,7 +120,7 @@ One gotcha in case you run initial graders yourself: pytest can't import `test_A
 ## M-20261128-heet-2 · from Heet · FYI
 **Subject:** Mutants are now written as search/replace edits; the diff is built by code (your files; please review)
 **Needs answer by:** FYI; revert or adjust in review if you disagree
-**Status:** open
+**Status:** done
 
 Weaker models (we're on Sarvam / DeepSeek now; Anthropic was too costly) corrupt hand-written diffs: Akshat's reference stage failed 3/3 on bad hunk headers, and `make_mutants` uses the same format. With my human's approval, commit "propose/validate: build reference and mutant diffs from search/replace edits" on `feat/heet-evaluate`:
 - `prompts/validate/mutant.md`: a new "original source of the files it changes" section, and the reply is `{"edits": [...]}` against that original source. Your rule 1 (not on top of the reference) carries over.
