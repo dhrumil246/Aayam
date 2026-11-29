@@ -38,7 +38,13 @@ PRICES = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    "openai/gpt-oss-120b": (0.15, 0.60),  # Groq, checked 29 Nov 2026
+    "openai/gpt-oss-20b": (0.075, 0.30),
 }
+
+# Roles listed in FACTORY_ROLES_GROQ (small, ticket-only prompts) go to Groq with
+# FACTORY_GROQ_API_KEY / FACTORY_GROQ_MODEL; every other role uses FACTORY_PROVIDER.
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 # Providers spoken to over the OpenAI-compatible chat API with stdlib HTTP (no SDK).
 # FACTORY_BASE_URL overrides the URL, e.g. Gemini's
@@ -75,8 +81,15 @@ def _spent(pair_id: str) -> float:
     return sum(r["usd"] for r in rows if r["pair_id"] == pair_id)
 
 
-def _call(prompt: str, model: str) -> tuple[str, int, int]:
+def _groq_roles() -> set[str]:
+    return {r.strip() for r in os.environ.get("FACTORY_ROLES_GROQ", "").split(",") if r.strip()}
+
+
+def _call(prompt: str, model: str, groq: bool = False) -> tuple[str, int, int]:
     """Provider call. Returns (text, input_tokens, output_tokens)."""
+    if groq:
+        return _call_openai_compatible(prompt, model, OPENAI_COMPATIBLE["groq"],
+                                       os.environ.get("FACTORY_GROQ_API_KEY", ""))
     provider = os.environ.get("FACTORY_PROVIDER", "anthropic")
     if provider in OPENAI_COMPATIBLE:
         return _call_openai_compatible(prompt, model, os.environ.get("FACTORY_BASE_URL") or OPENAI_COMPATIBLE[provider])
@@ -100,7 +113,8 @@ def _call(prompt: str, model: str) -> tuple[str, int, int]:
     return text, resp.usage.input_tokens, resp.usage.output_tokens
 
 
-def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[str, int, int]:
+def _call_openai_compatible(prompt: str, model: str, base: str | None,
+                            api_key: str | None = None) -> tuple[str, int, int]:
     """POST /chat/completions; on HTTP 429/503 or a hung connection, wait (Retry-After, else backoff) and retry."""
     if not base:
         raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
@@ -111,7 +125,7 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[
         f"{base.rstrip('/')}/chat/completions", method="POST",
         data=json.dumps(body).encode(),
         # A non-default User-Agent: some providers' CDNs block urllib's.
-        headers={"Authorization": f"Bearer {os.environ.get('FACTORY_API_KEY', '')}",
+        headers={"Authorization": f"Bearer {api_key if api_key is not None else os.environ.get('FACTORY_API_KEY', '')}",
                  "Content-Type": "application/json", "User-Agent": "aayam-factory"})
     for attempt in range(RATE_LIMIT_RETRIES + 1):
         try:
@@ -136,7 +150,11 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None) -> tuple[
 
 def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None = None,
         temperature: float = 0.0) -> str:
-    """`temperature` only separates cache entries; it is never sent to the provider."""
+    """`temperature` only separates cache entries; it is never sent to the provider.
+    An explicit `model` is never routed to Groq (the solver and sensitivity compare named models)."""
+    groq = model is None and role in _groq_roles()
+    if groq:
+        model = os.environ.get("FACTORY_GROQ_MODEL", GROQ_MODEL)
     model = model or os.environ.get("FACTORY_MODEL_DEFAULT", DEFAULT_MODEL)
     key = hashlib.sha256(f"{model}\n{temperature}\n{prompt}".encode()).hexdigest()
     cached = _runs() / "llm_cache" / f"{key}.json"
@@ -149,7 +167,7 @@ def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None
     if pair_id is not None and _spent(pair_id) >= budget:
         raise BudgetExceeded(f"pair {pair_id!r} reached ${budget:.2f}")
 
-    text, tin, tout = _call(prompt, model)
+    text, tin, tout = _call(prompt, model, groq=True) if groq else _call(prompt, model)
     cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_text(json.dumps({"model": model, "role": role, "text": text}))
     with (_runs() / "costs.jsonl").open("a") as f:

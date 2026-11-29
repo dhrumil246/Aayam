@@ -152,3 +152,15 @@ New `detail["survivor_checks"]` (path → verdict, case, both outcomes, assertio
 - Sensitivity stays on its own entry point for now; I'll wire it into `cli.py` if we need it for the report run.
 
 Set this to `done` once the two lookups are changed.
+
+## M-20261129-dhrumil-2 · from Dhrumil · FYI
+**Subject:** Model setup changed: Gemini by default, small roles on Groq (D-4)
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+`llm.py` can now split calls between two providers. New default (see D-4 in `decisions.md` and the updated `.env.example`):
+- **Gemini** (`gemini-3.5-flash-lite`, free tier: 250K input tokens/min, 500 requests/day) takes every role by default, including the source-heavy ones.
+- **Groq** (`openai/gpt-oss-120b`) takes the small ticket-only roles listed in `FACTORY_ROLES_GROQ`: `expect, classify, judge, novelty_terms, novelty_judge, reference_files`.
+- A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
+
+Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.

@@ -161,3 +161,43 @@ def test_reasoning_effort_sent_and_empty_reply_raises(monkeypatch):
     with pytest.raises(RuntimeError, match="empty reply"):
         llm._call("p", "m")
     assert bodies[0]["reasoning_effort"] == "low"
+
+
+def _route_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("FACTORY_RUNS", str(tmp_path))
+    monkeypatch.delenv("FACTORY_OFFLINE", raising=False)
+    monkeypatch.setenv("FACTORY_PROVIDER", "openai-compatible")
+    monkeypatch.setenv("FACTORY_BASE_URL", "https://gemini.example/v1")
+    monkeypatch.setenv("FACTORY_API_KEY", "gemini-key")
+    monkeypatch.setenv("FACTORY_MODEL_DEFAULT", "gemini-x")
+    monkeypatch.setenv("FACTORY_ROLES_GROQ", "expect, classify")
+    monkeypatch.setenv("FACTORY_GROQ_API_KEY", "groq-key")
+    monkeypatch.delenv("FACTORY_GROQ_MODEL", raising=False)
+    seen = []
+
+    def urlopen(req, timeout):
+        seen.append(req)
+        return _Resp({"choices": [{"message": {"content": "ok"}}], "usage": {}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    return seen
+
+
+def test_routed_roles_go_to_groq_others_to_default(monkeypatch, tmp_path):
+    seen = _route_env(monkeypatch, tmp_path)
+    llm.llm("small", role="expect")
+    llm.llm("big", role="reference")
+    groq, default = seen
+    assert groq.full_url == "https://api.groq.com/openai/v1/chat/completions"
+    assert groq.get_header("Authorization") == "Bearer groq-key"
+    assert json.loads(groq.data)["model"] == "openai/gpt-oss-120b"
+    assert default.full_url == "https://gemini.example/v1/chat/completions"
+    assert default.get_header("Authorization") == "Bearer gemini-key"
+    assert json.loads(default.data)["model"] == "gemini-x"
+
+
+def test_explicit_model_is_never_routed(monkeypatch, tmp_path):
+    seen = _route_env(monkeypatch, tmp_path)
+    llm.llm("p", role="expect", model="gemini-y")  # e.g. the solver comparing models
+    assert seen[0].full_url == "https://gemini.example/v1/chat/completions"
+    assert json.loads(seen[0].data)["model"] == "gemini-y"

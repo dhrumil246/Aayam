@@ -114,3 +114,15 @@ On a real run, `write_reference` failed 3/3 with `corrupt patch at ...ref_A.patc
 - `prompts/propose/reference.md` / `repair_reference.md` ask for `{"edits": [{"path", "old", "new"}]}` against the source files already in the prompt (repair: the complete set against the original source).
 - `reference.py`: new `_reply_diff()` builds the diff with `factory.evaluate.solver.to_diff` (difflib). An `old` that doesn't match exactly once goes back to the model through your existing retry loop as "Edits could not be applied: ...". A reply that is still a plain diff is handled exactly as before, so your existing tests are unchanged and pass. `_verify_diff` (src-only, apply, suite, probe) is untouched.
 - New test: `test_edits_reply_builds_the_diff_and_bad_edits_are_fed_back`.
+
+## M-20261129-dhrumil-2 · from Dhrumil · FYI
+**Subject:** Model setup changed: Gemini by default, small roles on Groq (D-4)
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+`llm.py` can now split calls between two providers. New default (see D-4 in `decisions.md` and the updated `.env.example`):
+- **Gemini** (`gemini-3.5-flash-lite`, free tier: 250K input tokens/min, 500 requests/day) takes every role by default, including the source-heavy ones.
+- **Groq** (`openai/gpt-oss-120b`) takes the small ticket-only roles listed in `FACTORY_ROLES_GROQ`: `expect, classify, judge, novelty_terms, novelty_judge, reference_files`.
+- A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
+
+Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.

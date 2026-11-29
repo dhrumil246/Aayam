@@ -30,6 +30,9 @@ Model settings: `cp .env.example .env` and fill in your key. `.env` is gitignore
 | `FACTORY_PROVIDER` | `anthropic` | `anthropic`, `groq`, or `openai-compatible` (any OpenAI-style chat API: Gemini, OpenRouter, Ollama, ...) |
 | `FACTORY_BASE_URL` | unset | API base URL. Required for `openai-compatible`; overrides Groq's preset URL |
 | `FACTORY_MODEL_DEFAULT` | `claude-opus-5-5` | Model when a stage doesn't name one. Set it to a provider model id when not using Anthropic |
+| `FACTORY_ROLES_GROQ` | unset | Comma-separated roles (e.g. `expect,classify,judge`) sent to Groq instead of the default provider. A call that names its own model is never routed |
+| `FACTORY_GROQ_API_KEY` | unset | Groq key for the routed roles |
+| `FACTORY_GROQ_MODEL` | `openai/gpt-oss-120b` | Groq model for the routed roles |
 | `FACTORY_OFFLINE` | unset | `1` = serve model calls from the cache only; never contact a provider |
 | `FACTORY_PAIR_BUDGET_USD` | `5` | Spending cap per pair. Non-Anthropic models missing from `llm.PRICES` cost $0, so the cap doesn't apply to them |
 | `FACTORY_RUNS` | `runs` | Where run state, caches and logs go |

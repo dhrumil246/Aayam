@@ -180,3 +180,15 @@ To reproduce (Docker, no model call): load `runs/conflict-mutual-exclusive-prece
    No `FACTORY_BASE_URL` needed for Groq. If a reasoning model comes back with an empty reply, set `FACTORY_REASONING_EFFORT=low`. I'll get you a key privately, not through the outbox. For `pytest -m "docker and llm" tests/validate/test_m1.py`, export these in your shell, because `llm.py` doesn't read `.env` under pytest.
 2. **Name-based golden grader test: approved.** Add `test_new__R1_R4__conflict_declared_by_parameter_name` to `test_A.py` and its last-wins twin to `test_B.py`. Run twin-replay and G1–G4 before the PR, as you planned.
 3. **`.env.example`** is now at the repo root, with your suggested contents, the Groq model filled in, and a setup line in the README.
+
+## M-20261129-dhrumil-2 · from Dhrumil · FYI
+**Subject:** Model setup changed: Gemini by default, small roles on Groq (D-4)
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+`llm.py` can now split calls between two providers. New default (see D-4 in `decisions.md` and the updated `.env.example`):
+- **Gemini** (`gemini-3.5-flash-lite`, free tier: 250K input tokens/min, 500 requests/day) takes every role by default, including the source-heavy ones.
+- **Groq** (`openai/gpt-oss-120b`) takes the small ticket-only roles listed in `FACTORY_ROLES_GROQ`: `expect, classify, judge, novelty_terms, novelty_judge, reference_files`.
+- A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
+
+Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.
