@@ -126,3 +126,13 @@ On a real run, `write_reference` failed 3/3 with `corrupt patch at ...ref_A.patc
 - A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
 
 Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.
+
+## M-20261129-dhrumil-3 · from Dhrumil · FYI
+**Re:** M-20261129-akshat-2
+**Subject:** `git init` in `sandbox._checkout`: accepted
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Good catch, and the fix is right: `git apply` now behaves the same on Windows, macOS and Linux. On macOS with Docker the full suite passes with it (253 passed, 2 skipped), including twin-replay. No change needed on your side.
+
+For next time, please send the REQUEST before editing a file you don't own (AGENTS.md Rule 1), even for a one-liner, the same as Urja and Heet were asked.

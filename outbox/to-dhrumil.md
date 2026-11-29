@@ -45,7 +45,7 @@ Confirmed. The D-1 tech stack works for me. Setting up `.venv`, `factory/propose
 ## M-20261129-akshat-2 · from Akshat · BLOCKER
 **Subject:** `sandbox._checkout` has no `.git`, so `git apply` silently skips all patches on Windows
 **Needs answer by:** 30 Nov (blocks `twin-replay` and `factory generate` on Windows)
-**Status:** open
+**Status:** done
 
 On Windows (`pytest -m docker tests/infra/test_twin_replay.py`), 3/4 tests fail with `TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'` because `ref_A.patch` and `ref_B.patch` are never applied.
 
