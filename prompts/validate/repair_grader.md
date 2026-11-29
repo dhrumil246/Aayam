@@ -34,7 +34,7 @@ How to read common failures:
 
 - A `test_new__` test **passed on click without the feature**: it doesn't actually check the new behaviour. Make it assert something only the new behaviour produces.
 - A `test_preserved__` test **failed on click without the feature**: it uses the new API or the demo app. Rewrite it with its own small command that doesn't use the feature.
-- A test **failed on a correct implementation**: it asserts something the ticket doesn't require (often wording or something left open). Relax it to what the ticket states.
+- A test **failed on a correct implementation**: it asserts something the ticket doesn't require (often wording, something left open, or an attribute or return value the ticket never names, like comparing a stored `conflicts_with` to a list). Relax it to what the ticket states: construction succeeds, and the observable behaviour matches.
 - An implementation that breaks a requirement **passed every test**: add or strengthen a test for that requirement.
 - A collection or syntax error: fix the code.
 
