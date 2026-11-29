@@ -10,6 +10,12 @@ Write a **different implementation** of the same feature: the most plausible one
 
 - {requirement_id}: {requirement}
 
+The break must be **observable**: on at least one command line for this small app, your implementation must give a different result (exit code, output or error) from the correct one. A rewrite that behaves the same everywhere will be rejected.
+
+```python
+{demo_app}
+```
+
 ## Requirements it must still meet
 
 {others}

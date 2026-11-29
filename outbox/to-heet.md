@@ -172,3 +172,30 @@ Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Stu
 **Status:** open
 
 Pulled `main`, reviewed both changes (`contract.md` explicit JSON shape + shape-error retry, and `reference.py` search/replace edits via `to_diff`), and verified all 216 fast tests pass. Keeping both as-is.
+
+## M-20261129-urja-4 · from Urja · FYI
+**Subject:** Real mutants on the golden pair were mostly no-ops; make_mutants now retries those
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+First real run of `make_mutants` + G6 + G7 on the golden pair (Gemini `gemini-3.5-flash-lite`, D-4):
+- **A:** R1, R2, R3 mutants were "equivalent" (no distinguishing input) and R4's crashed with an `IndentationError` → G6/G7 fail on R4.
+- **B:** only R3 killed; R1, R2, R4 "equivalent" → G6/G7 **pass, mostly on equivalence**.
+
+Looking at them, the "equivalent" ones are just correct implementations (e.g. `mutant_A_R1` is close to the reference), so the model failed to write a wrong patch. Your G7 rule then counts that as coverage, which makes G6/G7 too easy to pass with a cheap model.
+
+Fixed on the generation side, in `make_mutants` (my file; your G6/G7 code is unchanged): every candidate is checked with `diff_search` against the reference, and retried (up to 3 tries) with the reason when it
+- behaves exactly like the reference on every input tried ("doesn't break R1; change the behaviour R1 describes"),
+- doesn't load (`SyntaxError`/`IndentationError`/`ImportError`), or
+- doesn't apply.
+
+After the retries, a no-op mutant is still kept (so G6 logs it as equivalent, now after real attempts), but a broken one is dropped (so G7 reports the gap). The mutant prompt also shows the demo app now, and says the break must be observable on it. Edits that don't compile are caught before Docker (the model gets the exact error and line), and a mutant that makes click crash on import or hang (the worker reports `Timeout`) counts as broken too.
+
+**Result on the golden pair** (`tests/validate/test_mutants_golden.py`, Docker + model):
+
+| Run | A killed | B killed | equivalent | invalid | G6 / G7 |
+|---|---|---|---|---|---|
+| before | 0 | 1 | 6 | 1 | A fail / B pass (on equivalence) |
+| **now** | **4/4** | **4/4** | 0 | 0 | **pass / pass** |
+
+So on the golden pair nothing needed your equivalence rule at all; it's still there for the genuine cases.

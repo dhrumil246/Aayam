@@ -25,6 +25,26 @@ def fake_sources(monkeypatch):
     monkeypatch.setattr(mutants, "_sources", lambda ref: {"src/click/core.py": "old\n"})
 
 
+DIFFERS = Finding(Invocation(["--yaml", "--json"]), Outcome(2, "Error"), Outcome(0, "fmt=json"))
+BROKEN = Finding(Invocation([]), Outcome(0, "ok"),
+                 Outcome(-1, "Traceback ...\nIndentationError: unexpected indent", "IndentationError"))
+
+
+@pytest.fixture(autouse=True)
+def fake_search(monkeypatch):
+    """Search results for successive mutant checks; by default every mutant behaves differently."""
+    queue = []
+
+    def diff_search(pin, patch_a, patch_b, demo_app, grammar, budget=200):
+        result = queue.pop(0) if queue else [DIFFERS]
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(mutants.search, "diff_search", diff_search)
+    return queue
+
+
 def test_mutant_from_edits_json(fake_llm, tmp_path, contract_a):
     contract_a.requirements = contract_a.requirements[:1]
     ref = tmp_path / "ref.patch"
@@ -70,6 +90,81 @@ def test_mutant_skipped_after_retries(fake_llm, tmp_path, contract_a):
     ref.write_text(DIFF)
     fake_llm["replies"] = ["no", "no", "no"]
     assert mutants.make_mutants(contract_a, "t", Patch(str(ref), "reference", side="A"), tmp_path / "m") == []
+
+
+def one_req(contract_a, tmp_path):
+    contract_a.requirements = contract_a.requirements[:1]
+    ref = tmp_path / "ref.patch"
+    ref.write_text(DIFF)
+    return Patch(str(ref), "reference", side="A")
+
+
+def test_mutant_that_changes_nothing_is_retried(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    fake_search.extend([[], [DIFFERS]])  # first try behaves like the reference
+    fake_llm["replies"] = [fenced_diff("R1"), fenced_diff("R1b")]
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert "behaves exactly like the correct implementation" in fake_llm["prompts"][1]
+    assert "new R1b" in open(p.path).read()
+
+
+def test_mutant_that_never_changes_anything_is_kept_for_g6(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    fake_search.extend([[], [], []])
+    fake_llm["replies"] = [fenced_diff("R1a"), fenced_diff("R1b"), fenced_diff("R1c")]
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert len(fake_llm["prompts"]) == 3
+    assert "new R1c" in open(p.path).read()  # kept, so G6 logs it as equivalent
+
+
+def test_broken_mutant_is_retried_then_dropped(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    fake_search.extend([[BROKEN], [BROKEN], [BROKEN]])
+    fake_llm["replies"] = [fenced_diff("R1a"), fenced_diff("R1b"), fenced_diff("R1c")]
+    assert mutants.make_mutants(contract_a, "t", ref, tmp_path / "m") == []
+    assert "click doesn't load with it (IndentationError" in fake_llm["prompts"][1]
+    assert not (tmp_path / "m" / "mutant_A_R1.patch").exists()
+
+
+def test_broken_last_try_falls_back_to_a_loadable_one(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    fake_search.extend([[], [BROKEN], [BROKEN]])
+    fake_llm["replies"] = [fenced_diff("R1a"), fenced_diff("R1b"), fenced_diff("R1c")]
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert "new R1a" in open(p.path).read()
+
+
+def test_mutant_that_does_not_compile_is_retried_before_docker(fake_llm, fake_search, tmp_path, contract_a,
+                                                             monkeypatch):
+    ref = one_req(contract_a, tmp_path)
+    monkeypatch.setattr(mutants, "_sources", lambda ref_text: {"src/click/core.py": "def f():\n    return 1\n"})
+    bad = '{"edits": [{"path": "src/click/core.py", "old": "    return 1\\n", "new": "      return 2\\n  x = 1\\n"}]}'
+    good = '{"edits": [{"path": "src/click/core.py", "old": "    return 1\\n", "new": "    return 2\\n"}]}'
+    fake_llm["replies"] = [bad, good]
+    calls_before = len(fake_search)
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert "doesn't compile" in fake_llm["prompts"][1] and "line" in fake_llm["prompts"][1]
+    assert "+    return 2" in open(p.path).read()
+    assert len(fake_search) == calls_before  # the broken one never reached the Docker search
+
+
+def test_mutant_that_crashes_on_import_is_retried(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    crashed = Finding(Invocation([]), Outcome(0, "ok"), Outcome(-1, "", "Timeout"))
+    fake_search.extend([[crashed], [DIFFERS]])
+    fake_llm["replies"] = [fenced_diff("R1a"), fenced_diff("R1b")]
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert "crashes or hangs" in fake_llm["prompts"][1]
+    assert "new R1b" in open(p.path).read()
+
+
+def test_mutant_that_does_not_apply_is_retried(fake_llm, fake_search, tmp_path, contract_a):
+    ref = one_req(contract_a, tmp_path)
+    fake_search.extend([ValueError("patch does not apply: hunk 1 failed"), [DIFFERS]])
+    fake_llm["replies"] = [fenced_diff("R1a"), fenced_diff("R1b")]
+    [p] = mutants.make_mutants(contract_a, "t", ref, tmp_path / "m")
+    assert "don't apply" in fake_llm["prompts"][1] and "hunk 1 failed" in fake_llm["prompts"][1]
+    assert "new R1b" in open(p.path).read()
 
 
 # ---- g6_mutants --------------------------------------------------------------
