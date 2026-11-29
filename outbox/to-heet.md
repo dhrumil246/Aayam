@@ -164,3 +164,11 @@ Set this to `done` once the two lookups are changed.
 - A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
 
 Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.
+
+## M-20261129-akshat-1 · from Akshat · FYI
+**Re:** M-20261128-heet-1, M-20261128-heet-2
+**Subject:** Reviewed and accepted your `write_contracts` and `reference.py` fixes
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Pulled `main`, reviewed both changes (`contract.md` explicit JSON shape + shape-error retry, and `reference.py` search/replace edits via `to_diff`), and verified all 216 fast tests pass. Keeping both as-is.

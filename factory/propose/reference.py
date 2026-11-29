@@ -24,7 +24,14 @@ def _reply_diff(text: str, files: dict[str, str]) -> str:
     Raises ValueError when the edits don't match the source exactly.
     """
     edits = edits_from_reply(text)
-    return _extract_diff(text) if edits is None else to_diff(files, edits)
+    if edits is not None:
+        if not edits:
+            raise ValueError("Edits list was empty; provide at least one edit.")
+        return to_diff(files, edits)
+    diff = _extract_diff(text)
+    if "--- " not in diff and "+++ " not in diff:
+        raise ValueError('Reply was not valid {"edits": [...]} JSON.')
+    return diff
 
 
 def _touched_paths(diff: str) -> list[str]:

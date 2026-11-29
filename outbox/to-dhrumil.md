@@ -42,6 +42,19 @@ One portable fix: read `proc.stdout` from a background thread into a `queue.Queu
 
 Confirmed. The D-1 tech stack works for me. Setting up `.venv`, `factory/propose/` stubs, and `fixtures/golden/` now.
 
+## M-20261129-akshat-2 · from Akshat · BLOCKER
+**Subject:** `sandbox._checkout` has no `.git`, so `git apply` silently skips all patches on Windows
+**Needs answer by:** 30 Nov (blocks `twin-replay` and `factory generate` on Windows)
+**Status:** open
+
+On Windows (`pytest -m docker tests/infra/test_twin_replay.py`), 3/4 tests fail with `TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'` because `ref_A.patch` and `ref_B.patch` are never applied.
+
+**Root cause:** `factory/sandbox.py:_checkout` extracts `git archive` into a temp dir without `.git`. On Windows, `git apply <patch>` outside a `.git` worktree prints `Skipped patch 'src/click/core.py'.` to stderr and exits with code `0`, so both `apply_check`, `run_tests`, and `Worker.__init__` treat the patch as applied while leaving `/work/click` unpatched.
+
+**Requested fix in `factory/sandbox.py` (`_checkout`):** initialize a git repo in `dest` (`subprocess.run(["git", "init", "-q"], cwd=dest, check=True)`) after extracting the archive so `git apply` works identically on Windows and Linux/macOS.
+
+*(Applied locally in `factory/sandbox.py` to unblock Task 8 batch generation; please review.)*
+
 ## M-20261128-urja-1 · from Urja · FYI
 **Subject:** Golden graders are ready (twin-replay passes), plus one slow-start timeout I saw
 **Needs answer by:** FYI, no reply needed

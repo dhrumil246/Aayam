@@ -10,10 +10,11 @@ Features to AVOID (already used or rejected):
 {avoid_list}
 
 Requirements for your proposal:
-1. Propose ONE cohesive, realistic feature that fits `click`'s design and does NOT already exist in `click`.
-2. Identify ONE policy dimension inside this feature where two reasonable, opposing rules exist (`policy_a` and `policy_b`), each with a realistic stakeholder reason (`reason_a` and `reason_b`).
-3. The difference between `policy_a` and `policy_b` MUST be observable through command-line behaviour (exit code, which value wins, which values are reported, or callback order), NEVER just error message wording.
-4. `pair_id` must start with `{family}-` followed by a short lowercase kebab-case slug.
+1. Propose ONE cohesive, realistic, idiomatic `click` feature (e.g. a clean parameter on `click.Option`, `click.Argument`, `click.Command`, or `click.Group`) that fits `click`'s existing style without invasive `Context` rewrites, and does NOT already exist in `click`.
+2. Do NOT repeat or closely rephrase any feature listed in `Features to AVOID` above.
+3. Identify ONE policy dimension inside this feature where two reasonable, opposing rules exist (`policy_a` and `policy_b`), each with a realistic, compelling stakeholder reason (`reason_a` and `reason_b`).
+4. The difference between `policy_a` and `policy_b` MUST be observable through command-line behaviour (exit code, which value wins, which values are reported, or callback order), NEVER just error message wording.
+5. `pair_id` must start with `{family}-` followed by a short lowercase kebab-case slug.
 
 Reply with JSON only:
 {{

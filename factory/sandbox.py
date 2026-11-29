@@ -68,6 +68,7 @@ def _checkout(pin: RepoPin, dest: Path) -> None:
                              capture_output=True, check=True)
     dest.mkdir(parents=True)
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive.stdout, check=True)
+    subprocess.run(["git", "init", "-q"], cwd=dest, check=True)
 
 
 def apply_check(pin: RepoPin, patch: str) -> tuple[bool, str]:
