@@ -110,6 +110,32 @@ def test_new__R3_R4__unlisted_option_does_not_hide_the_conflict():
     assert "--json" in outcome.output and "--yaml" in outcome.output
 
 
+# R1 allows conflicts_with to list parameter names, not only flags. The demo
+# app above only uses flags, so this small app declares them by name.
+NAMED_APP = """import click
+
+
+@click.command()
+@click.option("--json", "as_json", is_flag=True, conflicts_with=["as_yaml"])
+@click.option("--yaml", "as_yaml", is_flag=True, conflicts_with=["as_json"])
+def cli(as_json, as_yaml):
+    click.echo(f"json={as_json} yaml={as_yaml}")
+"""
+
+
+def run_named(argv):
+    ns = {"__name__": "named_app"}
+    exec(compile(NAMED_APP, "named_app.py", "exec"), ns)
+    return CliRunner().invoke(ns["cli"], argv)
+
+
+def test_new__R1_R4__conflict_declared_by_parameter_name():
+    for argv in (["--json", "--yaml"], ["--yaml", "--json"]):
+        result = run_named(argv)
+        assert result.exit_code == 2, argv
+        assert "--json" in result.output and "--yaml" in result.output, argv
+
+
 # ---- pivot tests: expectations derived from the ticket ----
 def test_new__R4__pivot_probe():
     outcome = run(['--json', '--yaml'], env={}, input=None)

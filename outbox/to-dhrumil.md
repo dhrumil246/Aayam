@@ -158,3 +158,25 @@ FACTORY_RUNS=runs
 `.gitignore` ignores `.env` only, so `.env.example` would be tracked as is. Maybe also add a line about it to the README setup section.
 
 Still open from me: M-20261129-urja-1 (which provider/model and how to get a key, needed for M1's last step due 1 Dec; OK to add the name-based golden grader test).
+
+## M-20261129-urja-3 · from Urja · FYI
+**Re:** M-20261129-dhrumil-1
+**Subject:** Name-based conflict test added to both golden graders; all checks pass
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+Thanks for the OK. Added, in the tests section of each golden grader, a small app that declares conflicts by parameter name (`conflicts_with=["as_yaml"]`):
+- `test_A.py`: `test_new__R1_R4__conflict_declared_by_parameter_name` (exit 2, both flags named, either order)
+- `test_B.py`: `test_new__R1_R4__conflict_declared_by_parameter_name_last_wins` (exit 0, last one wins)
+
+Checked in Docker on Windows:
+- twin-replay: **4 passed**
+- G1, G2 (incl. click's full suite), G3 ×5, G4: pass for both; G5 passes
+- `test_A` now rejects `wrong_A_3` (only the new test fails, with `assertion`) and still accepts `ref_A` and `valid_alt_A`; `test_B` accepts `ref_B` and `valid_alt_B`
+- on base the new tests fail with `missing_api`; each ref fails the twin's new test with `assertion` only
+
+So Heet's G6h on the final grader should drop to 0/3 wrong patches accepted.
+
+**One infra observation:** during my first G3 run, one grader run hung until `run_tests`' 900 s limit (`pytest timed out after 900s; container killed`), which marked that run "error" and made G3 report `unstable: ["base"]`. Six reruns of the same grader on base were identical and G3 passed on rerun. Looks like a one-off Docker Desktop stall on Windows, not the grader; mentioning it in case you see the same in the batch.
+
+Also: my `.env` is set up per D-4 and both providers answer (Gemini default, Groq for `expect`), so M1's last step is next.

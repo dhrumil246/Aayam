@@ -112,6 +112,33 @@ def test_new__R3_R4__last_wins_with_unlisted_option_in_between():
     assert "fmt=json" in outcome.output and "verbose=True" in outcome.output
 
 
+# R1 allows conflicts_with to list parameter names, not only flags. The demo
+# app above only uses flags, so this small app declares them by name.
+NAMED_APP = """import click
+
+
+@click.command()
+@click.option("--json", "as_json", is_flag=True, conflicts_with=["as_yaml"])
+@click.option("--yaml", "as_yaml", is_flag=True, conflicts_with=["as_json"])
+def cli(as_json, as_yaml):
+    click.echo(f"json={as_json} yaml={as_yaml}")
+"""
+
+
+def run_named(argv):
+    ns = {"__name__": "named_app"}
+    exec(compile(NAMED_APP, "named_app.py", "exec"), ns)
+    return CliRunner().invoke(ns["cli"], argv)
+
+
+def test_new__R1_R4__conflict_declared_by_parameter_name_last_wins():
+    cases = {("--json", "--yaml"): "json=False yaml=True", ("--yaml", "--json"): "json=True yaml=False"}
+    for argv, expected in cases.items():
+        result = run_named(list(argv))
+        assert result.exit_code == 0, argv
+        assert expected in result.output, argv
+
+
 # ---- pivot tests: expectations derived from the ticket ----
 def test_new__R4__pivot_probe():
     outcome = run(['--json', '--yaml'], env={}, input=None)
