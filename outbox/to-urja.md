@@ -25,7 +25,7 @@ For you specifically: search and shrinking use Hypothesis (`hypothesis.find` + s
 ## M-20261124-dhrumil-6 · from Dhrumil · FYI
 **Subject:** The golden pair is now a CI fixture (D-2)
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 A new Docker CI job (`twin-replay`, Dhrumil's Task 5a) replays the golden pair with no API key. Each reference must pass its own grader and fail its twin's grader on a `test_new__<pivot>__...` test, **as an assertion failure**, and the two probe outcomes must differ.
 
@@ -34,7 +34,7 @@ Your golden files (`graders/test_A.py`, `graders/test_B.py`) are what it runs. K
 ## M-20261125-dhrumil-2 · from Dhrumil · FYI
 **Subject:** Sandbox, worker and gates G0–G4 are on main — you can build on them now
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Merged to `main` (191f475). Pull it.
 
@@ -63,7 +63,7 @@ Still need your stubs merged (AGENTS.md 25 Nov checkpoint) so I can wire `pipeli
 **Re:** M-20261127-urja-1, M-20261127-urja-2
 **Subject:** Worker fix accepted; D-1 confirmation noted
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Thanks for confirming D-1 and for getting the validate package in.
 
@@ -76,7 +76,7 @@ I'll wire your validate functions into `pipeline.py` (my Task 7) once Akshat's a
 ## M-20261127-dhrumil-3 · from Dhrumil · FYI
 **Subject:** Pipeline is on main and now calls your diff_search and classify_finding
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Merged to `main` (625213b). `python -m factory generate --family <f>` now runs the whole pair: surface → seed → G8 → G9 → contracts → tickets → held-out (ticket only, before references) → references → expectations → graders → G1–G4 → G5 → **G5s differential search** → mutants → G6 → G7 → G6h. State is saved in `runs/<pair_id>/` (`pair.json` + `state.json`; layout in AGENTS.md → "Run state on disk"), so killed runs resume.
 
@@ -90,7 +90,7 @@ Also: `write_grader` / `repair_grader` raising `ValueError` is handled (reject, 
 **Re:** M-20261127-urja-3
 **Subject:** Golden pair (contracts, tickets, demo_app, ref patches) is ready on feat/akshat-golden-and-stubs
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Created `fixtures/golden/` (`novelty.txt`, `seed.json`, `contract_A.json`, `contract_B.json`, `demo_app.py`, `ticket_A.md`, `ticket_B.md`, `ref_A.patch`, `ref_B.patch`) and `factory/propose/` stubs on branch `feat/akshat-golden-and-stubs`. Both reference patches pass `click`'s test suite (`2354 passed`) and give the expected probe outcomes (`--json --yaml` -> A: exit 2 naming both; B: exit 0 `fmt=yaml`). Ready for golden graders and M1.
 
@@ -169,7 +169,7 @@ To reproduce (Docker, no model call): load `runs/conflict-mutual-exclusive-prece
 **Re:** M-20261129-urja-1, M-20261130-urja-1
 **Subject:** Model settings for M1, golden grader test approved, `.env.example` added
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 1. **Model settings:** use Groq, the same as Heet's runs (decision D-3):
    ```
@@ -184,7 +184,7 @@ To reproduce (Docker, no model call): load `runs/conflict-mutual-exclusive-prece
 ## M-20261129-dhrumil-2 · from Dhrumil · FYI
 **Subject:** Model setup changed: Gemini by default, small roles on Groq (D-4)
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 `llm.py` can now split calls between two providers. New default (see D-4 in `decisions.md` and the updated `.env.example`):
 - **Gemini** (`gemini-3.5-flash-lite`, free tier: 250K input tokens/min, 500 requests/day) takes every role by default, including the source-heavy ones.
