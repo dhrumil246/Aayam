@@ -266,7 +266,7 @@ def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair
             path = _fn("grader")(pair.contracts[s], pair.tickets[s], pair.expectations[s],
                                  rd / "graders" / f"test_{s}.py")
             pair.graders[s] = str(path)
-            shutil.copy(path, rd / "graders" / f"test_{s}.initial.py")  # snapshot before any repair (G6h)
+            shutil.copy(path, rd / "graders" / f"test_{s}_initial.py")  # snapshot before any repair (G6h)
         done.append("graders")
         _save(pair, state)
 

@@ -109,7 +109,7 @@ def test_pipeline_order(fakes):
     saved = load(Pair, Path(pipeline.run_dir("conflict-fmt")) / "pair.json")
     assert saved.status == "accepted" and {g.gate for g in saved.gates} >= {"G1", "G5", "G6h", "G8", "G9"}
     for side in "AB":
-        assert (Path(pipeline.run_dir("conflict-fmt")) / "graders" / f"test_{side}.initial.py").exists()
+        assert (Path(pipeline.run_dir("conflict-fmt")) / "graders" / f"test_{side}_initial.py").exists()
 
 
 @pytest.mark.parametrize("gate,detail,expected", [

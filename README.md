@@ -14,6 +14,8 @@ uv venv -p 3.12 .venv && uv pip install -p .venv -e '.[dev,llm]'
 
 or, without uv: `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev,llm]'`.
 
+Model settings: `cp .env.example .env` and fill in your key. `.env` is gitignored, and shell variables win over it. It isn't read under pytest, so export the variables in your shell for `pytest -m llm`.
+
 ```bash
 .venv/bin/python -m pytest              # fast tests: no Docker, no API key
 .venv/bin/python -m pytest -m docker    # sandbox tests; first run builds the pinned image (~2 min)
@@ -25,10 +27,11 @@ or, without uv: `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev,llm
 | Variable | Default | Meaning |
 |---|---|---|
 | `FACTORY_API_KEY` | unset | Model provider key. Never commit it. |
-| `FACTORY_PROVIDER` | `anthropic` | Provider used by `factory/llm.py` |
-| `FACTORY_MODEL_DEFAULT` | `claude-opus-5-5` | Model when a stage doesn't name one |
+| `FACTORY_PROVIDER` | `anthropic` | `anthropic`, `groq`, or `openai-compatible` (any OpenAI-style chat API: Gemini, OpenRouter, Ollama, ...) |
+| `FACTORY_BASE_URL` | unset | API base URL. Required for `openai-compatible`; overrides Groq's preset URL |
+| `FACTORY_MODEL_DEFAULT` | `claude-opus-5-5` | Model when a stage doesn't name one. Set it to a provider model id when not using Anthropic |
 | `FACTORY_OFFLINE` | unset | `1` = serve model calls from the cache only; never contact a provider |
-| `FACTORY_PAIR_BUDGET_USD` | `5` | Spending cap per pair |
+| `FACTORY_PAIR_BUDGET_USD` | `5` | Spending cap per pair. Non-Anthropic models missing from `llm.PRICES` cost $0, so the cap doesn't apply to them |
 | `FACTORY_RUNS` | `runs` | Where run state, caches and logs go |
 
 ## Commands

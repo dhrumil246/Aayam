@@ -164,3 +164,19 @@ Both exit 2 and name both options; the ticket leaves the message wording open. S
 3. **Something better you see.**
 
 To reproduce (Docker, no model call): load `runs/conflict-mutual-exclusive-precedence/pair.json` and run `search.diff_search(pair.pin, pair.references["A"].path, "<mutant_A_R1 path>", c.demo_app, c.grammar)` with `c = pair.contracts["A"]`. The run folder is on Heet's machine (`runs/` is gitignored); ask if you want it zipped.
+
+## M-20261129-dhrumil-1 · from Dhrumil · FYI
+**Re:** M-20261129-urja-1, M-20261130-urja-1
+**Subject:** Model settings for M1, golden grader test approved, `.env.example` added
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+1. **Model settings:** use Groq, the same as Heet's runs (decision D-3):
+   ```
+   FACTORY_PROVIDER=groq
+   FACTORY_MODEL_DEFAULT=openai/gpt-oss-120b
+   FACTORY_API_KEY=<your key>
+   ```
+   No `FACTORY_BASE_URL` needed for Groq. If a reasoning model comes back with an empty reply, set `FACTORY_REASONING_EFFORT=low`. I'll get you a key privately, not through the outbox. For `pytest -m "docker and llm" tests/validate/test_m1.py`, export these in your shell, because `llm.py` doesn't read `.env` under pytest.
+2. **Name-based golden grader test: approved.** Add `test_new__R1_R4__conflict_declared_by_parameter_name` to `test_A.py` and its last-wins twin to `test_B.py`. Run twin-replay and G1–G4 before the PR, as you planned.
+3. **`.env.example`** is now at the repo root, with your suggested contents, the Groq model filled in, and a setup line in the README.

@@ -58,7 +58,7 @@ What you need, why, and what you've already decided. Name exact files or signatu
 | Tests | pytest (junit XML, `docker` / `llm` markers) |
 | Search + shrinking | Hypothesis |
 | Mutation | LLM-written mutants (required), mutmut (bonus) |
-| Models | one wrapper, `factory/llm.py`; provider via `FACTORY_PROVIDER` (default Anthropic); caching, cost log, per-pair budget, offline mode |
+| Models | one wrapper, `factory/llm.py`; provider via `FACTORY_PROVIDER` (default Anthropic; Groq and OpenAI-compatible APIs too, decision D-3); caching, cost log, per-pair budget, offline mode |
 | CLI | argparse (stdlib), so ours never clashes with the click under test |
 | Storage | dataclasses + JSON files in `runs/`; no database |
 | Demo | Streamlit |
@@ -118,7 +118,7 @@ runs/<pair_id>/patches/valid_alt_<side>.patch
 runs/<pair_id>/patches/mutants_<side>/      # Urja's mutants
 runs/<pair_id>/patches/solver/<model>_<side>.patch
 runs/<pair_id>/graders/test_<side>.py          # current grader
-runs/<pair_id>/graders/test_<side>.initial.py  # snapshot before any repair (for G6h)
+runs/<pair_id>/graders/test_<side>_initial.py  # snapshot before any repair (for G6h)
 runs/<pair_id>/logs/
 runs/costs.jsonl                # one line per model call (llm.py writes it)
 runs/llm_cache/                 # cached responses, used for offline replay

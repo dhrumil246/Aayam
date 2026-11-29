@@ -178,7 +178,7 @@ The first integration test: it proves the stack works together with no model at 
 - [ ] **Step 1: Write failing test** `test_pipeline_order` with every consumed function monkeypatched to return golden fixtures: assert the stage order `surface → seed → G8 → G9 → contracts → tickets → heldout (Heet, ticket only) → references → expectations → graders (+ initial snapshot) → G1..G4 → G5 → mutants → G6 → G7 → G6h → accepted`, and that `runs/<id>/pair.json` exists after each stage.
 - [ ] **Step 2: Write failing test** `test_repair_routing`: existing-suite failure in G2 → `repair_reference`; feature-test failure in G1/G2, G5 failure or G6 survivors → `repair_grader`; after 2 failed repairs → `status == "rejected"` with `reject_reason` naming the gate.
 - [ ] **Step 3: Write failing test** `test_resume`: kill after `contracts`, re-run → no repeat calls to earlier stages.
-- [ ] **Step 4: Implement.** Copy `graders/test_<side>.py` to `test_<side>.initial.py` before the first repair. Heet's held-out patches are generated **before** references are written (they only need the ticket), so independence is structural.
+- [ ] **Step 4: Implement.** Copy `graders/test_<side>.py` to `test_<side>_initial.py` before the first repair. Heet's held-out patches are generated **before** references are written (they only need the ticket), so independence is structural.
 - [ ] **Step 5: Run, then commit** `feat(pipeline): end-to-end pair orchestration with repair and resume`.
 
 ### Task 8: CLI + README

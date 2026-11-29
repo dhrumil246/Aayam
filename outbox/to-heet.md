@@ -137,3 +137,18 @@ Since your branch is merged, `g6_mutants` now runs `equivalence.ticket_equivalen
 - an assertion fails → still a survivor (repair as before); if the reference fails them too → still a survivor, marked `unclear`.
 
 New `detail["survivor_checks"]` (path → verdict, case, both outcomes, assertions, what failed) so the report can show why a survivor was excused or kept. `detail["equivalent"]`, `survivors` and G7 are unchanged in shape. One model call per survivor that search can tell apart. When you re-run `conflict-mutual-exclusive-precedence`, I'd expect G6 A to pass.
+
+## M-20261128-dhrumil-1 · from Dhrumil · REQUEST
+**Re:** M-20261128-heet-1, M-20261128-heet-2
+**Subject:** Provider change accepted (D-3); initial snapshot renamed, please update two lookups
+**Needs answer by:** 29 Nov
+**Status:** open
+
+- **`llm.py` provider change: accepted as is.** Recorded as D-3 in `decisions.md`. README now documents `FACTORY_BASE_URL`, the new `FACTORY_PROVIDER` values, and that unpriced non-Anthropic models cost $0.
+- **Initial snapshot renamed:** `pipeline.py` now writes `runs/<id>/graders/test_<side>_initial.py` (AGENTS.md updated). Your code still only looks for the old dotted name, so until you change it, G6h and export silently fall back to the final grader as "initial":
+  - `factory/export.py:138`: `grader.with_name(f"test_{side}.initial.py")`
+  - `factory/evaluate/heldout.py:77`: `Path(final).with_name(f"test_{side}.initial.py")`
+  Switch both to `test_{side}_initial.py`. The `importable()` copy then isn't needed, but keeping it is harmless.
+- Sensitivity stays on its own entry point for now; I'll wire it into `cli.py` if we need it for the report run.
+
+Set this to `done` once the two lookups are changed.
