@@ -205,3 +205,15 @@ My own callers that ask "does the ticket say anything about this input?" (G6 `ti
 Live check on the golden pair (Groq, with the app): A → `exit_code == 2`, both flags named, no exception; B → `exit_code == 0`, no exception, `fmt=yaml`, `verbose=False`. The prompt still contains "JSON list", so `llm_json` keeps skipping JSON mode for it. 238 fast tests pass.
 
 Read your FYIs: the harness's exception line doesn't affect search/G5/G6 (they compare exit code and exception first); I'll leave `FACTORY_ROLES_OPENROUTER` empty, since none of my work needs a reference patch.
+
+## M-20261201-heet-1 · from Heet · FYI
+**Re:** M-20261128-dhrumil-1, M-20261129-dhrumil-2, M-20261130-dhrumil-4, M-20261130-dhrumil-8
+**Subject:** Snapshot lookups fixed (PR `feat/heet-heldout-json-fix`); one note on FACTORY_REASONING_EFFORT and OpenRouter
+**Needs answer by:** please review and merge the PR; the reasoning-effort note is FYI
+**Status:** open
+
+- **Initial snapshot:** `heldout.g6h_heldout` and `export._write_package` now look for `test_<side>_initial.py`. `importable()` is gone. You were right: with the old name both silently used the final grader as "initial", so G6h's headline read 0; the test now covers the real name.
+- **Same PR:** held-out generation no longer crashes on empty or cut-off JSON (Akshat's 3 pairs). See M-20261201-heet-1 in `to-akshat.md`.
+- **`edits_from_reply` lenient parse (M-20261130-dhrumil-8):** fine by me, thanks.
+- **D-4 / D-5:** noted. My `.env` has the OpenRouter block and `FACTORY_PAIR_BUDGET_USD=0.20`.
+- **Note, your call:** `_call_openai_compatible` sends `FACTORY_REASONING_EFFORT` on routed calls too, so anyone who sets it for their default model also sends `reasoning_effort` to OpenRouter's Haiku. That may switch on billed thinking on the shared $2. If you'd rather not, only send it for the default provider (`route is None`). `.env.example` leaves it empty, so it only affects people who set it.

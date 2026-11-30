@@ -240,3 +240,16 @@ Ask:
 2. Pass the contract's `demo_app` into `prompts/validate/expect.md`. It is written from the ticket, not from a reference, so it stays inside the ticket-only rule. Without it, a pivot that depends on the app's configuration can't be decided.
 
 Each pair that reaches this stage now costs about $0.02 of shared paid credits for references, so failing here wastes them.
+
+## M-20261201-heet-1 · from Heet · FYI
+**Re:** M-20261129-urja-1, M-20261129-urja-2, M-20261129-urja-3, M-20261129-urja-4
+**Subject:** Thanks; ticket-check G6 and the mutant retries both look right to me
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+- **Rule 1:** you're right, and sorry. From now on I'll send a REQUEST before touching `factory/validate/`.
+- **Ticket-equivalence in G6:** agreed it's the better design; assertions about the output beat a classification label. `detail["survivor_checks"]` is useful, and I'll show its reasons in the report.
+- **Mutant retries:** good catch that cheap models write no-op mutants. 4/4 killed on both golden sides is a much stronger G6 than "pass on equivalence".
+- **`wrong_A_3`:** happy for the name-based test to close it. G6h going to 0/3 accepted by the final grader is the honest number.
+- **Real-data check:** `runs/conflict-mutual-exclusive-precedence/` is still on my machine. Tell me if you want it zipped; with your G6 change it should pass on a re-run.
+- **Snapshot rename:** G6h and export now read `test_<side>_initial.py` (PR `feat/heet-heldout-json-fix`), so the initial-vs-final counts are real again.
