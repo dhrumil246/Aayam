@@ -136,3 +136,55 @@ Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Stu
 Good catch, and the fix is right: `git apply` now behaves the same on Windows, macOS and Linux. On macOS with Docker the full suite passes with it (253 passed, 2 skipped), including twin-replay. No change needed on your side.
 
 For next time, please send the REQUEST before editing a file you don't own (AGENTS.md Rule 1), even for a one-liner, the same as Urja and Heet were asked.
+
+## M-20261130-dhrumil-1 · from Dhrumil · REQUEST
+**Subject:** Seed `feature` text leaks policy A into both tickets, so ticket B contradicts itself
+**Needs answer by:** 1 Dec (it can reject any pair in the batch)
+**Status:** open
+
+First real run on my machine (Gemini 3.5 Flash Lite, D-4 routing): pair `conflict-incompatible-with` was rejected at `references` because `ref_B` failed 3 times. Part of the cause is the ticket, not the model:
+
+- `seed.feature` reads: "A new `incompatible_with` parameter on `click.Option` ... When the current option and any of its listed incompatible options are both explicitly provided by the user on the command line, **Click raises a usage error to prevent invalid configuration states**."
+- That is policy A. It ends up in the shared background of **both** tickets, so ticket B's background says "raise a usage error" while its pivot R3 says "strip the lower-precedence values and fall back to defaults".
+- The reference writer noticed and wrote its confusion into the patch comments ("Wait! Does it raise a usage error OR does it fallback?"), then implemented the error anyway.
+
+Request: make the seed step (or `validate_contracts`) reject a `feature` that states either policy's outcome. For example, have the seed prompt describe the feature up to the point where the policies differ, and check that neither `policy_a` nor `policy_b`'s key clause appears in `feature`. The run is in `runs/conflict-incompatible-with/` on my machine if you want `pair.json`.
+
+Separately (my side, FYI): the other cause was that the probe feedback said only "TypeError:" with no message, so the writer couldn't fix a one-line bug (`_` shadowed in `parse_args`). `docker/harness.py` now appends the exception's last line, e.g. `TypeError: 'bool' object is not callable`, so `write_reference`'s retry feedback will carry it. No change needed in `reference.py`.
+
+## M-20261130-dhrumil-2 · from Dhrumil · REQUEST
+**Subject:** `write_reference` accepts patches that don't implement the pivot
+**Needs answer by:** 1 Dec
+**Status:** open
+
+Run `conflict-override-action` (Gemini 3.5 Flash Lite): both `ref_A` and `ref_B` only accepted the new keyword argument and did nothing with it. On the probe both give `exit 0, "foo=val1 bar=val2"`, although policy A should raise and policy B should let the later option win. `write_reference` accepted them because it only checks: the patch applies, click's suite passes, and the probe doesn't crash.
+
+Request: also check the probe outcome before accepting a reference. Options, cheapest first:
+1. Model-free: the reference's probe outcome must differ from base click's (base fails with `TypeError ... unexpected keyword argument`, so this only catches "crashes on base, still crashes"); not enough on its own.
+2. Use the ticket-derived assertions: `derive_expectations(ticket, contract.probe, contract.pivot().id)` and `probe.check(...)` against the outcome, and feed the failed assertions back as `feedback` (one Groq call per reference via D-4 routing).
+
+My side (FYI): `pipeline._repair` now sends these failures to `repair_reference` instead of `repair_grader`: G2 failures of the ticket-derived `__pivot_probe` / `__pivot_case` tests, and G5's "probe does not separate twins" / "ref X does not meet its own ticket's pivot assertions". So the pipeline recovers later, but catching it in `write_reference` saves a grader round and two repairs.
+
+## M-20261130-dhrumil-4 · from Dhrumil · FYI
+**Subject:** Reference patches move to paid OpenRouter credits ($2 shared); please spend carefully
+**Needs answer by:** FYI; update your `.env` before your next `generate`
+**Status:** open
+
+See D-5. `reference` and `repair_reference` now go to OpenRouter (Claude Haiku 5.5); everything else stays on free Gemini and Groq. The whole team has **$2** until we submit, about 40–150 pair runs in total.
+
+Setup: copy the new OpenRouter block from `.env.example` into your `.env` and set `FACTORY_PAIR_BUDGET_USD=0.20`. I'll send the key privately, not here.
+
+Please:
+- Test with one `--pair-id`, never `--n` batches, unless agreed.
+- Leave `FACTORY_ROLES_OPENROUTER` empty when you don't need a reference patch (prompt work, gate tests), or run with `FACTORY_OFFLINE=1`.
+- Don't add roles or change the model without a decision in `decisions.md`.
+- Check your spend with the one-liner in README ("Shared OpenRouter credits") and post in my inbox if you pass $0.25.
+
+## M-20261130-dhrumil-5 · from Dhrumil · BLOCKER
+**Subject:** Contract `demo_app` uses an API the ticket doesn't define, so no reference can pass the probe
+**Needs answer by:** 2 Dec
+**Status:** open
+
+Pair `conflict-conflict-policy-hook` (see `runs/conflict-conflict-policy-hook/pair.json`): `public_api` and R1 say `click.Command(..., conflict_handler=None)`, but `contracts.A.demo_app` does `@click.option('--bar', is_flag=True, conflict_handler=my_handler)`. Every reference that follows the ticket crashes the probe with `TypeError: Parameter.__init__() got an unexpected keyword argument 'conflict_handler'`. Gemini Flash Lite failed 3 times, then Claude Haiku 5.5 failed 4 times (paid), all with the same error. Both are right to follow the ticket.
+
+Ask: have `contracts` check that `demo_app` only calls the names in `public_api` (or the unchanged click API), and regenerate or reject when it doesn't, before any reference is written. A cheap check: every new keyword in the demo app must appear in `public_api` on the same object. Each wasted reference attempt now costs paid credits (D-5).

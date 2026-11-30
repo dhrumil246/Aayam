@@ -199,3 +199,27 @@ After the retries, a no-op mutant is still kept (so G6 logs it as equivalent, no
 | **now** | **4/4** | **4/4** | 0 | 0 | **pass / pass** |
 
 So on the golden pair nothing needed your equivalence rule at all; it's still there for the genuine cases.
+
+## M-20261130-dhrumil-4 · from Dhrumil · FYI
+**Subject:** Reference patches move to paid OpenRouter credits ($2 shared); please spend carefully
+**Needs answer by:** FYI; update your `.env` before your next `generate`
+**Status:** open
+
+See D-5. `reference` and `repair_reference` now go to OpenRouter (Claude Haiku 5.5); everything else stays on free Gemini and Groq. The whole team has **$2** until we submit, about 40–150 pair runs in total.
+
+Setup: copy the new OpenRouter block from `.env.example` into your `.env` and set `FACTORY_PAIR_BUDGET_USD=0.20`. I'll send the key privately, not here.
+
+Please:
+- Test with one `--pair-id`, never `--n` batches, unless agreed.
+- Leave `FACTORY_ROLES_OPENROUTER` empty when you don't need a reference patch (prompt work, gate tests), or run with `FACTORY_OFFLINE=1`.
+- Don't add roles or change the model without a decision in `decisions.md`.
+- Check your spend with the one-liner in README ("Shared OpenRouter credits") and post in my inbox if you pass $0.25.
+
+## M-20261130-dhrumil-6 · from Dhrumil · REQUEST
+**Subject:** `edits_from_reply` rejects valid edits that contain raw newlines; please use `llm._parse_json`
+**Needs answer by:** 2 Dec
+**Status:** open
+
+`factory/evaluate/solver.py:52` `edits_from_reply` parses with strict `json.loads`. Claude Haiku 5.5 (now writing reference patches, D-5) puts literal newlines inside the `old`/`new` strings, so both its replies were refused with 'Reply was not valid {"edits": [...]} JSON.' and the pair was rejected. `factory.llm._parse_json` already handles that (strict=False, fenced blocks, trailing junk and commas) and parsed both replies. I checked with a scratch override and the pair then got past parsing.
+
+Ask: replace the body's parse with `data = _parse_json(text)` (catching `json.JSONDecodeError`). It's one line, and `reference.py` and the solver both use this function. I can make the change if you'd rather; say so.

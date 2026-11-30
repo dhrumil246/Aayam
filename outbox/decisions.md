@@ -25,3 +25,9 @@ Append-only. Each entry: id, date, what was decided, who agreed. Supersede with 
 **Why:** about 1,500 free requests a day combined instead of 500, and expectations come from a different model than the references, which lowers the risk of a misreading both share.
 **Note:** model ids are part of the cache key, so `FACTORY_OFFLINE=1` re-runs need the same routing settings. Package replay (`export.replay`) is unaffected. Gemini's free tier may use prompts to improve Google products; use a paid key for the final batch if that matters.
 **Agreed by:** Dhrumil.
+
+## D-5 · 2026-11-30 · Paid OpenRouter calls only for reference patches
+**Decided:** `reference` and `repair_reference` go to OpenRouter (`anthropic/claude-haiku-5.5`) through `FACTORY_ROLES_OPENROUTER`, on $2 of shared team credits that must last until submission. Every other role stays on D-4's free Gemini and Groq split. `.env.example` sets `FACTORY_PAIR_BUDGET_USD=0.20`. Rules for using the credits are in README ("Shared OpenRouter credits"). NVIDIA NIM is not used: MiniMax M3.1 Flash stalled on our 43K-token prompts unless streamed and was very slow under load.
+**Why:** across 8 conflict runs Gemini Flash Lite wrote no-op reference patches or couldn't fix its own bug even with the full traceback. Haiku 5.5 costs about $0.005 per reference call. Antigravity (100 free requests a day) only supports Gemini's Interactions API, not the chat API we use.
+**Note:** changing the model or adding paid roles needs a new decision here.
+**Agreed by:** Dhrumil.

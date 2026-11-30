@@ -76,3 +76,11 @@ def test_timeout_kills_container():
         time.sleep(1)
         assert subprocess.run(["docker", "ps", "-q", "--filter", f"ancestor={adapter_click.image(PIN)}"],
                               capture_output=True, text=True).stdout.strip() == ""
+
+
+def test_unexpected_exception_names_the_error():
+    """A crash inside the command must say what went wrong, so a patch writer can fix it."""
+    out = fresh_call(PIN, None, DEMO, PROBE)  # base click has no factory_probe
+    assert out.exception_type == "AttributeError"
+    assert "AttributeError:" in out.output and "factory_probe" in out.output
+    assert "line " not in out.output  # last line only: no traceback line numbers to differ on

@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import importlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -156,8 +157,24 @@ def _validate(pair: Pair, state: dict) -> tuple[GateResult, str | None] | None:
     return None
 
 
+def _reference_at_fault(failure: GateResult, side: str | None) -> list[str]:
+    """Sides whose reference is wrong. Only failures that don't depend on the grader's own
+    tests count: click's suite, the ticket-derived pivot tests, and G5's probe checks."""
+    d = failure.detail
+    if failure.gate == "G2" and side and (d.get("suite_failed") or any(
+            "__pivot_probe" in t or "__pivot_case" in t for t in d.get("grader_failed", {}))):
+        return [side]
+    if failure.gate == "G5":
+        reason = d.get("reason", "")
+        if reason == "probe does not separate twins":
+            return list(SIDES)
+        if m := re.match(r"ref ([AB]) (does not meet|also meets)", reason):
+            return [m.group(1)]
+    return []
+
+
 def _repair(pair: Pair, state: dict, failure: GateResult, side: str | None) -> None:
-    """Existing-suite failures go to the reference author; everything else to the grader author."""
+    """Reference faults (see _reference_at_fault) go to the reference author; everything else to the grader author."""
     text = json.dumps({"gate": failure.gate, "detail": failure.detail, "findings": [
         dataclasses.asdict(f) for f in pair.findings if f.label == "shared"]}, sort_keys=True, default=str)
     if failure.gate == "G5s":  # a shared-clause finding: both references are suspects
@@ -167,10 +184,11 @@ def _repair(pair: Pair, state: dict, failure: GateResult, side: str | None) -> N
         state.pop("findings", None)
         state.pop("mutants", None)
         return
-    if failure.gate == "G2" and failure.detail.get("suite_failed") and side is not None:
-        pair.references[side] = _fn("repair_reference")(pair.contracts[side], pair.tickets[side], pair.pin,
-                                                         pair.references[side], text)
-        state.get("mutants", {}).pop(side, None)  # mutants derive from the reference
+    if faulty := _reference_at_fault(failure, side):
+        for s in faulty:
+            pair.references[s] = _fn("repair_reference")(pair.contracts[s], pair.tickets[s], pair.pin,
+                                                          pair.references[s], text)
+            state.get("mutants", {}).pop(s, None)  # mutants derive from the reference
         state.pop("findings", None)  # so does the search
         return
     for s in ([side] if side else SIDES):

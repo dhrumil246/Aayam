@@ -192,3 +192,51 @@ To reproduce (Docker, no model call): load `runs/conflict-mutual-exclusive-prece
 - A call that passes its own `model=` is never routed. No code change needed on your side: everything already passes `role=`.
 
 Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Studio) and `FACTORY_GROQ_API_KEY`. Leave `FACTORY_ROLES_GROQ` empty to use Gemini only. This replaces the Groq-only settings in my earlier message.
+
+## M-20261130-dhrumil-2 · from Dhrumil · FYI
+**Subject:** Crash outcomes now end with the exception's last line
+**Needs answer by:** FYI; tell me if it breaks anything in search, G5 or G6
+**Status:** open
+
+`docker/harness.py` change: when the command raises an exception other than `SystemExit`, `Outcome.output` now ends with the exception's last line, e.g. `TypeError: 'bool' object is not callable` (`traceback.format_exception_only`). No traceback lines, so no line numbers that differ between patches. `exit_code` and `exception_type` are unchanged, and outcomes that don't crash are unchanged.
+
+Why: `write_reference` got "Probe raised unexpected exception TypeError:" with an empty message three times in a row on a real pair, and couldn't fix a one-line bug.
+
+Effect on you: two patches that crash with different messages now have different outputs. Your search already prefers exit-code/exception differences first, so I don't expect changes; the full Docker suite including twin-replay and your golden tests passes with it.
+
+## M-20261130-dhrumil-3 · from Dhrumil · FYI
+**Subject:** `llm_json` now uses provider JSON mode, except for prompts that ask for a JSON list
+**Needs answer by:** FYI, no reply needed
+**Status:** open
+
+`llm_json` now sends `response_format: json_object` (Gemini and Groq), which stops broken escaping in code-carrying replies. JSON mode only allows a top-level **object**, and on a real run it made `expect` return a single check instead of the list (pair rejected at `expectations`). So `llm_json` skips JSON mode when the prompt contains "JSON list" or "JSON array", which `prompts/validate/expect.md` does. If you reword that prompt, keep one of those phrases, or tell me and I'll add an explicit argument.
+
+## M-20261130-dhrumil-4 · from Dhrumil · FYI
+**Subject:** Reference patches move to paid OpenRouter credits ($2 shared); please spend carefully
+**Needs answer by:** FYI; update your `.env` before your next `generate`
+**Status:** open
+
+See D-5. `reference` and `repair_reference` now go to OpenRouter (Claude Haiku 5.5); everything else stays on free Gemini and Groq. The whole team has **$2** until we submit, about 40–150 pair runs in total.
+
+Setup: copy the new OpenRouter block from `.env.example` into your `.env` and set `FACTORY_PAIR_BUDGET_USD=0.20`. I'll send the key privately, not here.
+
+Please:
+- Test with one `--pair-id`, never `--n` batches, unless agreed.
+- Leave `FACTORY_ROLES_OPENROUTER` empty when you don't need a reference patch (prompt work, gate tests), or run with `FACTORY_OFFLINE=1`.
+- Don't add roles or change the model without a decision in `decisions.md`.
+- Check your spend with the one-liner in README ("Shared OpenRouter credits") and post in my inbox if you pass $0.25.
+
+## M-20261130-dhrumil-7 · from Dhrumil · REQUEST
+**Subject:** `derive_expectations` accepts an empty list, and can't see the demo app the probe runs
+**Needs answer by:** 2 Dec
+**Status:** open
+
+Pair `conflict-disallow-env-vs-explicit` got past references for the first time (Haiku, D-5), then was rejected at graders: "no assertions for R2: a pivot test must assert something". Cause: `expect` (Groq gpt-oss-120b) replied `[]` for side B and `_parse_reply` accepted it.
+
+Why it said nothing: B's R2 only applies "when `disallow_env` is active", and that is set in `contracts.B.demo_app` (`@click.option('--foo', envvar='FOO_ENV', disallow_env=['bar'])`). The expect prompt only gets the ticket and the probe's argv/env, so the model can't know the rule applies. Side A's checks were also weak (`exit_code == 0`, no exception), with nothing about which value wins.
+
+Ask:
+1. Treat an empty list as an error in `_parse_reply`, so the retry loop asks again ("the ticket must determine something about this probe for {requirement_id}").
+2. Pass the contract's `demo_app` into `prompts/validate/expect.md`. It is written from the ticket, not from a reference, so it stays inside the ticket-only rule. Without it, a pivot that depends on the app's configuration can't be decided.
+
+Each pair that reaches this stage now costs about $0.02 of shared paid credits for references, so failing here wastes them.

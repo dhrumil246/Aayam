@@ -33,9 +33,20 @@ Model settings: `cp .env.example .env` and fill in your key. `.env` is gitignore
 | `FACTORY_ROLES_GROQ` | unset | Comma-separated roles (e.g. `expect,classify,judge`) sent to Groq instead of the default provider. A call that names its own model is never routed |
 | `FACTORY_GROQ_API_KEY` | unset | Groq key for the routed roles |
 | `FACTORY_GROQ_MODEL` | `openai/gpt-oss-120b` | Groq model for the routed roles |
+| `FACTORY_ROLES_OPENROUTER`, `FACTORY_OPENROUTER_API_KEY`, `FACTORY_OPENROUTER_MODEL` | unset, unset, `anthropic/claude-haiku-5.5` | The same routing to OpenRouter (paid). `.env.example` sends only `reference,repair_reference` there; see the credits note below |
 | `FACTORY_OFFLINE` | unset | `1` = serve model calls from the cache only; never contact a provider |
-| `FACTORY_PAIR_BUDGET_USD` | `5` | Spending cap per pair. Non-Anthropic models missing from `llm.PRICES` cost $0, so the cap doesn't apply to them |
+| `FACTORY_PAIR_BUDGET_USD` | `5` (`.env.example`: `0.20`) | Spending cap per pair, summed over all its runs. Gemini Flash Lite is missing from `llm.PRICES` and costs $0; Groq calls are priced but tiny, so in practice the cap counts paid calls |
 | `FACTORY_RUNS` | `runs` | Where run state, caches and logs go |
+
+### Shared OpenRouter credits ($2 for the whole team, until submission)
+Only `reference` and `repair_reference` are paid; every other role stays on free Gemini and Groq.
+- One paid call costs about $0.005 (43K tokens in). A pair run makes 2–10 of them, so about $0.01–0.05. The $2 covers roughly 40–150 pair runs for all of us together.
+- Don't add roles to `FACTORY_ROLES_OPENROUTER` or change `FACTORY_OPENROUTER_MODEL` without agreeing it in `outbox/decisions.md`. Sonnet would cost 20 times as much.
+- Test one pair with `--pair-id`, not a batch with `--n`. Fix a bug, then resume: cached replies are free.
+- Keep `FACTORY_PAIR_BUDGET_USD=0.20`, so a pair that keeps retrying stops itself.
+- If you don't need a paid call (prompt work, gate tests), leave `FACTORY_ROLES_OPENROUTER` empty or use `FACTORY_OFFLINE=1`.
+- Your own spend: `python3 -c "import json; print(sum(json.loads(l)['usd'] for l in open('runs/costs.jsonl') if '\"anthropic/' in l))"`. The OpenRouter dashboard shows the team total.
+- The key is shared privately; never put it in the outbox, a commit or a log.
 
 ## Commands
 

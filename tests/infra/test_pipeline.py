@@ -115,8 +115,12 @@ def test_pipeline_order(fakes):
 @pytest.mark.parametrize("gate,detail,expected", [
     ("G2", {"suite_failed": ["tests/test_basic.py::t"], "grader_failed": {}}, "repair_reference"),
     ("G2", {"suite_failed": [], "grader_failed": {"x::test_new__R1__a": "assertion"}}, "repair_grader"),
+    # The pivot probe test is built from ticket-only expectations: failing it means the reference is wrong.
+    ("G2", {"suite_failed": [], "grader_failed": {"x::test_new__R4__pivot_probe": "assertion"}}, "repair_reference"),
     ("G1", {"new_passing_on_base": ["x"]}, "repair_grader"),
-    ("G5", {"reason": "probe does not separate twins"}, "repair_grader"),
+    ("G5", {"reason": "probe does not separate twins"}, "repair_reference"),
+    ("G5", {"reason": "ref A does not meet its own ticket's pivot assertions"}, "repair_reference"),
+    ("G5", {"reason": "grader B has no pivot_probe test"}, "repair_grader"),
     ("G6", {"survivors": ["m.patch"]}, "repair_grader"),
 ])
 def test_repair_routing(fakes, gate, detail, expected):
@@ -129,7 +133,7 @@ def test_repair_routing(fakes, gate, detail, expected):
 
 
 def test_repair_gives_up_after_two(fakes):
-    bad = GateResult("G5", False, {"reason": "probe does not separate twins"})
+    bad = GateResult("G5", False, {"reason": "grader B has no pivot_probe test"})
     fakes.fail_next["G5"] = [bad, bad, bad]
     pair = pipeline.run_pair("conflict", PIN)
     assert pair.status == "rejected"
@@ -199,7 +203,7 @@ def test_stage_value_error_rejects_pair(fakes):
 
 
 def test_failed_repair_counts_as_attempt(fakes):
-    bad = GateResult("G5", False, {"reason": "probe does not separate twins"})
+    bad = GateResult("G5", False, {"reason": "grader B has no pivot_probe test"})
     fakes.fail_next["G5"] = [bad, bad, bad]
     fakes.value_error_at = {"repair_grader"}
     pair = pipeline.run_pair("conflict", PIN)

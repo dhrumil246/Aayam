@@ -18,8 +18,12 @@ for line in sys.stdin:
         exec(compile(SOURCE, "demo_app.py", "exec"), ns)
         r = CliRunner().invoke(ns["cli"], req["argv"], env=req.get("env") or None, input=req.get("input"))
         exc = r.exception
-        res = {"exit_code": r.exit_code, "output": r.output,
-               "exception_type": None if exc is None or isinstance(exc, SystemExit) else type(exc).__name__}
+        crashed = exc is not None and not isinstance(exc, SystemExit)
+        output = r.output
+        if crashed:  # say what went wrong; the last line only, so outcomes don't differ on line numbers
+            output += traceback.format_exception_only(exc)[-1]
+        res = {"exit_code": r.exit_code, "output": output,
+               "exception_type": type(exc).__name__ if crashed else None}
     except Exception as e:  # demo app itself failed to load
         res = {"exit_code": -1, "output": traceback.format_exc(), "exception_type": type(e).__name__}
     out.write(json.dumps(res) + "\n")

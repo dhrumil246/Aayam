@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import contextvars
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -40,16 +42,24 @@ PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "openai/gpt-oss-120b": (0.15, 0.60),  # Groq, checked 29 Nov 2026
     "openai/gpt-oss-20b": (0.075, 0.30),
+    "anthropic/claude-haiku-5.5": (0.106, 0.53),  # OpenRouter incl. its 5.5% card fee, checked 30 Nov 2026
 }
 
-# Roles listed in FACTORY_ROLES_GROQ (small, ticket-only prompts) go to Groq with
-# FACTORY_GROQ_API_KEY / FACTORY_GROQ_MODEL; every other role uses FACTORY_PROVIDER.
-GROQ_MODEL = "openai/gpt-oss-120b"
+# Second providers for chosen roles: roles listed in FACTORY_ROLES_<NAME> go to that
+# provider with FACTORY_<NAME>_API_KEY / FACTORY_<NAME>_MODEL; every other role uses
+# FACTORY_PROVIDER. Groq takes small ticket-only prompts; OpenRouter (paid credits) only
+# the patch-writing roles the free models fail at.
+ROUTES = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
+          "openrouter": ("https://openrouter.ai/api/v1", "anthropic/claude-haiku-5.5")}
+
+# Set by llm_json around its llm() call. A flag rather than an argument, so tests
+# that replace llm() with a fake of the old signature keep working.
+_JSON_MODE = contextvars.ContextVar("json_mode", default=False)
 
 # Providers spoken to over the OpenAI-compatible chat API with stdlib HTTP (no SDK).
 # FACTORY_BASE_URL overrides the URL, e.g. Gemini's
 # https://generativelanguage.googleapis.com/v1beta/openai for "openai-compatible".
-OPENAI_COMPATIBLE = {"groq": "https://api.groq.com/openai/v1", "openai-compatible": None}
+OPENAI_COMPATIBLE = {"groq": ROUTES["groq"][0], "openai-compatible": None}
 RATE_LIMIT_RETRIES = 5
 
 
@@ -81,18 +91,24 @@ def _spent(pair_id: str) -> float:
     return sum(r["usd"] for r in rows if r["pair_id"] == pair_id)
 
 
-def _groq_roles() -> set[str]:
-    return {r.strip() for r in os.environ.get("FACTORY_ROLES_GROQ", "").split(",") if r.strip()}
+def _route(role: str) -> str | None:
+    for name in ROUTES:
+        if role in {r.strip() for r in os.environ.get(f"FACTORY_ROLES_{name.upper()}", "").split(",")}:
+            return name
+    return None
 
 
-def _call(prompt: str, model: str, groq: bool = False) -> tuple[str, int, int]:
-    """Provider call. Returns (text, input_tokens, output_tokens)."""
-    if groq:
-        return _call_openai_compatible(prompt, model, OPENAI_COMPATIBLE["groq"],
-                                       os.environ.get("FACTORY_GROQ_API_KEY", ""))
+def _call(prompt: str, model: str, route: str | None = None) -> tuple[str, int, int]:
+    """Provider call. Returns (text, input_tokens, output_tokens).
+    Inside llm_json, OpenAI-compatible providers are asked for guaranteed-valid JSON."""
+    json_mode = _JSON_MODE.get()
+    if route:
+        return _call_openai_compatible(prompt, model, ROUTES[route][0],
+                                       os.environ.get(f"FACTORY_{route.upper()}_API_KEY", ""), json_mode)
     provider = os.environ.get("FACTORY_PROVIDER", "anthropic")
     if provider in OPENAI_COMPATIBLE:
-        return _call_openai_compatible(prompt, model, os.environ.get("FACTORY_BASE_URL") or OPENAI_COMPATIBLE[provider])
+        return _call_openai_compatible(prompt, model, os.environ.get("FACTORY_BASE_URL") or OPENAI_COMPATIBLE[provider],
+                                       json_mode=json_mode)
     if provider != "anthropic":
         raise NotImplementedError(f"provider {provider!r} not wired yet; add it here only")
     import anthropic
@@ -114,13 +130,15 @@ def _call(prompt: str, model: str, groq: bool = False) -> tuple[str, int, int]:
 
 
 def _call_openai_compatible(prompt: str, model: str, base: str | None,
-                            api_key: str | None = None) -> tuple[str, int, int]:
+                            api_key: str | None = None, json_mode: bool = False) -> tuple[str, int, int]:
     """POST /chat/completions; on HTTP 429/503 or a hung connection, wait (Retry-After, else backoff) and retry."""
     if not base:
         raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
     body: dict = {"model": model, "messages": [{"role": "user", "content": prompt}]}
     if effort := os.environ.get("FACTORY_REASONING_EFFORT"):  # e.g. "low": reasoning models can think forever
         body["reasoning_effort"] = effort
+    if json_mode:  # the provider escapes code inside JSON strings for us
+        body["response_format"] = {"type": "json_object"}
     req = urllib.request.Request(
         f"{base.rstrip('/')}/chat/completions", method="POST",
         data=json.dumps(body).encode(),
@@ -133,10 +151,15 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None,
                 data = json.load(r)
             break
         except urllib.error.HTTPError as e:
+            if e.code == 400 and json_mode:  # some models refuse JSON mode; ask again without it
+                return _call_openai_compatible(prompt, model, base, api_key, False)
             if e.code not in (429, 503) or attempt == RATE_LIMIT_RETRIES:  # rate limit or overloaded
                 raise RuntimeError(f"{base} returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
             time.sleep(float(e.headers.get("retry-after") or 5 * 2 ** attempt))
         except (TimeoutError, urllib.error.URLError) as e:  # hung or dropped connection: transient
+            if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):  # permanent: don't wait
+                raise RuntimeError(f"{base}: certificate check failed ({e.reason}). On macOS with python.org "
+                                   "Python, run 'Install Certificates.command' once.") from e
             if attempt == RATE_LIMIT_RETRIES:
                 raise RuntimeError(f"{base} did not answer after {attempt + 1} tries: {e}") from e
             time.sleep(5 * 2 ** attempt)
@@ -151,12 +174,14 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None,
 def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None = None,
         temperature: float = 0.0) -> str:
     """`temperature` only separates cache entries; it is never sent to the provider.
-    An explicit `model` is never routed to Groq (the solver and sensitivity compare named models)."""
-    groq = model is None and role in _groq_roles()
-    if groq:
-        model = os.environ.get("FACTORY_GROQ_MODEL", GROQ_MODEL)
+    An explicit `model` is never routed (the solver and sensitivity compare named models)."""
+    route = _route(role) if model is None else None
+    if route:
+        model = os.environ.get(f"FACTORY_{route.upper()}_MODEL") or ROUTES[route][1]
     model = model or os.environ.get("FACTORY_MODEL_DEFAULT", DEFAULT_MODEL)
-    key = hashlib.sha256(f"{model}\n{temperature}\n{prompt}".encode()).hexdigest()
+    json_mode = _JSON_MODE.get()
+    # JSON-mode replies get their own cache entries, so an invalid plain reply is never served again.
+    key = hashlib.sha256(f"{model}\n{temperature}\n{'json' if json_mode else ''}{prompt}".encode()).hexdigest()
     cached = _runs() / "llm_cache" / f"{key}.json"
     if cached.exists():
         return json.loads(cached.read_text())["text"]
@@ -167,7 +192,7 @@ def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None
     if pair_id is not None and _spent(pair_id) >= budget:
         raise BudgetExceeded(f"pair {pair_id!r} reached ${budget:.2f}")
 
-    text, tin, tout = _call(prompt, model, groq=True) if groq else _call(prompt, model)
+    text, tin, tout = _call(prompt, model, route) if route else _call(prompt, model)
     cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_text(json.dumps({"model": model, "role": role, "text": text}))
     with (_runs() / "costs.jsonl").open("a") as f:
@@ -178,16 +203,48 @@ def llm(prompt: str, *, role: str, model: str | None = None, pair_id: str | None
 
 def _parse_json(text: str):
     m = re.search(r"```(?:json)?\s*\n(.*?)```", text, re.S)
-    return json.loads(m.group(1) if m else text)
+    s = (m.group(1) if m else text).strip()
+    # strict=False: models sometimes put raw newlines/tabs inside code strings, meaning "\n"/"\t".
+    try:
+        return json.loads(s, strict=False)
+    except json.JSONDecodeError as first:
+        # Small models also add junk after the JSON or leave trailing commas. Forgive both,
+        # but only after the strict parse failed, and never inside strings.
+        dec = json.JSONDecoder(strict=False)
+        for candidate in (s, _drop_trailing_commas(s)):
+            try:
+                return dec.raw_decode(candidate)[0]
+            except json.JSONDecodeError:
+                pass
+        raise first
+
+
+def _drop_trailing_commas(s: str) -> str:
+    out, in_str, esc = [], False, False
+    for i, ch in enumerate(s):
+        if in_str:
+            esc, in_str = (not esc and ch == "\\"), in_str and not (ch == '"' and not esc)
+        elif ch == '"':
+            in_str = True
+        elif ch == "," and s[i + 1:].lstrip()[:1] in ("}", "]"):
+            continue
+        out.append(ch)
+    return "".join(out)
 
 
 def llm_json(prompt: str, *, role: str, model: str | None = None, pair_id: str | None = None):
-    text = llm(prompt, role=role, model=model, pair_id=pair_id)
+    # JSON mode only allows a top-level object; for a list the model returns just one item.
+    # ponytail: keyword check on the prompt; add an explicit argument if a list prompt is worded differently.
+    token = _JSON_MODE.set(not re.search(r"JSON (list|array)", prompt, re.I))
     try:
-        return _parse_json(text)
-    except json.JSONDecodeError as e:
-        retry = f"{prompt}\n\nYour previous reply was not valid JSON ({e}). Reply with JSON only."
-        return _parse_json(llm(retry, role=role, model=model, pair_id=pair_id))
+        text = llm(prompt, role=role, model=model, pair_id=pair_id)
+        try:
+            return _parse_json(text)
+        except json.JSONDecodeError as e:
+            retry = f"{prompt}\n\nYour previous reply was not valid JSON ({e}). Reply with JSON only."
+            return _parse_json(llm(retry, role=role, model=model, pair_id=pair_id))
+    finally:
+        _JSON_MODE.reset(token)
 
 
 def load_prompt(area: str, name: str, **vars) -> str:
