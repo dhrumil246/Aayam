@@ -186,7 +186,7 @@ def fake_runs(monkeypatch):
     # By default search tells every survivor apart from the reference, and the
     # survivor breaks the ticket-derived assertion there (a real survivor).
     monkeypatch.setattr(mutants.search, "diff_search", lambda *a, **k: [GAP_FINDING])
-    monkeypatch.setattr(expect, "derive_expectations", lambda ticket, inv, req: list(EXIT_2))
+    monkeypatch.setattr(expect, "derive_expectations", lambda ticket, inv, req, **kw: list(EXIT_2))
     return results
 
 

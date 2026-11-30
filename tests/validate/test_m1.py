@@ -106,7 +106,7 @@ def test_m1_after_repaired_grader(weak_results):
 
         [finding] = diff_search(PIN, str(GOLDEN / "ref_A.patch"), str(wrong), c.demo_app, c.grammar)
         finding.label = "pivot"  # the case separates ref_A from a wrong A on the pivot rule
-        expectations = derive_expectations(ticket, finding.invocation, pivot)
+        expectations = derive_expectations(ticket, finding.invocation, pivot, demo_app=c.demo_app)
         grader_mod.repair_grader(c, ticket, str(repaired), "", [finding])
 
         after_wrong = run_tests(wrong, repaired)

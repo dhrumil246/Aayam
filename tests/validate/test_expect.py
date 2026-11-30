@@ -154,3 +154,48 @@ def test_derive_gives_up(fake_llm):
     with pytest.raises(ValueError, match="R4"):
         expect.derive_expectations(TICKET_A, PROBE, "R4")
     assert len(fake_llm.prompts) == 3
+
+
+# ---- empty replies and the demo app (Dhrumil's M-20261130-dhrumil-7) ---------
+
+DEMO = """import click
+
+
+@click.command()
+@click.option("--foo", envvar="FOO_ENV", disallow_env=["bar"])
+def cli(foo):
+    click.echo(f"foo={foo}")
+"""
+
+
+def test_empty_reply_is_retried(fake_llm):
+    fake_llm.replies = ["[]", REPLY]
+    got = expect.derive_expectations(TICKET_A, PROBE, "R4")
+    assert len(got) == 2
+    assert "must determine something about this run for R4" in fake_llm.prompts[1]
+    assert "empty list is not accepted" in fake_llm.prompts[0]  # said up front, not only on retry
+
+
+def test_empty_reply_every_time_gives_up(fake_llm):
+    fake_llm.replies = ["[]", "[]", "[]"]
+    with pytest.raises(ValueError, match="R4"):
+        expect.derive_expectations(TICKET_A, PROBE, "R4")
+
+
+def test_empty_reply_allowed_when_asked(fake_llm):
+    fake_llm.replies = ["[]"]
+    assert expect.derive_expectations(TICKET_A, PROBE, "R4", allow_empty=True) == []
+    assert "reply with an empty list" in fake_llm.prompts[0]
+
+
+def test_demo_app_shown_when_given(fake_llm):
+    fake_llm.replies = [REPLY, REPLY]
+    expect.derive_expectations(TICKET_A, PROBE, "R4", demo_app=DEMO)
+    expect.derive_expectations(TICKET_A, PROBE, "R2")
+    with_app, without_app = fake_llm.prompts
+    assert "disallow_env=[\"bar\"]" in with_app and "The app being run" in with_app
+    assert "The app being run" not in without_app
+    for prompt in (with_app, without_app):
+        assert "JSON list" in prompt  # keeps llm_json off provider JSON mode (it only allows objects)
+        for banned in ("pair_id", "patch", "diff"):
+            assert banned not in prompt.lower()

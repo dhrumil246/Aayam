@@ -18,8 +18,32 @@ COMPARE_OPS = (ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.In, ast.
 MAX_TRIES = 3  # first try + 2 retries
 
 
-def derive_expectations(ticket: str, probe: Invocation, requirement_id: str) -> list[Assertion]:
-    """Ask a model, shown only `ticket` and `probe`, what the ticket determines about the outcome."""
+APP_SECTION = """
+## The app being run
+
+This is the `cli` command the run invokes. It was written from the ticket (not from any implementation), so use it to see which options, environment variables and settings are in play, e.g. whether the rule {requirement_id} describes is switched on for this run.
+
+```python
+{demo_app}
+```
+"""
+EMPTY_ALLOWED = ("If the ticket determines nothing about this run for requirement {requirement_id}, "
+                 "reply with an empty list `[]`.")
+EMPTY_REFUSED = ("This run was chosen to exercise requirement {requirement_id}, so the ticket determines "
+                 "something about its result. Read the ticket and the app closely (including how the app "
+                 "configures the options) and assert it. An empty list is not accepted here.")
+
+
+def derive_expectations(ticket: str, probe: Invocation, requirement_id: str, *, demo_app: str = "",
+                        allow_empty: bool = False) -> list[Assertion]:
+    """Ask a model, shown only `ticket`, the run and (if given) the demo app, what the ticket determines.
+
+    `demo_app` is the contract's app, written from the ticket, so it stays within
+    the ticket-only rule; without it, a rule that depends on how the app
+    configures an option can't be decided. An empty reply is an error (and is
+    retried) unless `allow_empty`: callers asking "does the ticket say anything
+    about this input?" (equivalence, repair findings) pass True.
+    """
     prompt = load_prompt(
         "validate", "expect",
         ticket=ticket,
@@ -27,6 +51,8 @@ def derive_expectations(ticket: str, probe: Invocation, requirement_id: str) -> 
         argv=json.dumps(probe.argv),
         env=json.dumps(probe.env, sort_keys=True),
         stdin=json.dumps(probe.input),
+        app=APP_SECTION.format(requirement_id=requirement_id, demo_app=demo_app.strip()) if demo_app.strip() else "",
+        empty_rule=(EMPTY_ALLOWED if allow_empty else EMPTY_REFUSED).format(requirement_id=requirement_id),
     )
     errors: list[str] = []
     for attempt in range(1, MAX_TRIES + 1):
@@ -37,6 +63,9 @@ def derive_expectations(ticket: str, probe: Invocation, requirement_id: str) -> 
         )
         reply = llm_json(ask, role="expect")
         assertions, errors = _parse_reply(reply, requirement_id)
+        if not assertions and not errors and not allow_empty:
+            errors = [f"the ticket must determine something about this run for {requirement_id}; "
+                      "an empty list is not accepted"]
         if not errors:
             return assertions
     raise ValueError(f"no valid expectations for {requirement_id} after {MAX_TRIES} tries: {errors}")

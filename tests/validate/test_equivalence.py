@@ -16,8 +16,9 @@ def fake(monkeypatch):
     def diff_search(pin, patch_a, patch_b, demo_app, grammar, budget=200):
         return [state["finding"]] if state["finding"] else []
 
-    def derive(ticket, inv, requirement_id):
+    def derive(ticket, inv, requirement_id, *, demo_app="", allow_empty=False):
         state["derive_calls"].append((ticket, inv.argv, requirement_id))
+        state["derive_kwargs"] = {"demo_app": demo_app, "allow_empty": allow_empty}
         return list(state["assertions"])
 
     monkeypatch.setattr(search, "diff_search", diff_search)
@@ -90,3 +91,10 @@ def test_mutant_without_requirement_uses_pivot(fake, pair):
     fake["finding"] = finding(Outcome(0, "x"))
     equivalence.ticket_equivalence(pair, "A", mutant(None))
     assert fake["derive_calls"][0][2] == pair.contracts["A"].pivot().id
+
+
+def test_passes_demo_app_and_allows_empty(fake, pair):
+    """Equivalence asks whether the ticket says anything about this input, so [] is a valid answer."""
+    fake["finding"] = finding(Outcome(0, "x"))
+    equivalence.ticket_equivalence(pair, "A", mutant())
+    assert fake["derive_kwargs"] == {"demo_app": pair.contracts["A"].demo_app, "allow_empty": True}

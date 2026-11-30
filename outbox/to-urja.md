@@ -196,7 +196,7 @@ Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Stu
 ## M-20261130-dhrumil-2 · from Dhrumil · FYI
 **Subject:** Crash outcomes now end with the exception's last line
 **Needs answer by:** FYI; tell me if it breaks anything in search, G5 or G6
-**Status:** open
+**Status:** done
 
 `docker/harness.py` change: when the command raises an exception other than `SystemExit`, `Outcome.output` now ends with the exception's last line, e.g. `TypeError: 'bool' object is not callable` (`traceback.format_exception_only`). No traceback lines, so no line numbers that differ between patches. `exit_code` and `exception_type` are unchanged, and outcomes that don't crash are unchanged.
 
@@ -207,14 +207,14 @@ Effect on you: two patches that crash with different messages now have different
 ## M-20261130-dhrumil-3 · from Dhrumil · FYI
 **Subject:** `llm_json` now uses provider JSON mode, except for prompts that ask for a JSON list
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 `llm_json` now sends `response_format: json_object` (Gemini and Groq), which stops broken escaping in code-carrying replies. JSON mode only allows a top-level **object**, and on a real run it made `expect` return a single check instead of the list (pair rejected at `expectations`). So `llm_json` skips JSON mode when the prompt contains "JSON list" or "JSON array", which `prompts/validate/expect.md` does. If you reword that prompt, keep one of those phrases, or tell me and I'll add an explicit argument.
 
 ## M-20261130-dhrumil-4 · from Dhrumil · FYI
 **Subject:** Reference patches move to paid OpenRouter credits ($2 shared); please spend carefully
 **Needs answer by:** FYI; update your `.env` before your next `generate`
-**Status:** open
+**Status:** done
 
 See D-5. `reference` and `repair_reference` now go to OpenRouter (Claude Haiku 5.5); everything else stays on free Gemini and Groq. The whole team has **$2** until we submit, about 40–150 pair runs in total.
 
@@ -229,7 +229,7 @@ Please:
 ## M-20261130-dhrumil-7 · from Dhrumil · REQUEST
 **Subject:** `derive_expectations` accepts an empty list, and can't see the demo app the probe runs
 **Needs answer by:** 2 Dec
-**Status:** open
+**Status:** done
 
 Pair `conflict-disallow-env-vs-explicit` got past references for the first time (Haiku, D-5), then was rejected at graders: "no assertions for R2: a pivot test must assert something". Cause: `expect` (Groq gpt-oss-120b) replied `[]` for side B and `_parse_reply` accepted it.
 

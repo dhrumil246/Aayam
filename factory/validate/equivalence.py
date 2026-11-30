@@ -37,7 +37,8 @@ def ticket_equivalence(pair: Pair, side: str, mutant: Patch) -> dict:
 
     finding = findings[0]
     requirement = mutant.requirement_id or contract.pivot().id
-    assertions = expect.derive_expectations(pair.tickets[side], finding.invocation, requirement)
+    assertions = expect.derive_expectations(pair.tickets[side], finding.invocation, requirement,
+                                            demo_app=contract.demo_app, allow_empty=True)
     result = {
         "invocation": dataclasses.asdict(finding.invocation),
         "outcome_reference": dataclasses.asdict(finding.outcome_a),

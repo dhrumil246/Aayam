@@ -274,7 +274,7 @@ def repair_grader(contract: Contract, ticket: str, grader_path: str, failure: st
     for f in findings:
         if f.label != "pivot":
             continue
-        assertions = derive_expectations(ticket, f.invocation, pivot)
+        assertions = derive_expectations(ticket, f.invocation, pivot, demo_app=contract.demo_app, allow_empty=True)
         if assertions:
             added.append(_probe_test(assertions, f.invocation, pivot, f"pivot_case_{n}"))
             n += 1

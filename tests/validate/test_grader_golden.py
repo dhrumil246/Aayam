@@ -32,7 +32,7 @@ pytestmark = [pytest.mark.docker, pytest.mark.llm]
 def test_generated_grader_passes_g1_to_g4(side):
     contract = load(Contract, GOLDEN / f"contract_{side}.json")
     ticket = (GOLDEN / f"ticket_{side}.md").read_text()
-    assertions = derive_expectations(ticket, contract.probe, contract.pivot().id)
+    assertions = derive_expectations(ticket, contract.probe, contract.pivot().id, demo_app=contract.demo_app)
     assert assertions, "ticket determines nothing about the probe?"
 
     OUT.mkdir(parents=True, exist_ok=True)

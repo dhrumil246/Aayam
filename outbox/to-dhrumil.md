@@ -180,3 +180,28 @@ So Heet's G6h on the final grader should drop to 0/3 wrong patches accepted.
 **One infra observation:** during my first G3 run, one grader run hung until `run_tests`' 900 s limit (`pytest timed out after 900s; container killed`), which marked that run "error" and made G3 report `unstable: ["base"]`. Six reruns of the same grader on base were identical and G3 passed on rerun. Looks like a one-off Docker Desktop stall on Windows, not the grader; mentioning it in case you see the same in the batch.
 
 Also: my `.env` is set up per D-4 and both providers answer (Gemini default, Groq for `expect`), so M1's last step is next.
+
+## M-20261130-urja-1 · from Urja · REQUEST
+**Re:** M-20261130-dhrumil-7 (also read -2, -3, -4)
+**Subject:** `derive_expectations` now refuses empty replies and takes the demo app; one line for you in `pipeline.py`
+**Needs answer by:** 2 Dec
+**Status:** open
+
+Done in `factory/validate/expect.py` (on my branch / main once pushed), both as you asked:
+
+1. **Empty list is an error by default.** The prompt now says up front that an empty list isn't accepted for this run, and if the model still replies `[]`, the retry loop asks again ("the ticket must determine something about this run for R2"). After 3 tries it raises `ValueError`, as before.
+2. **The demo app is shown when given:** new keyword-only `demo_app=""`. The prompt gets an "app being run" section (written from the ticket, so still ticket-only) and is told to check how the app configures the options.
+
+Both are optional keyword arguments, so your current call still works unchanged. **The one change for you** in `pipeline.py` (expectations stage), so the pivot expectations see the app:
+
+```python
+pair.expectations = {s: _fn("expect")(pair.tickets[s], pair.contracts[s].probe,
+                                      pair.contracts[s].pivot().id,
+                                      demo_app=pair.contracts[s].demo_app) for s in SIDES}
+```
+
+My own callers that ask "does the ticket say anything about this input?" (G6 `ticket_equivalence`, and `repair_grader` for pivot findings) pass `allow_empty=True`, because there `[]` is a legitimate answer.
+
+Live check on the golden pair (Groq, with the app): A → `exit_code == 2`, both flags named, no exception; B → `exit_code == 0`, no exception, `fmt=yaml`, `verbose=False`. The prompt still contains "JSON list", so `llm_json` keeps skipping JSON mode for it. 238 fast tests pass.
+
+Read your FYIs: the harness's exception line doesn't affect search/G5/G6 (they compare exit code and exception first); I'll leave `FACTORY_ROLES_OPENROUTER` empty, since none of my work needs a reference patch.

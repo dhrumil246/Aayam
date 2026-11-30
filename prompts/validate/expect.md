@@ -5,7 +5,7 @@ The ticket below describes a new feature for the Python library `click`. A small
 ## Ticket
 
 {ticket}
-
+{app}
 ## The run
 
 - argv: {argv}
@@ -28,7 +28,7 @@ Rules:
 2. Prefer semantic checks over whole strings: a value or option name appearing in the output, the order of two values, an exit code the ticket names. Never compare the full output to a fixed string.
 3. Every check must look at `outcome`. No checks that are always true.
 4. Each `python` expression may only use: the name `outcome`; its fields `exit_code`, `output`, `exception_type`; string, number, bool and None literals and tuples of them; comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `not in`, `is None`, `is not None`); `and`, `or`, `not`; `len()`; and the string methods `lower`, `count`, `find`, `strip`, `splitlines`. Nothing else: no indexing, no other functions or methods, no keyword arguments.
-5. If the ticket determines nothing about this run for requirement {requirement_id}, reply with an empty list `[]`.
+5. {empty_rule}
 
 Reply with JSON only, for example:
 
