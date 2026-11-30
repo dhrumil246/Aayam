@@ -5,9 +5,8 @@ any reference exists. G6h is measurement: it never feeds a grader repair.
 """
 from __future__ import annotations
 
+import json
 import os
-import shutil
-import tempfile
 from pathlib import Path
 
 from factory import sandbox
@@ -17,16 +16,31 @@ from factory.llm import llm_json, load_prompt
 from factory.schema import GateResult, Pair, Patch, RepoPin
 from factory.validate import search
 
+MAX_IDEA_TRIES = 3
+
 
 def _model() -> str | None:
     return os.environ.get("FACTORY_MODEL_HELDOUT")  # ideally not the reference writer's model
 
 
+def _ideas(ticket: str, n_wrong: int) -> list[dict]:
+    """The mistakes to write. Empty or cut-off JSON gets a fresh prompt (so not the cached bad
+    reply); after MAX_IDEA_TRIES there are no held-out patches for this side. They are
+    measurement only, so a provider hiccup must never reject the pair."""
+    prompt = load_prompt("evaluate", "heldout_ideas", ticket=ticket, n=n_wrong)
+    for attempt in range(1, MAX_IDEA_TRIES + 1):
+        ask = prompt if attempt == 1 else f"{prompt}\n\nAttempt {attempt}: your last reply was cut off. Keep it short."
+        try:
+            reply = llm_json(ask, role="heldout", model=_model())
+        except json.JSONDecodeError:
+            continue
+        return (reply.get("mistakes") if isinstance(reply, dict) else None) or []
+    return []
+
+
 def make_heldout(ticket: str, pin: RepoPin, out_dir: Path, n_wrong: int = 3) -> list[Patch]:
     """`n_wrong` plausible wrong patches, each breaking one requirement (kind="heldout_wrong")."""
-    reply = llm_json(load_prompt("evaluate", "heldout_ideas", ticket=ticket, n=n_wrong),
-                     role="heldout", model=_model())
-    ideas = (reply.get("mistakes") if isinstance(reply, dict) else None) or []
+    ideas = _ideas(ticket, n_wrong)
     patches = []
     for i, idea in enumerate(ideas[:n_wrong], 1):
         task = load_prompt("evaluate", "heldout_wrong", ticket=ticket, mistake=idea.get("mistake", ""),
@@ -50,15 +64,6 @@ def _accepts(pair: Pair, grader: str, patch: Patch) -> bool:
     return bool(run.passed) and not run.failed
 
 
-def importable(grader: Path, tmp: Path) -> str:
-    """pytest can't import `test_A.initial.py` (a dot in a module name): run a copy as `test_A_initial.py`."""
-    if "." not in grader.stem:
-        return str(grader)
-    copy = tmp / f"{grader.stem.replace('.', '_')}.py"
-    shutil.copy(grader, copy)
-    return str(copy)
-
-
 def _actually_valid(pair: Pair, side: str, patch: Patch) -> bool:
     """A "wrong" patch the final grader accepts: does the judge say the ticket allows its behaviour?"""
     c = pair.contracts[side]
@@ -74,20 +79,19 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
     "heldout_actually_valid" and not counted against the grader.
     """
     final = pair.graders[side]
-    snapshot = Path(final).with_name(f"test_{side}.initial.py")
+    snapshot = Path(final).with_name(f"test_{side}_initial.py")  # written by pipeline.py before any repair
+    initial = str(snapshot) if snapshot.exists() else final
     per_patch: dict[str, dict] = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        initial = importable(snapshot, Path(tmp)) if snapshot.exists() else final
-        for p in patches:
-            row = per_patch[p.path] = {"kind": p.kind}
-            if not sandbox.apply_check(pair.pin, p.path)[0]:
-                row["verdict"] = "did_not_apply"
-                continue
-            row["final"] = _accepts(pair, final, p)
-            if p.kind == "heldout_wrong":
-                row["initial"] = _accepts(pair, initial, p)
-                if row["final"] and _actually_valid(pair, side, p):
-                    row["verdict"] = "heldout_actually_valid"
+    for p in patches:
+        row = per_patch[p.path] = {"kind": p.kind}
+        if not sandbox.apply_check(pair.pin, p.path)[0]:
+            row["verdict"] = "did_not_apply"
+            continue
+        row["final"] = _accepts(pair, final, p)
+        if p.kind == "heldout_wrong":
+            row["initial"] = _accepts(pair, initial, p)
+            if row["final"] and _actually_valid(pair, side, p):
+                row["verdict"] = "heldout_actually_valid"
     wrong = [r for r in per_patch.values() if r["kind"] == "heldout_wrong" and "verdict" not in r]
     alts = [r for r in per_patch.values() if r["kind"] == "valid_alt"]
     detail = {

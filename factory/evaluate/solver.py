@@ -65,17 +65,22 @@ def write_patch(task: str, pin: RepoPin, out: Path, *, role: str, model: str | N
     model, up to MAX_ITERATIONS attempts in total.
     """
     files = source_files(pin)
-    picked = llm_json(load_prompt("evaluate", "pick_files", task=task, files="\n".join(files)),
-                      role=role, model=model)
+    try:
+        picked = llm_json(load_prompt("evaluate", "pick_files", task=task, files="\n".join(files)),
+                          role=role, model=model)
+    except json.JSONDecodeError:  # still not JSON after llm_json's retry: fall back to core.py
+        picked = {}
     wanted = [f for f in (picked.get("files", []) if isinstance(picked, dict) else []) if f in files][:6]
     sources = {f: _git(pin, "show", f"{pin.sha}:{f}") for f in wanted or [f"{SOURCE_ROOT}core.py"]}
     prompt = load_prompt("evaluate", "edit", task=task,
                          sources="\n\n".join(f"### {p}\n```python\n{s}```" for p, s in sources.items()))
     out.parent.mkdir(parents=True, exist_ok=True)
-    ask, error = prompt, None
+    ask, error, reply = prompt, None, None
     for attempt in range(1, MAX_ITERATIONS + 1):
-        reply = llm_json(ask, role=role, model=model)
         try:
+            # Inside the try: empty or cut-off JSON is a failed attempt the model can fix,
+            # not a ValueError that rejects the whole pair.
+            reply = llm_json(ask, role=role, model=model)
             out.write_text(to_diff(sources, reply.get("edits", []) if isinstance(reply, dict) else []),
                            newline="\n")
             ok, msg = sandbox.apply_check(pin, str(out))
@@ -83,6 +88,8 @@ def write_patch(task: str, pin: RepoPin, out: Path, *, role: str, model: str | N
             if not error and run_suite:
                 run = sandbox.run_tests(pin, [str(out)])
                 error = f"click's existing tests now fail: {sorted(run.failed)[:10]}" if run.failed else None
+        except json.JSONDecodeError as e:
+            error = f"your reply was not valid JSON ({e}); it may have been cut off, so keep the edits small"
         except ValueError as e:
             error = str(e)
         if error is None:

@@ -38,7 +38,7 @@ def _g6h_setup(pair, fake_sandbox, tmp_path, failing, final_rejects_alt=False):
     graders = tmp_path / "graders"
     graders.mkdir()
     (graders / "test_A.py").write_text("# final")
-    (graders / "test_A.initial.py").write_text("# initial")
+    (graders / "test_A_initial.py").write_text("# initial")  # pipeline snapshot name (AGENTS.md)
     pair.graders["A"] = str(graders / "test_A.py")
     g = fake_sandbox["grades"]
     for name in ("w1.patch", "w2.patch", "w3.patch"):
@@ -79,3 +79,14 @@ def test_g6h_skips_patches_that_do_not_apply(pair, fake_sandbox, tmp_path, faili
     result = heldout.g6h_heldout(pair, "A", patches)
     assert result.detail["initial_accepted_wrong"] == 0 and not result.passed
     assert result.detail["reason"] == "no valid alternative applied"
+
+
+def test_bad_ideas_json_is_retried_then_skipped(pair, fake_llm, fake_sandbox, fake_repo, tmp_path):
+    """Gemini sent empty or cut-off JSON for the ideas: retry with a fresh prompt, never crash the stage."""
+    ideas = {"mistakes": [{"requirement_id": "R4", "mistake": "names only one option"}]}
+    fake_llm["replies"] = ["{\"mistakes\": [", "{\"mist", ideas, {"files": ["src/click/core.py"]}, EDIT]
+    made = heldout.make_heldout(pair.tickets["A"], pair.pin, tmp_path / "heldout_A", n_wrong=1)
+    assert [p.requirement_id for p in made] == ["R4"]
+
+    fake_llm["replies"] = ["{"] * (2 * heldout.MAX_IDEA_TRIES)
+    assert heldout.make_heldout(pair.tickets["B"], pair.pin, tmp_path / "heldout_B", n_wrong=1) == []
