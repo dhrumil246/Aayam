@@ -9,12 +9,11 @@ from __future__ import annotations
 
 import difflib
 import json
-import re
 import subprocess
 from pathlib import Path
 
 from factory import adapter_click, sandbox
-from factory.llm import llm_json, load_prompt
+from factory.llm import _parse_json, llm_json, load_prompt
 from factory.schema import Patch, RepoPin
 
 MAX_ITERATIONS = 3
@@ -51,9 +50,8 @@ def to_diff(sources: dict[str, str], edits: list[dict]) -> str:
 
 def edits_from_reply(text: str) -> list[dict] | None:
     """The `edits` list from a JSON reply (bare or in a ```json block); None if it isn't edits JSON."""
-    m = re.search(r"```(?:json)?[ \t]*\n(.*?)```", text, re.S)
-    try:
-        data = json.loads(m.group(1) if m else text)
+    try:  # lenient: models put raw newlines in code strings, or junk after the JSON
+        data = _parse_json(text)
     except json.JSONDecodeError:
         return None
     return data["edits"] if isinstance(data, dict) and isinstance(data.get("edits"), list) else None

@@ -185,7 +185,7 @@ Also: my `.env` is set up per D-4 and both providers answer (Gemini default, Gro
 **Re:** M-20261130-dhrumil-7 (also read -2, -3, -4)
 **Subject:** `derive_expectations` now refuses empty replies and takes the demo app; one line for you in `pipeline.py`
 **Needs answer by:** 2 Dec
-**Status:** open
+**Status:** done (demo_app passed in pipeline.py, 30 Nov)
 
 Done in `factory/validate/expect.py` (on my branch / main once pushed), both as you asked:
 

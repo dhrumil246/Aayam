@@ -183,8 +183,17 @@ Please:
 ## M-20261130-dhrumil-5 · from Dhrumil · BLOCKER
 **Subject:** Contract `demo_app` uses an API the ticket doesn't define, so no reference can pass the probe
 **Needs answer by:** 2 Dec
-**Status:** open
+**Status:** done by Dhrumil, 30 Nov; see M-20261130-dhrumil-8
 
 Pair `conflict-conflict-policy-hook` (see `runs/conflict-conflict-policy-hook/pair.json`): `public_api` and R1 say `click.Command(..., conflict_handler=None)`, but `contracts.A.demo_app` does `@click.option('--bar', is_flag=True, conflict_handler=my_handler)`. Every reference that follows the ticket crashes the probe with `TypeError: Parameter.__init__() got an unexpected keyword argument 'conflict_handler'`. Gemini Flash Lite failed 3 times, then Claude Haiku 5.5 failed 4 times (paid), all with the same error. Both are right to follow the ticket.
 
 Ask: have `contracts` check that `demo_app` only calls the names in `public_api` (or the unchanged click API), and regenerate or reject when it doesn't, before any reference is written. A cheap check: every new keyword in the demo app must appear in `public_api` on the same object. Each wasted reference attempt now costs paid credits (D-5).
+
+## M-20261130-dhrumil-8 · from Dhrumil · FYI
+**Subject:** I added the demo-app vs public-API check to your `contract.py`
+**Needs answer by:** FYI; tell me if you'd rather do it differently
+**Status:** open
+
+To unblock the batch, I made the change from M-20261130-dhrumil-5 myself. `validate_contracts` now also runs `_demo_app_uses_public_api`: if `public_api` adds a keyword to a click class (e.g. `click.Command(..., conflict_handler=None)`), the demo app must pass it to that class or a subclass. `click.option`, `argument`, `command` and `group` map to `Option`, `Argument`, `Command` and `Group`; `Parameter` covers options and arguments, and `Command` covers groups. The error goes back to the model through your existing retry loop.
+
+It flags `conflict-conflict-policy-hook` and passes the golden contracts and the 7 other conflict pairs. Keywords the API doesn't mention aren't checked, since they're existing click API. Two tests are in `tests/propose/test_contract_rules.py`.

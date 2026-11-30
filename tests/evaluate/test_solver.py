@@ -60,6 +60,8 @@ def test_bad_edits_go_back_to_the_model(pair, fake_llm, fake_sandbox, fake_repo,
     ("--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1 +1 @@\n-x\n+y\n", None),
     ('```diff\n--- a/x\n```', None),
     ('{"files": ["x"]}', None),
+    # Haiku 5.5 on a real pair: raw newlines inside the code strings
+    ('```json\n{"edits": [{"path": "a", "old": "def f(\n    x)", "new": "y"}]}\n```', [{"path": "a", "old": "def f(\n    x)", "new": "y"}]),
 ])
 def test_edits_from_reply(text, expected):
     assert solver.edits_from_reply(text) == expected

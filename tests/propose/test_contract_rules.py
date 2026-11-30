@@ -69,3 +69,27 @@ def test_wording_only_pivot_rejected():
     b_bad.requirements[-1] = Requirement("R4", "Combining options raises usage error: conflicts.", pivot=True)
     errs = validate_contracts(a_bad, b_bad)
     assert any("wording" in e for e in errs)
+
+
+def test_demo_app_keyword_on_wrong_object_rejected():
+    """Real pair: the API added conflict_handler to click.Command, the demo app passed it to an option."""
+    a, b = _golden()
+    for c in (a, b):
+        c.public_api = "click.Command(..., conflict_handler=None)"
+        c.demo_app = ("import click\n\n@click.command()\n"
+                      "@click.option('--bar', is_flag=True, conflict_handler=print)\n"
+                      "def cli(bar):\n    pass\n")
+    errs = validate_contracts(a, b)
+    assert any("conflict_handler" in e and "Option" in e for e in errs)
+    for c in (a, b):
+        c.demo_app = "import click\n\n@click.command(conflict_handler=print)\ndef cli():\n    pass\n"
+    assert not any("conflict_handler" in e for e in validate_contracts(a, b))
+
+
+def test_parameter_keyword_allowed_on_option():
+    a, b = _golden()
+    for c in (a, b):
+        c.public_api = "Prose first.\nclick.Parameter(..., deprecated_alias=None)"
+        c.demo_app = "import click\n\n@click.command()\n@click.option('--x', deprecated_alias='y')\ndef cli(x):\n    pass\n"
+    assert not any("deprecated_alias" in e for e in validate_contracts(a, b))
+

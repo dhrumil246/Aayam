@@ -275,7 +275,8 @@ def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair
 
     if stage("expectations"):
         pair.expectations = {s: _fn("expect")(pair.tickets[s], pair.contracts[s].probe,
-                                              pair.contracts[s].pivot().id) for s in SIDES}
+                                              pair.contracts[s].pivot().id,
+                                              demo_app=pair.contracts[s].demo_app) for s in SIDES}
         done.append("expectations")
         _save(pair, state)
 

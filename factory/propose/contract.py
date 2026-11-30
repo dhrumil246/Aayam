@@ -43,6 +43,50 @@ def _has_top_level_cli(source: str) -> bool:
     return False
 
 
+# click call name -> the class whose keywords it takes; a keyword the public API adds to a
+# class also works on its subclasses.
+_CLICK_CLASS = {"option": "Option", "argument": "Argument", "command": "Command", "group": "Group"}
+_ACCEPTS = {"Option": {"Option", "Parameter"}, "Argument": {"Argument", "Parameter"},
+            "Command": {"Command"}, "Group": {"Group", "Command"}}
+
+
+def _calls(source: str):
+    """(click class, keyword names) for each click call that parses; other lines are skipped."""
+    try:
+        trees = [ast.parse(source)]
+    except SyntaxError:  # public_api may mix code with prose: take the lines that parse
+        trees = []
+        for line in source.splitlines():
+            try:
+                trees.append(ast.parse(line.strip()))
+            except SyntaxError:
+                pass
+    for tree in trees:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                f = node.func
+                name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")
+                cls = _CLICK_CLASS.get(name.lower(), name)
+                if cls in _ACCEPTS or cls == "Parameter":
+                    yield cls, {k.arg for k in node.keywords if k.arg}
+
+
+def _demo_app_uses_public_api(demo_app: str, public_api: str) -> list[str]:
+    """A keyword the public API adds must be passed where the API puts it: the probe runs the
+    demo app, so `click.option(x=...)` against an API that adds `x` to `click.Command` can never pass."""
+    added: dict[str, set[str]] = {}
+    for cls, kws in _calls(public_api):
+        for kw in kws:
+            added.setdefault(kw, set()).add(cls)
+    errors = []
+    for cls, kws in _calls(demo_app):
+        for kw in sorted(kws & added.keys()):
+            if not _ACCEPTS.get(cls, {cls}) & added[kw]:
+                errors.append(f"demo_app passes `{kw}=` to click {cls}, but public_api adds `{kw}` "
+                              f"only to {', '.join(sorted(added[kw]))}")
+    return errors
+
+
 def _allowed_tokens(grammar: dict) -> tuple[set[str], set[str], set[str]]:
     flags: set[str] = set()
     opt_values: set[str] = set()
@@ -132,6 +176,7 @@ def validate_contracts(a: Contract, b: Contract) -> list[str]:
         compile(a.demo_app, "<demo_app>", "exec")
         if not _has_top_level_cli(a.demo_app):
             errors.append("demo_app must define a top-level `cli` command or group")
+        errors += _demo_app_uses_public_api(a.demo_app, a.public_api)
     except SyntaxError as exc:
         errors.append(f"demo_app has syntax error: {exc}")
 

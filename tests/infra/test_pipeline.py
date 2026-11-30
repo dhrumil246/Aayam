@@ -59,7 +59,7 @@ class Fakes:
             "reference": lambda c, ticket, pin, out: (self._rec("references"), _write(out),
                                                       Patch(str(out), "reference", side=c.side))[2],
             "repair_reference": lambda c, ticket, pin, patch, failure: (self._rec("repair_reference"), patch)[1],
-            "expect": lambda ticket, probe, req: (self._rec("expectations"), [])[1],
+            "expect": lambda ticket, probe, req, demo_app: (self._rec("expectations"), [])[1],
             "grader": lambda c, ticket, assertions, out: (self._rec("graders"), _write(out, "def test_x(): pass\n"),
                                                           str(out))[2],
             "repair_grader": lambda c, ticket, path, failure, findings: (self._rec("repair_grader"), path)[1],
