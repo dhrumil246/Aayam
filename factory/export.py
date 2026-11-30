@@ -135,7 +135,7 @@ def _write_package(pair: Pair, side: str, pkg: Path) -> Path:
     shutil.copy(adapter_click.ROOT / "docker" / "requirements.lock", pkg / "env" / "requirements.lock")
 
     grader = Path(pair.graders[side])
-    initial = grader.with_name(f"test_{side}.initial.py")
+    initial = grader.with_name(f"test_{side}_initial.py")  # pipeline.py's pre-repair snapshot
     shutil.copy(pair.references[side].path, ev / "solution.patch")
     shutil.copy(pair.references[TWIN[side]].path, ev / "patches" / "twin_reference.patch")
     shutil.copy(grader, ev / "tests" / "test_feature.py")

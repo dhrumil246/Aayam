@@ -65,3 +65,16 @@ def test_bad_edits_go_back_to_the_model(pair, fake_llm, fake_sandbox, fake_repo,
 ])
 def test_edits_from_reply(text, expected):
     assert solver.edits_from_reply(text) == expected
+
+
+def test_unparseable_reply_goes_back_to_the_model(pair, fake_llm, fake_sandbox, fake_repo, tmp_path):
+    """A reply that is still not JSON after llm_json's own retry is a failed attempt, not a crash."""
+    fake_llm["replies"] = [{"files": ["src/click/core.py"]}, '{"edits": [', '{"edits": [{"pa', EDIT]
+    path, error = solver.write_patch("task", pair.pin, tmp_path / "p.patch", role="solver")
+    assert error is None and "not valid JSON" in fake_llm["prompts"][3]
+
+
+def test_unparseable_file_pick_falls_back_to_core(pair, fake_llm, fake_sandbox, fake_repo, tmp_path):
+    fake_llm["replies"] = ["{\"files\": [", "nope", EDIT]
+    path, error = solver.write_patch("task", pair.pin, tmp_path / "p.patch", role="solver")
+    assert error is None and "### src/click/core.py" in fake_llm["prompts"][2]
