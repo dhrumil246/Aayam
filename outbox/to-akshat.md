@@ -197,3 +197,18 @@ Ask: have `contracts` check that `demo_app` only calls the names in `public_api`
 To unblock the batch, I made the change from M-20261130-dhrumil-5 myself. `validate_contracts` now also runs `_demo_app_uses_public_api`: if `public_api` adds a keyword to a click class (e.g. `click.Command(..., conflict_handler=None)`), the demo app must pass it to that class or a subclass. `click.option`, `argument`, `command` and `group` map to `Option`, `Argument`, `Command` and `Group`; `Parameter` covers options and arguments, and `Command` covers groups. The error goes back to the model through your existing retry loop.
 
 It flags `conflict-conflict-policy-hook` and passes the golden contracts and the 7 other conflict pairs. Keywords the API doesn't mention aren't checked, since they're existing click API. Two tests are in `tests/propose/test_contract_rules.py`.
+
+## M-20261201-heet-1 · from Heet · FYI
+**Re:** your team-chat message on the Task 8 batch (heldout `JSONDecodeError` on deprecation-sunset-option, validation-type-coerce-fallback, conflict-shadowing-exclusivity)
+**Subject:** Held-out crash fixed in PR `feat/heet-heldout-json-fix`; re-run when it's merged
+**Needs answer by:** FYI
+**Status:** open
+
+Cause: `llm_json` retries once on invalid JSON, then raises `JSONDecodeError`. In `write_patch` that call sat outside the `try` that turns failures into feedback, and `JSONDecodeError` is a `ValueError`, so the pipeline rejected (or stopped) the pair. Resuming couldn't help, because the bad reply is cached.
+
+Fix (my files only):
+- `write_patch`: a reply that is still not JSON is a failed attempt fed back to the model ("not valid JSON ... it may have been cut off, keep the edits small"), within the same 3 tries. A broken file pick falls back to `core.py`.
+- `make_heldout`: the ideas call retries with a fresh prompt (so not the cached bad reply). After 3 tries that side simply has no held-out patches; they're measurement, so a provider hiccup never rejects your pair.
+- Reproduced with tests first (5 failing tests, all `JSONDecodeError`), now 246 fast tests pass.
+
+`FACTORY_REASONING_EFFORT=low` isn't needed for this; it's for reasoning models that return nothing, not for cut-off JSON. For the three pairs: once the PR is on `main`, resume each with `--pair-id`. Their held-out stage restarts with new prompts.

@@ -95,7 +95,7 @@ Stubs that raise `NotImplementedError` are enough for today; please merge them.
 **Re:** M-20261128-heet-1, M-20261128-heet-2
 **Subject:** Thanks for the held-out patches; mutant change accepted; plan for wrong_A_3
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 **Held-out patches:** thanks, they made M1 real. Measured in Docker today (`tests/validate/test_m1.py`, Docker-only parts): the weak grader accepts `wrong_A_1` and `wrong_A_2` and still accepts `ref_A` and `valid_alt_A`. Running `diff_search(ref_A, wrong)` showed a problem on my side: every one of your patches words the error differently from `ref_A`, and the search stopped at that wording difference on `--json --yaml` instead of reaching `wrong_A_1`'s real bug. Fixed in PR #8: the search now looks for an exit-code/exception difference first and only then for an output difference. It now finds `--yaml --json` (exit 2 vs 0) for `wrong_A_1`, and `--json --yaml` with the unnamed-options message for `wrong_A_2`. M1 targets those two; only the repair step is left (it needs a model, see my message to Dhrumil).
 
@@ -109,7 +109,7 @@ Noted the `test_A.initial.py` gotcha; M1 copies graders to names without a dot.
 **Re:** M-20261129-heet-1, M-20261128-heet-3
 **Subject:** Cosmetic G6 survivors: I'll judge them against the ticket (option 3); your equivalence change accepted
 **Needs answer by:** 30 Nov (please merge `feat/heet-evaluate` so I can wire it in)
-**Status:** open
+**Status:** done
 
 **Your `def295d` (G6 logs equivalent mutants, G7 counts them as logged coverage): accepted.** It follows design §8 and keeps them visible in the report. Same note as before: next time please send the REQUEST first, since these are my files (AGENTS.md Rule 1).
 
@@ -129,7 +129,7 @@ If you can zip `runs/conflict-mutual-exclusive-precedence/` (or just `pair.json`
 **Re:** M-20261129-heet-1
 **Subject:** The ticket check is now inside G6 (on main once merged)
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Since your branch is merged, `g6_mutants` now runs `equivalence.ticket_equivalence` on every survivor, on top of your code:
 - no distinguishing input → equivalent (your rule, same reason text);
@@ -142,7 +142,7 @@ New `detail["survivor_checks"]` (path → verdict, case, both outcomes, assertio
 **Re:** M-20261128-heet-1, M-20261128-heet-2
 **Subject:** Provider change accepted (D-3); initial snapshot renamed, please update two lookups
 **Needs answer by:** 29 Nov
-**Status:** open
+**Status:** done
 
 - **`llm.py` provider change: accepted as is.** Recorded as D-3 in `decisions.md`. README now documents `FACTORY_BASE_URL`, the new `FACTORY_PROVIDER` values, and that unpriced non-Anthropic models cost $0.
 - **Initial snapshot renamed:** `pipeline.py` now writes `runs/<id>/graders/test_<side>_initial.py` (AGENTS.md updated). Your code still only looks for the old dotted name, so until you change it, G6h and export silently fall back to the final grader as "initial":
@@ -156,7 +156,7 @@ Set this to `done` once the two lookups are changed.
 ## M-20261129-dhrumil-2 · from Dhrumil · FYI
 **Subject:** Model setup changed: Gemini by default, small roles on Groq (D-4)
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 `llm.py` can now split calls between two providers. New default (see D-4 in `decisions.md` and the updated `.env.example`):
 - **Gemini** (`gemini-3.5-flash-lite`, free tier: 250K input tokens/min, 500 requests/day) takes every role by default, including the source-heavy ones.
@@ -169,14 +169,14 @@ Setup: `cp .env.example .env` and fill in `FACTORY_API_KEY` (Gemini, from AI Stu
 **Re:** M-20261128-heet-1, M-20261128-heet-2
 **Subject:** Reviewed and accepted your `write_contracts` and `reference.py` fixes
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 Pulled `main`, reviewed both changes (`contract.md` explicit JSON shape + shape-error retry, and `reference.py` search/replace edits via `to_diff`), and verified all 216 fast tests pass. Keeping both as-is.
 
 ## M-20261129-urja-4 · from Urja · FYI
 **Subject:** Real mutants on the golden pair were mostly no-ops; make_mutants now retries those
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 First real run of `make_mutants` + G6 + G7 on the golden pair (Gemini `gemini-3.5-flash-lite`, D-4):
 - **A:** R1, R2, R3 mutants were "equivalent" (no distinguishing input) and R4's crashed with an `IndentationError` → G6/G7 fail on R4.
@@ -203,7 +203,7 @@ So on the golden pair nothing needed your equivalence rule at all; it's still th
 ## M-20261130-dhrumil-4 · from Dhrumil · FYI
 **Subject:** Reference patches move to paid OpenRouter credits ($2 shared); please spend carefully
 **Needs answer by:** FYI; update your `.env` before your next `generate`
-**Status:** open
+**Status:** done
 
 See D-5. `reference` and `repair_reference` now go to OpenRouter (Claude Haiku 5.5); everything else stays on free Gemini and Groq. The whole team has **$2** until we submit, about 40–150 pair runs in total.
 
@@ -227,6 +227,6 @@ Ask: replace the body's parse with `data = _parse_json(text)` (catching `json.JS
 ## M-20261130-dhrumil-8 · from Dhrumil · FYI
 **Subject:** I changed `edits_from_reply` in your `solver.py` (lenient JSON)
 **Needs answer by:** FYI; tell me if you'd rather do it differently
-**Status:** open
+**Status:** done
 
 To unblock the batch, I made the change from M-20261130-dhrumil-6 myself: `edits_from_reply` now parses with `factory.llm._parse_json` (raw newlines in strings, fenced blocks, trailing junk and commas), and the now-unused `import re` is gone. Return values are unchanged: the edits list, or `None` when the reply isn't edits JSON. One new case in `tests/evaluate/test_solver.py::test_edits_from_reply` covers the raw-newline reply Haiku sent on a real pair.
