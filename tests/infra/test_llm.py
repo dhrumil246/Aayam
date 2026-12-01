@@ -189,6 +189,7 @@ def _route_env(monkeypatch, tmp_path, reply="ok"):
 
 def test_routed_roles_go_to_their_provider(monkeypatch, tmp_path):
     seen = _route_env(monkeypatch, tmp_path)
+    monkeypatch.setenv("FACTORY_REASONING_EFFORT", "low")
     llm.llm("small", role="expect")
     llm.llm("big", role="contracts")
     llm.llm("patch", role="reference")
@@ -202,6 +203,8 @@ def test_routed_roles_go_to_their_provider(monkeypatch, tmp_path):
     assert paid.full_url == "https://openrouter.ai/api/v1/chat/completions"
     assert paid.get_header("Authorization") == "Bearer or-key"
     assert json.loads(paid.data)["model"] == "anthropic/claude-haiku-5.5"
+    # reasoning effort is for the default model only, never routed (possibly paid) ones
+    assert [("reasoning_effort" in json.loads(r.data)) for r in seen] == [False, True, False]
 
 
 def test_explicit_model_is_never_routed(monkeypatch, tmp_path):

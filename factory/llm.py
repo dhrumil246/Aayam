@@ -108,7 +108,7 @@ def _call(prompt: str, model: str, route: str | None = None) -> tuple[str, int, 
     provider = os.environ.get("FACTORY_PROVIDER", "anthropic")
     if provider in OPENAI_COMPATIBLE:
         return _call_openai_compatible(prompt, model, os.environ.get("FACTORY_BASE_URL") or OPENAI_COMPATIBLE[provider],
-                                       json_mode=json_mode)
+                                       json_mode=json_mode, effort=os.environ.get("FACTORY_REASONING_EFFORT"))
     if provider != "anthropic":
         raise NotImplementedError(f"provider {provider!r} not wired yet; add it here only")
     import anthropic
@@ -130,12 +130,14 @@ def _call(prompt: str, model: str, route: str | None = None) -> tuple[str, int, 
 
 
 def _call_openai_compatible(prompt: str, model: str, base: str | None,
-                            api_key: str | None = None, json_mode: bool = False) -> tuple[str, int, int]:
-    """POST /chat/completions; on HTTP 429/503 or a hung connection, wait (Retry-After, else backoff) and retry."""
+                            api_key: str | None = None, json_mode: bool = False,
+                            effort: str | None = None) -> tuple[str, int, int]:
+    """POST /chat/completions; on HTTP 429/503 or a hung connection, wait (Retry-After, else backoff) and retry.
+    `effort` is passed for the default provider only: on a routed, possibly paid, model it could turn on billed thinking."""
     if not base:
         raise RuntimeError("set FACTORY_BASE_URL for FACTORY_PROVIDER=openai-compatible")
     body: dict = {"model": model, "messages": [{"role": "user", "content": prompt}]}
-    if effort := os.environ.get("FACTORY_REASONING_EFFORT"):  # e.g. "low": reasoning models can think forever
+    if effort:  # e.g. "low": reasoning models can think forever
         body["reasoning_effort"] = effort
     if json_mode:  # the provider escapes code inside JSON strings for us
         body["response_format"] = {"type": "json_object"}
@@ -152,7 +154,7 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None,
             break
         except urllib.error.HTTPError as e:
             if e.code == 400 and json_mode:  # some models refuse JSON mode; ask again without it
-                return _call_openai_compatible(prompt, model, base, api_key, False)
+                return _call_openai_compatible(prompt, model, base, api_key, False, effort)
             if e.code not in (429, 503) or attempt == RATE_LIMIT_RETRIES:  # rate limit or overloaded
                 raise RuntimeError(f"{base} returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
             time.sleep(float(e.headers.get("retry-after") or 5 * 2 ** attempt))

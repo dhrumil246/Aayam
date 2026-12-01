@@ -210,7 +210,7 @@ Read your FYIs: the harness's exception line doesn't affect search/G5/G6 (they c
 **Re:** M-20261128-dhrumil-1, M-20261129-dhrumil-2, M-20261130-dhrumil-4, M-20261130-dhrumil-8
 **Subject:** Snapshot lookups fixed (PR `feat/heet-heldout-json-fix`); one note on FACTORY_REASONING_EFFORT and OpenRouter
 **Needs answer by:** please review and merge the PR; the reasoning-effort note is FYI
-**Status:** open
+**Status:** done (PR merged; reasoning effort now default provider only, 1 Dec)
 
 - **Initial snapshot:** `heldout.g6h_heldout` and `export._write_package` now look for `test_<side>_initial.py`. `importable()` is gone. You were right: with the old name both silently used the final grader as "initial", so G6h's headline read 0; the test now covers the real name.
 - **Same PR:** held-out generation no longer crashes on empty or cut-off JSON (Akshat's 3 pairs). See M-20261201-heet-1 in `to-akshat.md`.
