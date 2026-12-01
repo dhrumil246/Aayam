@@ -101,8 +101,8 @@ def test_pipeline_order(fakes):
     pair = pipeline.run_pair("conflict", PIN)
     assert pair.status == "accepted", pair.reject_reason
     order = [c for c in _first_seen(fakes.calls) if c != "valid_alt"]
-    assert order == ["surface", "seed", "G8", "G9", "contracts", "tickets", "heldout", "references",
-                     "expectations", "graders", "G1", "G2", "G3", "G4", "G5", "search", "classify",
+    assert order == ["surface", "seed", "G8", "G9", "contracts", "tickets", "expectations", "heldout",
+                     "references", "graders", "G1", "G2", "G3", "G4", "G5", "search", "classify",
                      "mutants", "G6", "G7", "G6h"]
     assert fakes.calls.index("valid_alt") < fakes.calls.index("references")
     assert all(seen for stage, seen in fakes.pair_json_seen.items() if stage not in ("surface", "seed"))
@@ -146,6 +146,12 @@ def test_g8_rejects_without_later_stages(fakes):
     pair = pipeline.run_pair("conflict", PIN)
     assert pair.status == "rejected" and pair.reject_reason.startswith("G8")
     assert "contracts" not in fakes.calls
+
+
+def test_g9_rejection_shows_the_scores(fakes):
+    fakes.fail_next["G9"] = [GateResult("G9", False, {"fit": 2, "reason": 4, "mean": 3.0})]
+    pair = pipeline.run_pair("conflict", PIN)
+    assert pair.status == "rejected" and '"mean": 3.0' in pair.reject_reason
 
 
 def test_g6h_failure_rejects_without_repair(fakes):
@@ -254,3 +260,35 @@ def test_g6h_records_both_sides(fakes):
     pair = pipeline.run_pair("conflict", PIN)
     assert pair.status == "rejected"
     assert sorted(g.detail["side"] for g in pair.gates if g.gate == "G6h") == ["A", "B"]
+
+
+def test_repair_text_includes_what_the_tests_saw(tmp_path):
+    log = tmp_path / "run.log"
+    log.write_text("collected 3 items\n____ test_new__R3__pivot_probe ____\n"
+                   ">       assert outcome.exit_code != 0\nE       assert 0 != 0\nE        +  where 0 = "
+                   "namespace(exit_code=0, output='foo=True, bar=True')\n1 failed\n")
+    excerpt = pipeline._log_excerpt({"grader_log": str(log), "suite_log": str(tmp_path / "missing.log")})
+    assert "foo=True, bar=True" in excerpt and "pivot_probe" in excerpt and "collected" not in excerpt
+
+
+def test_each_side_gets_its_own_repairs(fakes):
+    """Real pair: side A used both repairs, then side B failed G2 and was rejected unrepaired."""
+    bad = GateResult("G2", False, {"grader_failed": {"x::test_new__R2__pivot_probe": "assertion"},
+                                   "suite_failed": []})
+    ok = GateResult("G2", True, {})
+    fakes.fail_next["G2"] = [bad, bad, ok, bad]  # A, A, then A passes and B fails once
+    pair = pipeline.run_pair("conflict", PIN)
+    assert pair.status == "accepted", pair.reject_reason
+    assert fakes.calls.count("repair_reference") == 3
+
+
+def test_identical_expectations_reject_before_references(fakes, monkeypatch):
+    from factory.schema import Assertion
+    same = [Assertion("R2", "usage error", "outcome.exit_code == 2")]
+    orig = fakes.lookup
+    monkeypatch.setattr(pipeline, "_fn", lambda stage: (lambda *a, **k: (fakes._rec("expectations"), same)[1])
+                        if stage == "expect" else orig(stage))
+    pair = pipeline.run_pair("conflict", PIN)
+    assert pair.status == "rejected" and pair.reject_reason.startswith("expectations:")
+    assert "references" not in fakes.calls and "heldout" not in fakes.calls
+

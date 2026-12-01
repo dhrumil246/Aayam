@@ -46,7 +46,7 @@ STAGES = {
     "g4": "factory.gates_basic:g4_public_api",
 }
 SIDES = ("A", "B")
-MAX_REPAIRS = 2
+MAX_REPAIRS = 2  # per side (and 2 more for failures that name no side)
 
 
 def _fn(stage: str):
@@ -85,7 +85,8 @@ def _finish(pair: Pair, state: dict, status: str, reason: str | None = None) -> 
 
 
 def _reject(pair: Pair, state: dict, gate: GateResult) -> Pair:
-    detail = gate.detail.get("reason") or json.dumps(gate.detail, sort_keys=True, default=str)[:300]
+    reason = gate.detail.get("reason")  # G9's "reason" is a score, not a message
+    detail = reason if isinstance(reason, str) and reason else json.dumps(gate.detail, sort_keys=True, default=str)[:300]
     return _finish(pair, state, "rejected", f"{gate.gate}: {detail}")
 
 
@@ -173,10 +174,21 @@ def _reference_at_fault(failure: GateResult, side: str | None) -> list[str]:
     return []
 
 
+def _log_excerpt(detail: dict, limit: int = 4000) -> str:
+    """What the failing tests actually saw: the test names alone ("assertion") don't say what went wrong."""
+    lines = []
+    for key in ("grader_log", "suite_log"):
+        path = Path(str(detail.get(key) or ""))
+        if path.is_file():
+            lines += [l for l in path.read_text(errors="replace").splitlines() if re.match(r"(E |>|_{3,} )", l)]
+    return "\n".join(lines)[:limit]
+
+
 def _repair(pair: Pair, state: dict, failure: GateResult, side: str | None) -> None:
     """Reference faults (see _reference_at_fault) go to the reference author; everything else to the grader author."""
-    text = json.dumps({"gate": failure.gate, "detail": failure.detail, "findings": [
-        dataclasses.asdict(f) for f in pair.findings if f.label == "shared"]}, sort_keys=True, default=str)
+    text = json.dumps({"gate": failure.gate, "detail": failure.detail, "failures": _log_excerpt(failure.detail),
+                       "findings": [dataclasses.asdict(f) for f in pair.findings if f.label == "shared"]},
+                      sort_keys=True, default=str)
     if failure.gate == "G5s":  # a shared-clause finding: both references are suspects
         for s in SIDES:
             pair.references[s] = _fn("repair_reference")(pair.contracts[s], pair.tickets[s], pair.pin,
@@ -258,6 +270,18 @@ def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair
         done.append("tickets")
         _save(pair, state)
 
+    # Expectations come from the tickets only, so they are derived before any paid reference.
+    if stage("expectations"):
+        pair.expectations = {s: _fn("expect")(pair.tickets[s], pair.contracts[s].probe,
+                                              pair.contracts[s].pivot().id,
+                                              demo_app=pair.contracts[s].demo_app) for s in SIDES}
+        done.append("expectations")
+        _save(pair, state)
+        same = {a.python for a in pair.expectations["A"]} == {a.python for a in pair.expectations["B"]}
+        if pair.expectations["A"] and same:  # ponytail: exact match only; G5 still catches the rest
+            return _finish(pair, state, "rejected", "expectations: A and B expect the same outcome "
+                                                    "for the probe, so it can't separate the twins")
+
     # Held-out patches see only the ticket and are made before any reference exists.
     if stage("heldout"):
         state["heldout"] = {s: [dataclasses.asdict(p) for p in
@@ -271,13 +295,6 @@ def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair
         pair.references = {s: _fn("reference")(pair.contracts[s], pair.tickets[s], pin,
                                                 rd / "patches" / f"ref_{s}.patch") for s in SIDES}
         done.append("references")
-        _save(pair, state)
-
-    if stage("expectations"):
-        pair.expectations = {s: _fn("expect")(pair.tickets[s], pair.contracts[s].probe,
-                                              pair.contracts[s].pivot().id,
-                                              demo_app=pair.contracts[s].demo_app) for s in SIDES}
-        done.append("expectations")
         _save(pair, state)
 
     if stage("graders"):
@@ -298,7 +315,7 @@ def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair
             break
         result, side = failed
         unfixable = result.gate == "G5s" and "shared" not in result.detail.get("labels", [])
-        if unfixable or len(repairs) >= MAX_REPAIRS:
+        if unfixable or sum(r["side"] == side for r in repairs) >= MAX_REPAIRS:
             return _reject(pair, state, result)
         repairs.append({"gate": result.gate, "side": side})
         try:

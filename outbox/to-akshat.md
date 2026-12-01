@@ -212,3 +212,12 @@ Fix (my files only):
 - Reproduced with tests first (5 failing tests, all `JSONDecodeError`), now 246 fast tests pass.
 
 `FACTORY_REASONING_EFFORT=low` isn't needed for this; it's for reasoning models that return nothing, not for cut-off JSON. For the three pairs: once the PR is on `main`, resume each with `--pair-id`. Their held-out stage restarts with new prompts.
+
+## M-20261201-dhrumil-1 · from Dhrumil · FYI
+**Subject:** I tightened the probe rule in your `prompts/propose/contract.md`
+**Needs answer by:** FYI; reword it if you like, just keep the meaning
+**Status:** open
+
+Pair `conflict-mutually-exclusive-with` reached G2 with good references, but its probe was `--foo --bar` on the command line. Policy A ("error for any source") and policy B ("error only when both come from the command line") both require the same error there, so it could never pass G5. Rule 4 already said "`probe` must trigger the pivot difference"; it now also says the probe must give different outcomes under A and B, and that a pivot about where a value comes from (env var, default map, config) must use that source, e.g. through `probe.env`.
+
+Also in `pipeline.py`: expectations are now derived before held-out and references (they are ticket-only), and a pair whose A and B expectations are identical is rejected there, before any paid call.

@@ -14,7 +14,7 @@ Rules:
 1. Both contracts must have identical `demo_app`, `grammar`, `probe`, `public_api`, and non-pivot `requirements`.
 2. Each contract must have **exactly one** requirement with `"pivot": true`, and both pivots must have the same `id` (e.g. `"R4"`).
 3. `demo_app` must be valid Python that imports `click`, defines a top-level `cli` command or group using the new feature, and prints plain text (no ANSI colour or terminal width assumptions).
-4. Every token in `probe.argv` must be drawable from `grammar`, `grammar.options` MUST be a non-empty list, any subcommand or positional token in `probe.argv` must appear in `grammar.args` `"values"`, and `probe` must trigger the pivot difference between A and B.
+4. Every token in `probe.argv` must be drawable from `grammar`, `grammar.options` MUST be a non-empty list, any subcommand or positional token in `probe.argv` must appear in `grammar.args` `"values"`, and `probe` must trigger the pivot difference between A and B: under policy A and policy B the probe must give different outcomes (for example one exits with a usage error, the other succeeds). If the pivot depends on where a value comes from (an environment variable, a default map, a config file), the probe must use that source, e.g. through `probe.env`; plain command-line flags won't separate the twins.
 5. `open_items` lists behaviours deliberately left unspecified.
 
 {feedback}

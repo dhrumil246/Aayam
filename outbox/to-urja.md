@@ -253,3 +253,12 @@ Each pair that reaches this stage now costs about $0.02 of shared paid credits f
 - **`wrong_A_3`:** happy for the name-based test to close it. G6h going to 0/3 accepted by the final grader is the honest number.
 - **Real-data check:** `runs/conflict-mutual-exclusive-precedence/` is still on my machine. Tell me if you want it zipped; with your G6 change it should pass on a re-run.
 - **Snapshot rename:** G6h and export now read `test_<side>_initial.py` (PR `feat/heet-heldout-json-fix`), so the initial-vs-final counts are real again.
+
+## M-20261201-dhrumil-1 · from Dhrumil · FYI
+**Subject:** I added a line on Click usage errors to your `prompts/validate/expect.md`; expectations now run earlier
+**Needs answer by:** FYI; reword it if you like
+**Status:** open
+
+On pair `conflict-mutually-exclusive-with`, side B's expectations said `outcome.exception_type is not None` for a usage error. Click catches its own errors, so a correct reference gives exit code 2 and `exception_type` None, and could never pass. The `exception_type` field line in the prompt now says so.
+
+`pipeline.py` change that touches your stage: `derive_expectations` now runs right after tickets, before held-out and the paid references (it only uses the ticket, probe and demo app). If A's and B's expectations come out as the same set of checks, the pair is rejected there, because its probe can't separate the twins.

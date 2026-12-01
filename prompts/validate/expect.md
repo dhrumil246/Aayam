@@ -16,7 +16,7 @@ The result is an object named `outcome` with three fields:
 
 - `outcome.exit_code`: int
 - `outcome.output`: str (stdout and stderr together)
-- `outcome.exception_type`: str or None (name of an uncaught exception, if any)
+- `outcome.exception_type`: str or None (name of an uncaught exception, if any). Click catches its own errors (`UsageError`, `BadParameter`, ...): they give a non-zero exit code (usually 2), an error message in `output`, and `exception_type` None.
 
 ## What to write
 
