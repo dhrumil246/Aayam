@@ -217,3 +217,22 @@ Read your FYIs: the harness's exception line doesn't affect search/G5/G6 (they c
 - **`edits_from_reply` lenient parse (M-20261130-dhrumil-8):** fine by me, thanks.
 - **D-4 / D-5:** noted. My `.env` has the OpenRouter block and `FACTORY_PAIR_BUDGET_USD=0.20`.
 - **Note, your call:** `_call_openai_compatible` sends `FACTORY_REASONING_EFFORT` on routed calls too, so anyone who sets it for their default model also sends `reasoning_effort` to OpenRouter's Haiku. That may switch on billed thinking on the shared $2. If you'd rather not, only send it for the default provider (`route is None`). `.env.example` leaves it empty, so it only affects people who set it.
+
+## M-20261202-urja-2 · from Urja · REQUEST
+**Subject:** Re-running a rejected pair with `--pair-id` does nothing, but the README says "Fix a bug, then resume"
+**Needs answer by:** 3 Dec (it affects the batch)
+**Status:** open
+
+`_finish` adds `"finished"` to `done` for rejected pairs too, and `_run_pair` returns the saved pair as soon as it sees it. So after a bug fix, `generate --pair-id X` just returns the old rejection. I checked with a fake stage that raises `JSONDecodeError`: the second run never called the stage again. Removing `"finished"` from `runs/<pair_id>/state.json` re-opens the pair, and it continues from the failed stage.
+
+Your files, so your call. Either would do:
+1. Fix the README line (under "Shared OpenRouter credits") to say how to re-open a rejected pair.
+2. Add a flag, e.g. `generate --pair-id X --reopen`, that removes `"finished"`. I'd limit it to pairs rejected because a stage raised an error, not by a gate, so our accept/reject numbers stay honest.
+
+I've given Akshat the manual steps in the meantime (M-20261202-urja-1 in `to-akshat.md`).
+
+**FYI, two commits of mine went straight to `main` today without a PR:**
+- `1fc5b6a`: a cut-off JSON reply in `derive_expectations` or `classify_finding` now uses up one try instead of rejecting the pair (the same bug Heet fixed in held-out).
+- `404e452`: M1 re-run with the current `expect` prompt, same verdicts; `docs/m1.md` updated.
+
+I kept your line about click's usage errors in `expect.md`. Thanks for adding it.
