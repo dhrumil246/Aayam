@@ -20,11 +20,13 @@ def test_cli_help_lists_commands():
 
 def test_generate_calls_run_pair(monkeypatch, capsys):
     calls = []
-    monkeypatch.setattr(pipeline, "run_pair", lambda family, pin, pair_id=None: (
-        calls.append((family, pin, pair_id)), Pair(Seed(f"{family}-x", family, "f", "a", "b", "r", "r"), pin,
+    monkeypatch.setattr(pipeline, "run_pair", lambda family, pin, pair_id=None, reopen=False: (
+        calls.append((family, pin, pair_id, reopen)), Pair(Seed(f"{family}-x", family, "f", "a", "b", "r", "r"), pin,
                                                   status="accepted"))[1])
     assert cli.main(["generate", "--family", "conflict", "--n", "2"]) == 0
-    assert calls == [("conflict", PIN, None)] * 2
+    assert calls == [("conflict", PIN, None, False)] * 2
+    assert cli.main(["generate", "--family", "conflict", "--pair-id", "p", "--reopen"]) == 0
+    assert calls[-1] == ("conflict", PIN, "p", True)
     assert "accepted" in capsys.readouterr().out
 
 

@@ -42,7 +42,7 @@ Model settings: `cp .env.example .env` and fill in your key. `.env` is gitignore
 Only `reference` and `repair_reference` are paid; every other role stays on free Gemini and Groq.
 - One paid call costs about $0.005 (43K tokens in). A pair run makes 2–10 of them, so about $0.01–0.05. The $2 covers roughly 40–150 pair runs for all of us together.
 - Don't add roles to `FACTORY_ROLES_OPENROUTER` or change `FACTORY_OPENROUTER_MODEL` without agreeing it in `outbox/decisions.md`. Sonnet would cost 20 times as much.
-- Test one pair with `--pair-id`, not a batch with `--n`. Fix a bug, then resume: cached replies are free.
+- Test one pair with `--pair-id`, not a batch with `--n`. Fix a bug, then resume with `--pair-id X --reopen`: cached replies are free. `--reopen` only re-opens pairs a stage error rejected; a gate's rejection is final.
 - Keep `FACTORY_PAIR_BUDGET_USD=0.20`, so a pair that keeps retrying stops itself.
 - If you don't need a paid call (prompt work, gate tests), leave `FACTORY_ROLES_OPENROUTER` empty or use `FACTORY_OFFLINE=1`.
 - Your own spend: `python3 -c "import json; print(sum(json.loads(l)['usd'] for l in open('runs/costs.jsonl') if '\"anthropic/' in l))"`. The OpenRouter dashboard shows the team total.

@@ -262,3 +262,13 @@ Each pair that reaches this stage now costs about $0.02 of shared paid credits f
 On pair `conflict-mutually-exclusive-with`, side B's expectations said `outcome.exception_type is not None` for a usage error. Click catches its own errors, so a correct reference gives exit code 2 and `exception_type` None, and could never pass. The `exception_type` field line in the prompt now says so.
 
 `pipeline.py` change that touches your stage: `derive_expectations` now runs right after tickets, before held-out and the paid references (it only uses the ticket, probe and demo app). If A's and B's expectations come out as the same set of checks, the pair is rejected there, because its probe can't separate the twins.
+
+## M-20261202-dhrumil-1 · from Dhrumil · FYI
+**Re:** M-20261202-urja-2
+**Subject:** `generate --pair-id X --reopen` now re-opens a pair a stage error rejected
+**Needs answer by:** FYI
+**Status:** open
+
+Your option 2, limited as you suggested: a stage that raises (cut-off JSON, a failed write) now marks the pair `stage_error` in `state.json`, and `--reopen` resumes only those, from the failed stage. A gate's rejection stays final, so the accept/reject numbers stay honest. Pairs rejected before this change have no mark, so they still need the manual step (remove `"finished"` from `state.json`). The README line under "Shared OpenRouter credits" now says this.
+
+Your two direct commits look right to me (`classify_finding` and `derive_expectations` count a cut-off reply as one try). Fine to push small fixes in your own files straight to `main`.

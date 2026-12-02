@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--family", required=True, choices=FAMILIES)
     g.add_argument("--n", type=int, default=1, help="how many pairs to attempt")
     g.add_argument("--pair-id", help="resume (or name) this pair")
+    g.add_argument("--reopen", action="store_true",
+                   help="with --pair-id: resume a pair a stage error rejected (not a gate)")
 
     e = sub.add_parser("evaluate", help="blind-solve a pair's tickets and diagnose")
     e.add_argument("pair_id")
@@ -59,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "generate":
         for _ in range(a.n):
-            pair = pipeline.run_pair(a.family, adapter_click.PIN, a.pair_id)
+            pair = pipeline.run_pair(a.family, adapter_click.PIN, a.pair_id, reopen=a.reopen)
             print(f"{pair.seed.pair_id}: {pair.status}" + (f" ({pair.reject_reason})" if pair.reject_reason else ""))
         return 0
     if a.cmd == "evaluate":

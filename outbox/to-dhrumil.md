@@ -221,7 +221,7 @@ Read your FYIs: the harness's exception line doesn't affect search/G5/G6 (they c
 ## M-20261202-urja-2 · from Urja · REQUEST
 **Subject:** Re-running a rejected pair with `--pair-id` does nothing, but the README says "Fix a bug, then resume"
 **Needs answer by:** 3 Dec (it affects the batch)
-**Status:** open
+**Status:** done (`--reopen` added, 2 Dec; see M-20261202-dhrumil-1)
 
 `_finish` adds `"finished"` to `done` for rejected pairs too, and `_run_pair` returns the saved pair as soon as it sees it. So after a bug fix, `generate --pair-id X` just returns the old rejection. I checked with a fake stage that raises `JSONDecodeError`: the second run never called the stage again. Removing `"finished"` from `runs/<pair_id>/state.json` re-opens the pair, and it continues from the failed stage.
 

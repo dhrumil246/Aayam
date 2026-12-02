@@ -292,3 +292,20 @@ def test_identical_expectations_reject_before_references(fakes, monkeypatch):
     assert pair.status == "rejected" and pair.reject_reason.startswith("expectations:")
     assert "references" not in fakes.calls and "heldout" not in fakes.calls
 
+
+def test_reopen_resumes_a_stage_error_only(fakes):
+    fakes.value_error_at = {"graders"}
+    assert pipeline.run_pair("conflict", PIN).status == "rejected"
+    fakes.value_error_at = set()  # the bug is fixed
+    assert pipeline.run_pair("conflict", PIN, pair_id="conflict-fmt").status == "rejected"  # no reopen: unchanged
+    pair = pipeline.run_pair("conflict", PIN, pair_id="conflict-fmt", reopen=True)
+    assert pair.status == "accepted" and pair.reject_reason is None
+
+
+def test_reopen_leaves_gate_rejections_alone(fakes):
+    fakes.fail_next["G8"] = [GateResult("G8", False, {"matches": ["envvar"]})]
+    assert pipeline.run_pair("conflict", PIN).status == "rejected"
+    calls = len(fakes.calls)
+    assert pipeline.run_pair("conflict", PIN, pair_id="conflict-fmt", reopen=True).status == "rejected"
+    assert len(fakes.calls) == calls
+

@@ -208,30 +208,35 @@ def _repair(pair: Pair, state: dict, failure: GateResult, side: str | None) -> N
                                                pair.findings)
 
 
-def run_pair(family: str, pin: RepoPin, pair_id: str | None = None) -> Pair:
+def run_pair(family: str, pin: RepoPin, pair_id: str | None = None, reopen: bool = False) -> Pair:
     """Generate and validate one twin pair; resumes runs/<pair_id>/ if it exists.
 
     A stage that raises ValueError (it couldn't produce a valid result) rejects
     the pair with the stage named. BudgetExceeded / OfflineCacheMiss propagate,
-    so the run can be resumed later.
+    so the run can be resumed later. `reopen` resumes a pair a stage error rejected
+    (after a fix); a gate's rejection is final, so accept/reject counts stay honest.
     """
     ctx: dict = {}
     try:
-        return _run_pair(family, pin, pair_id, ctx)
+        return _run_pair(family, pin, pair_id, ctx, reopen)
     except ValueError as e:
         if "pair" not in ctx:
             raise  # nothing to reject yet (failed before the seed was saved)
+        ctx["state"]["stage_error"] = True  # may be re-opened after a fix
         return _finish(ctx["pair"], ctx["state"], "rejected", f"{ctx['stage']}: {e}")
 
 
-def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict) -> Pair:
+def _run_pair(family: str, pin: RepoPin, pair_id: str | None, ctx: dict, reopen: bool = False) -> Pair:
     state = load_state(pair_id) if pair_id else {"done": []}
     done = state["done"]
     if "finished" in done:
-        return load(Pair, run_dir(pair_id) / "pair.json")
+        if not (reopen and state.pop("stage_error", False)):
+            return load(Pair, run_dir(pair_id) / "pair.json")
+        done.remove("finished")
 
     if "seed" in done:
         pair = load(Pair, run_dir(pair_id) / "pair.json")
+        pair.status, pair.reject_reason = "draft", None  # set again when it finishes
     else:
         state["surface"] = _fn("surface")(pin)
         done.append("surface")
