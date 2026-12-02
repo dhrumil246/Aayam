@@ -61,7 +61,11 @@ def derive_expectations(ticket: str, probe: Invocation, requirement_id: str, *, 
             + "\n".join(f"- {e}" for e in errors)
             + "\nFix these and reply with the full JSON list again."
         )
-        reply = llm_json(ask, role="expect")
+        try:
+            reply = llm_json(ask, role="expect")
+        except json.JSONDecodeError as e:  # still broken after llm_json's own retry: one failed try, not a crash
+            errors = [f"the reply was not valid JSON ({e}); it may have been cut off, so keep it short"]
+            continue
         assertions, errors = _parse_reply(reply, requirement_id)
         if not assertions and not errors and not allow_empty:
             errors = [f"the ticket must determine something about this run for {requirement_id}; "

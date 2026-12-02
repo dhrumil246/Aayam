@@ -159,7 +159,13 @@ def classify_finding(finding: Finding, ticket_a: str, ticket_b: str) -> FindingL
     )
     ask, bad = prompt, None
     for attempt in range(1, MAX_TRIES + 1):
-        reply = llm_json(ask, role="classify")
+        try:
+            reply = llm_json(ask, role="classify")
+        except json.JSONDecodeError as e:  # still broken after llm_json's own retry: one failed try, not a crash
+            bad = "invalid JSON"
+            ask = (f"{prompt}\n\nAttempt {attempt + 1} of {MAX_TRIES}. Your previous reply was not valid JSON "
+                   f"({e}); it may have been cut off. Reply with short JSON only.")
+            continue
         label = reply.get("label") if isinstance(reply, dict) else None
         if label in LABELS:
             return label

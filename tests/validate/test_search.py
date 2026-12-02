@@ -253,3 +253,15 @@ def test_retry_slow_start_keeps_second_timeout():
     assert search.retry_slow_start(always_slow, 1, 2).exception_type == "Timeout"
     assert len(calls) == 2
     assert search.retry_slow_start(lambda *a: Outcome(0, "ok"), 1).exit_code == 0
+
+
+def test_classify_cut_off_json_is_a_failed_try(fake_llm):
+    fake_llm["replies"] = ['{"label": "piv', '{"label": "piv', json.dumps({"label": "pivot"})]
+    assert search.classify_finding(FINDING, TICKET_A, TICKET_B) == "pivot"
+    assert "not valid JSON" in fake_llm["prompts"][2]
+
+
+def test_classify_cut_off_json_every_time_gives_up(fake_llm):
+    fake_llm["replies"] = ['{"label": "piv'] * 6
+    with pytest.raises(ValueError, match="no valid label"):
+        search.classify_finding(FINDING, TICKET_A, TICKET_B)

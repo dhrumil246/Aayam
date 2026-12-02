@@ -199,3 +199,18 @@ def test_demo_app_shown_when_given(fake_llm):
         assert "JSON list" in prompt  # keeps llm_json off provider JSON mode (it only allows objects)
         for banned in ("pair_id", "patch", "diff"):
             assert banned not in prompt.lower()
+
+
+def test_cut_off_json_is_a_failed_try_not_a_crash(fake_llm):
+    """llm_json raises after its own retry; that must use up one try, not reject the pair."""
+    cut = '[{"description": "cut off'
+    fake_llm.replies = [cut, cut, REPLY]
+    assert len(expect.derive_expectations(TICKET_A, PROBE, "R4")) == 2
+    assert "not valid JSON" in fake_llm.prompts[2]
+    assert fake_llm.prompts[2] != fake_llm.prompts[0]  # a new prompt, so the cached bad reply isn't reused
+
+
+def test_cut_off_json_every_time_names_the_requirement(fake_llm):
+    fake_llm.replies = ['[{"description": "cut off'] * 6
+    with pytest.raises(ValueError, match="no valid expectations for R4"):
+        expect.derive_expectations(TICKET_A, PROBE, "R4")
