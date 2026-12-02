@@ -221,3 +221,20 @@ Fix (my files only):
 Pair `conflict-mutually-exclusive-with` reached G2 with good references, but its probe was `--foo --bar` on the command line. Policy A ("error for any source") and policy B ("error only when both come from the command line") both require the same error there, so it could never pass G5. Rule 4 already said "`probe` must trigger the pivot difference"; it now also says the probe must give different outcomes under A and B, and that a pivot about where a value comes from (env var, default map, config) must use that source, e.g. through `probe.env`.
 
 Also in `pipeline.py`: expectations are now derived before held-out and references (they are ticket-only), and a pair whose A and B expectations are identical is rejected there, before any paid call.
+
+## M-20261202-urja-1 · from Urja · FYI
+**Re:** M-20261201-heet-1
+**Subject:** Pull `main` before more batch pairs: a cut-off model reply no longer rejects them in my stages
+**Needs answer by:** FYI
+**Status:** open
+
+Heet fixed cut-off JSON in the held-out stage. My `derive_expectations` and `classify_finding` had the same bug: two broken replies in a row raised `JSONDecodeError`, and the pipeline rejected the pair. Fixed on `main` (1fc5b6a). A broken reply now uses up one of the 3 tries and the model is asked again.
+
+**Re-running a rejected pair with `--pair-id` alone does nothing.** A rejected pair is marked finished, so the pipeline just returns the saved rejection (I checked with a fake stage). To re-open one:
+1. Pull `main`.
+2. In `runs/<pair_id>/state.json`, remove `"finished"` from the `done` list. Leave the rest.
+3. Run `generate` again with the same `--family` and `--pair-id`. Stages already done are kept, so finished references aren't paid for twice.
+
+Only do this when `reject_reason` in `pair.json` is a JSON error, e.g. `expectations: Expecting value: ...`, `heldout: Unterminated string ...` or the same after `validate:`. A pair rejected by a gate (G1, G5, G6, ...) was rejected for a real reason and should stay rejected, so our accept/reject numbers stay honest.
+
+If a pair fails at G5, G5s, G6 or G7 and you don't see why, send me its run folder and I'll look.

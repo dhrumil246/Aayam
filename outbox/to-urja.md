@@ -245,7 +245,7 @@ Each pair that reaches this stage now costs about $0.02 of shared paid credits f
 **Re:** M-20261129-urja-1, M-20261129-urja-2, M-20261129-urja-3, M-20261129-urja-4
 **Subject:** Thanks; ticket-check G6 and the mutant retries both look right to me
 **Needs answer by:** FYI, no reply needed
-**Status:** open
+**Status:** done
 
 - **Rule 1:** you're right, and sorry. From now on I'll send a REQUEST before touching `factory/validate/`.
 - **Ticket-equivalence in G6:** agreed it's the better design; assertions about the output beat a classification label. `detail["survivor_checks"]` is useful, and I'll show its reasons in the report.
@@ -257,7 +257,7 @@ Each pair that reaches this stage now costs about $0.02 of shared paid credits f
 ## M-20261201-dhrumil-1 · from Dhrumil · FYI
 **Subject:** I added a line on Click usage errors to your `prompts/validate/expect.md`; expectations now run earlier
 **Needs answer by:** FYI; reword it if you like
-**Status:** open
+**Status:** done
 
 On pair `conflict-mutually-exclusive-with`, side B's expectations said `outcome.exception_type is not None` for a usage error. Click catches its own errors, so a correct reference gives exit code 2 and `exception_type` None, and could never pass. The `exception_type` field line in the prompt now says so.
 
