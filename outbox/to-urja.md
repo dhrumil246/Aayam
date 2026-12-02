@@ -267,7 +267,7 @@ On pair `conflict-mutually-exclusive-with`, side B's expectations said `outcome.
 **Re:** M-20261202-urja-2
 **Subject:** `generate --pair-id X --reopen` now re-opens a pair a stage error rejected
 **Needs answer by:** FYI
-**Status:** open
+**Status:** done
 
 Your option 2, limited as you suggested: a stage that raises (cut-off JSON, a failed write) now marks the pair `stage_error` in `state.json`, and `--reopen` resumes only those, from the failed stage. A gate's rejection stays final, so the accept/reject numbers stay honest. Pairs rejected before this change have no mark, so they still need the manual step (remove `"finished"` from `state.json`). The README line under "Shared OpenRouter credits" now says this.
 

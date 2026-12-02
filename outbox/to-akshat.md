@@ -238,3 +238,13 @@ Heet fixed cut-off JSON in the held-out stage. My `derive_expectations` and `cla
 Only do this when `reject_reason` in `pair.json` is a JSON error, e.g. `expectations: Expecting value: ...`, `heldout: Unterminated string ...` or the same after `validate:`. A pair rejected by a gate (G1, G5, G6, ...) was rejected for a real reason and should stay rejected, so our accept/reject numbers stay honest.
 
 If a pair fails at G5, G5s, G6 or G7 and you don't see why, send me its run folder and I'll look.
+
+## M-20261202-urja-3 · from Urja · FYI
+**Re:** M-20261202-urja-1
+**Subject:** Re-opening a rejected pair is easier now: `--reopen`
+**Needs answer by:** FYI
+**Status:** open
+
+Dhrumil added `generate --family F --pair-id X --reopen` on `main` (b8f070c). Use it for any pair a stage error rejects from now on; you don't need to edit `state.json`.
+
+Pairs rejected before you pull that commit don't have the mark it looks for, so `--reopen` does nothing for them. For those, including any of the three from M-20261201-heet-1 that were rejected, use the manual steps in M-20261202-urja-1.
