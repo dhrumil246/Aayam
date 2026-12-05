@@ -24,7 +24,7 @@ class Worker:
         sandbox._checkout(pin, self._work)
         if patch:
             proc = subprocess.run(["git", "apply", str(Path(patch).resolve())], cwd=self._work,
-                                  capture_output=True, text=True)
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
             if proc.returncode != 0:
                 self._tmp.cleanup()
                 raise ValueError(f"patch does not apply: {proc.stderr.strip()}")
@@ -46,7 +46,8 @@ class Worker:
                    "-v", f"{sandbox.PLUGIN_DIR}:/factory:ro",
                    self._image, "python", "-u", "/factory/harness.py"]
             self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                          stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                          stderr=subprocess.DEVNULL, text=True, bufsize=1,
+                                          encoding="utf-8", errors="replace")
             # A reader thread + queue instead of select(): select() only takes
             # sockets on Windows, so it can't wait on a pipe there. Each
             # process gets its own queue, so late output from a killed one is

@@ -1,0 +1,11 @@
+{
+  "grades": {
+    "gemini-3.5-flash-lite_B.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_exclusive_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2_R4__exclusive_option_conflicts_and_drops_subsequent_with_warning": "assertion",
+      "_feature_tests/test_feature.py::test_new__R3_R4__detects_multiple_mutually_exclusive_options_during_post_processing": "assertion",
+      "_feature_tests/test_feature.py::test_new__R4__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive": "passed"
+    }
+  }
+}

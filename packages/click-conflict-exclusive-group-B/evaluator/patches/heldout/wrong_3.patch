@@ -1,0 +1,53 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,8 +1371,33 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params_to_process = iter_params_for_processing(param_order, self.get_params(ctx))
++        seen_exclusive: set[str] = set()
++        for param in params_to_process:
++            if isinstance(param, Option) and param.exclusive:
++                val, _ = param.consume_value(ctx, opts)
++                if val is not UNSET and val is not None and (param.is_flag and val is not False or not param.is_flag):
++                    for other in param.exclusive:
++                        if other in seen_file_or_opts := seen_exclusive:
++                            pass
++                        seen_exclusive.add(other)
+             _, args = param.handle_parse_result(ctx, opts, args)
++
++        active_exclusive_opts = []
++        first_exclusive_seen = None
++        for param in params_to_process:
++            if isinstance(param, Option) and param.exclusive:
++                source = ctx.get_parameter_source(param.name)
++                if source == ParameterSource.COMMANDLINE:
++                    if first_exclusive_seen is None:
++                        first_exclusive_seen = param.name
++                    else:
++                        active_exclusive_opts.append(param.name)
++
++        if active_exclusive_opts:
++            for opt_name in active_exclusive_opts:
++                echo(f"Warning: option --{opt_name.replace('_', '-')} is mutually exclusive and was ignored.")
++                ctx.params[opt_name] = param.get_default(ctx) if hasattr(param, 'get_default') else None
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+@@ -2999,6 +3024,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3035,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = exclusive or []
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

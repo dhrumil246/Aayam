@@ -277,3 +277,20 @@ def test_json_mode_refused_is_retried_without_it(monkeypatch, tmp_path):
     assert llm.llm_json("p", role="contracts") == {"a": 1}
     assert len(bodies) == 2 and "response_format" not in bodies[1]
 
+
+
+def test_openai_compatible_retries_a_closed_connection(monkeypatch):
+    """A real run died on http.client.RemoteDisconnected, which isn't a URLError."""
+    import http.client
+    monkeypatch.setenv("FACTORY_PROVIDER", "groq")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    calls = []
+
+    def urlopen(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise http.client.RemoteDisconnected("Remote end closed connection without response")
+        return _Resp({"choices": [{"message": {"content": "ok"}}], "usage": {}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", urlopen)
+    assert llm._call("p", "m") == ("ok", 0, 0) and len(calls) == 2

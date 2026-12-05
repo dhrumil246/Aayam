@@ -55,12 +55,13 @@ def build_report(runs_dir: Path, out: Path) -> Path:
 
     # 1. Headline: held-out wrong patches accepted by initial vs final graders.
     g6h = [g.detail for p, _ in entries for g in p.gates if g.gate == "G6h"]
-    alts = [d.get("valid_alt_passes") for d in g6h]
+    # None = the only valid alternative turned out wrong (G6h note): no evidence either way, so not counted
+    alts = [d["valid_alt_passes"] for d in g6h if d.get("valid_alt_passes") is not None]
     headline = '<div class="headline">' + "".join(
         f'<div class="stat"><b>{v}</b><span>{escape(k)}</span></div>' for k, v in [
             ("held-out wrong patches accepted by the initial graders", sum(d.get("initial_accepted_wrong", 0) for d in g6h)),
             ("accepted by the final graders", sum(d.get("final_accepted_wrong", 0) for d in g6h)),
-            ("valid alternatives accepted by the final graders", f"{sum(map(bool, alts))}/{len(alts)}"),
+            ("valid alternatives accepted by the final graders", f"{sum(map(bool, alts))}/{len(alts)}" if alts else "none yet"),
             ("pairs accepted / attempted", f"{len(accepted)}/{len(entries)}"),
         ]) + "</div>"
     parts = [_section("Held-out result (headline)", headline + '<p class="note">Held-out patches were written from '
@@ -110,9 +111,19 @@ def build_report(runs_dir: Path, out: Path) -> Path:
                     k[0] += path in g6.detail.get("killed", {})
                     k[1] += path in g6.detail.get("equivalent", {})
                     k[2] += 1
+    # Why each mutant the grader didn't kill was excused (equivalent) or kept (gap / unclear).
+    checks = [[f"<code>{escape(p.seed.pair_id)}</code>", side, escape(Path(path).name), escape(c.get("verdict", "")),
+               escape(c.get("reason", "")),
+               f"<code>{escape(' '.join((c.get('invocation') or {}).get('argv', [])))}</code>",
+               escape("; ".join(c.get("mutant_failed", [])))]
+              for p, _ in entries for side in ("A", "B") if (g6 := _gate(p, "G6", side))
+              for path, c in g6.detail.get("survivor_checks", {}).items()]
     parts.append(_section("Mutant kill rate", _table(
-        ["Pair / side / requirement", "Killed", "Equivalent (no distinguishing input)", "Total"],
-        [[escape(k), *v] for k, v in sorted(per_req.items())])))
+        ["Pair / side / requirement", "Killed", "Equivalent (judged against the ticket)", "Total"],
+        [[escape(k), *v] for k, v in sorted(per_req.items())])
+        + "<h3>Mutants the grader didn't kill</h3>"
+        + _table(["Pair", "Side", "Mutant", "Verdict", "Why", "Distinguishing input", "Ticket assertions it broke"],
+                 checks)))
 
     # 6. Blind solver and three-way diagnosis.
     verdicts = Counter(r["diagnosis"]["verdict"] for _, s in entries for r in (s.get("solver") or {}).values())

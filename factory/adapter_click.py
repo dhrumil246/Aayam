@@ -37,7 +37,9 @@ def repo_dir(pin: RepoPin) -> Path:
     if not (dest / ".git").exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "clone", "-q", f"https://github.com/{pin.repo}", str(dest)], check=True)
-    subprocess.run(["git", "-C", str(dest), "checkout", "-q", "--detach", pin.sha], check=True)
+    head = subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if head != pin.sha:  # already pinned: skip, so parallel runs never race on git's index.lock
+        subprocess.run(["git", "-C", str(dest), "checkout", "-q", "--detach", pin.sha], check=True)
     return dest
 
 

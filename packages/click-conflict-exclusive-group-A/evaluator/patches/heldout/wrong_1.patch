@@ -1,0 +1,47 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,26 @@
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        _exclusive_opts: dict[str, list[str]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option):
++                exc = getattr(param, "exclusive", None)
++                if exc:
++                    for other in exc:
++                        _exclusive_opts.setdefault(param.name, []).append(other)
++                        _exclusive_opts.setdefault(other, []).append(param.name)
++
++        for opt_name, conflicts in _exclusive_opts.items():
++            if ctx.get_parameter_source(opt_name) == ParameterSource.COMMANDLINE:
++                for conflict in conflicts:
++                    if ctx.get_parameter_source(conflict) == ParameterSource.COMMANDLINE:
++                        raise UsageError(
++                            _("Options {opt} and {conflict} are mutually exclusive.").format(
++                                opt=opt_name, conflict=conflict
++                            ),
++                            ctx,
++                        )
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2999,6 +3019,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3056,6 +3077,9 @@
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
++
++        if exclusive is not None:
++            pass
+ 
+     @property
+     def is_bool_flag(self) -> bool:

@@ -1,0 +1,28 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together _
+
+    def test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together():
+        # R2, R3, R4: When multiple mutually exclusive options are provided, raise UsageError naming competing flags.
+        result = run(['--foo', '--bar'])
+        assert result.exit_code != 0
+>       assert '--foo' in result.output
+E       assert '--foo' in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n" = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n", exception_type=None).output
+
+_feature_tests/test_feature.py:54: AssertionError
+__________________________ test_new__R4__pivot_probe ___________________________
+
+    def test_new__R4__pivot_probe():
+        outcome = run(['--foo', '--bar'], env={}, input=None)
+        assert (outcome.exit_code != 0), 'R4: raises a usage error for mutually exclusive options'
+>       assert ('--foo' in outcome.output), 'R4: the error names the competing foo option'
+E       AssertionError: R4: the error names the competing foo option
+E       assert '--foo' in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n" = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Error: Cannot use foo and bar at the same time.\n", exception_type=None).output
+
+_feature_tests/test_feature.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together
+FAILED _feature_tests/test_feature.py::test_new__R4__pivot_probe - AssertionE...
+2 failed, 2 passed in 1.89s

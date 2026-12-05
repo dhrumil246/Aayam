@@ -1,0 +1,178 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_new__R1__option_accepts_exclusive_parameter _______________
+
+    def test_new__R1__option_accepts_exclusive_parameter():
+        # R1: The click.Option class accepts an 'exclusive' parameter taking a list of other option names
+>       opt = click.Option(['--foo'], exclusive=['bar'])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c3a2732da60>
+param_decls = ['--foo'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'exclusive': ['bar']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive'
+
+src/click/core.py:3004: TypeError
+_ test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together _
+
+    def test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together():
+        # R2, R3, R4: When multiple mutually exclusive options are provided, raise UsageError naming competing flags.
+>       result = run(['--foo', '--bar'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:34: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:28: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c3a2732d5e0>
+param_decls = ('--foo',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'exclusive': ['bar', 'baz']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive'
+
+src/click/core.py:3004: TypeError
+__________________________ test_new__R4__pivot_probe ___________________________
+
+    def test_new__R4__pivot_probe():
+>       outcome = run(['--foo', '--bar'], env={}, input=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:34: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:28: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c3a27330260>
+param_decls = ('--foo',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'exclusive': ['bar', 'baz']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive'
+
+src/click/core.py:3004: TypeError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R1__option_accepts_exclusive_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together
+FAILED _feature_tests/test_feature.py::test_new__R4__pivot_probe - TypeError:...
+3 failed, 1 passed in 1.80s

@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Factory</title>
+<meta name="description" content="A factory that turns a real repository into new coding tasks in twin pairs, and proves its hidden tests work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette: the studio's warm greys, ink for text, and the two ticket colours as the only accents. */
+  :root {
+    --studio: #0b0c0f; --paper: #0e1014; --raise: #161921; --ink: #f2f3f5; --ink-2: #a4abb6; --rule: #252932;
+    --blue: #7b9dff; --red: #ff7676; --green: #4fd08a;
+    --display: Unbounded, "Schibsted Grotesk", sans-serif; --text: "Schibsted Grotesk", system-ui, sans-serif; --code: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: #3a3f4a var(--paper); color-scheme: dark; }
+  body { margin: 0; color: var(--ink); font-family: var(--text); background: var(--studio); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--blue); color: #0b0c0f; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+  #stage { position: fixed; inset: 0; z-index: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  main { position: relative; z-index: 1; }
+
+  /* ---- top bar: the name and the three places a judge goes next ---- */
+  .bar-top { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+             padding: 18px 5vw; pointer-events: none; }
+  .bar-top > * { pointer-events: auto; }
+  .mark { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; text-decoration: none; }
+  .mark span { color: var(--blue); } .mark span + span { color: var(--red); }
+  .nav { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
+  .nav a { text-decoration: none; color: var(--ink-2); }
+  .nav a:hover { color: var(--ink); text-decoration: underline; }
+  .nav a.primary { color: #0b0c0f; background: var(--ink); padding: 8px 14px; border-radius: 999px; }
+  .nav a.primary:hover { background: #fff; text-decoration: none; }
+
+  /* ---- the 3D story: captions sit on a solid card so they stay readable over the moving scene ---- */
+  .story section { min-height: 130vh; display: flex; align-items: flex-end; padding: 0 5vw 10vh; }
+  .caption { max-width: 400px; padding: 22px 24px; border-radius: 16px; background: rgba(18,20,26,.92); border: 1px solid var(--rule);
+             box-shadow: 0 18px 40px -12px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.35); }
+  .caption h1, .caption h2 { font-family: var(--display); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em;
+                             margin: 0 0 10px; font-size: clamp(21px, 2.3vw, 30px); text-wrap: balance; }
+  .caption p { margin: 0; line-height: 1.6; font-size: 15px; color: var(--ink-2); }
+  code { font-family: var(--code); font-size: .88em; background: rgba(255,255,255,.09); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+  .a { color: var(--blue); font-weight: 600; } .b { color: var(--red); font-weight: 600; }
+  .scroll-cue { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1; margin: 0; font-size: 13px;
+                color: var(--ink-2); transition: opacity .4s; pointer-events: none; }
+
+  /* ---- the website ---- */
+  .site { position: relative; z-index: 2; background: var(--paper); border-top: 1px solid var(--rule); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 120px 24px 40px; }
+  .site h2 { font-family: var(--display); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance;
+             font-size: clamp(30px, 4.4vw, 58px); margin: 0 0 20px; max-width: 16ch; }
+  .lead { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 58ch; margin: 0 0 48px; }
+
+  .ledger { margin: 0; border-top: 1px solid var(--ink); }
+  .ledger > div { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 8px 40px; padding: 28px 0; border-bottom: 1px solid var(--rule); }
+  .ledger dt { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 4vw, 52px); letter-spacing: -0.03em;
+               line-height: 1; font-variant-numeric: tabular-nums; }
+  .ledger dt.good { color: var(--green); } .ledger dt.blue { color: var(--blue); }
+  .ledger dd { margin: 0; }
+  .ledger dd b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .ledger dd span { color: var(--ink-2); line-height: 1.55; max-width: 60ch; display: block; }
+
+  .flow { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); counter-reset: step; }
+  .flow li { display: grid; grid-template-columns: 56px 1fr minmax(0, 300px); gap: 8px 32px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .flow li::before { counter-increment: step; content: counter(step); font-family: var(--code); font-size: 14px; color: var(--ink-2);
+                     padding-top: 4px; font-variant-numeric: tabular-nums; }
+  .flow b { display: block; font-size: 19px; margin-bottom: 4px; }
+  .flow span { color: var(--ink-2); line-height: 1.55; }
+  .gates { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+  .gates i { font-style: normal; font-family: var(--code); font-size: 12px; border: 1px solid var(--rule); background: var(--raise); color: var(--ink-2); border-radius: 6px; padding: 3px 7px; }
+
+  .funnel { display: grid; gap: 14px; border-top: 1px solid var(--ink); padding-top: 28px; }
+  .bar { display: grid; grid-template-columns: 240px 1fr 36px; align-items: center; gap: 16px; font-size: 15px; }
+  .bar .track { height: 10px; background: #1c1f27; border-radius: 99px; overflow: hidden; }
+  .bar .fill { height: 100%; background: #5e6573; border-radius: 99px; }
+  .bar.ok { font-weight: 600; } .bar.ok .fill { background: var(--green); } .bar.wip .fill { background: #3a3f4a; }
+  .bar .n { font-family: var(--code); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+  .team li { padding: 24px 24px 24px 0; }
+  .team li + li { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .team b { display: block; font-family: var(--display); font-size: 20px; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .team span { color: var(--ink-2); line-height: 1.5; font-size: 15px; }
+
+  .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .links li { border-bottom: 1px solid var(--rule); }
+  .links a, .links .static { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 26px 0; text-decoration: none; }
+  .links strong { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 2.6vw, 32px); letter-spacing: -0.02em; }
+  .links small { display: block; color: var(--ink-2); font-size: 15px; margin-top: 6px; }
+  .links svg { width: 28px; height: 28px; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  .links a:hover svg, .links a:focus-visible svg { transform: translate(4px, -4px); }
+  .links a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+
+  footer { border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 14px; }
+  footer .wrap { padding: 28px 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  @media (max-width: 760px) {
+    .bar-top { padding: 14px 16px; } .nav a:not(.primary) { display: none; }
+    .story section { padding: 0 16px 6vh; } .caption { max-width: none; }
+    .wrap { padding: 88px 16px 24px; }
+    .ledger > div, .flow li { grid-template-columns: 1fr; }
+    .flow li::before { padding-top: 0; }
+    .bar { grid-template-columns: 1fr 32px; } .bar .track { grid-column: 1 / -1; grid-row: 2; }
+    .team { grid-template-columns: 1fr 1fr; } .team li:nth-child(3) { padding-left: 0; border-left: 0; }
+    .team li:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+<header class="bar-top">
+  <a class="mark" href="#story" aria-label="Twin Factory, back to top">Twin <span>●</span><span>●</span> Factory</a>
+  <nav class="nav" aria-label="Project">
+    <a href="../../docs/design.html">Design</a>
+    <a href="https://github.com/dhrumil246/Aayam">Source</a>
+    <a class="primary" href="../../report/index.html">Evidence report</a>
+  </nav>
+</header>
+<div id="stage" aria-hidden="true"></div>
+<p class="scroll-cue" id="cue">Scroll to see how it works</p>
+
+<main>
+  <div class="story" id="story">
+    <section><div class="caption">
+      <h1>Every coding task starts as one feature.</h1>
+      <p>This one, for the Python library <code>click</code>: let an option declare which other options it conflicts with.</p>
+    </div></section>
+    <section><div class="caption">
+      <h2>The factory turns it into twin tickets.</h2>
+      <p>Identical except for one rule. <span class="a">Ticket A</span>: combining them is an error. <span class="b">Ticket B</span>: the last one wins.</p>
+    </div></section>
+    <section><div class="caption">
+      <h2>Same command, two different results.</h2>
+      <p>Both real implementations run <code>cli --json --yaml</code> in a sandbox. The one changed sentence changes what happens.</p>
+    </div></section>
+    <section><div class="caption">
+      <h2>Wrong solutions try to pass the tests.</h2>
+      <p>Written from the ticket alone, never seeing the answer. The first tests let <b class="d-initial">3</b> of <b class="d-total">3</b> through.
+         After the factory hardened them: <b class="d-final">0</b>.</p>
+    </div></section>
+    <section><div class="caption">
+      <h2>Then an AI solves each ticket, blind.</h2>
+      <p><span class="d-models">Two models</span> passed every shared requirement, then missed the one rule that changed, on both tickets.</p>
+    </div></section>
+    <section><div class="caption">
+      <h2>Each twin ships as a sealed task.</h2>
+      <p>Ticket, hidden tests and evidence. Anyone can replay it offline, with no AI at all, and get the same results.</p>
+    </div></section>
+  </div>
+
+  <div class="site" id="site">
+    <section class="wrap" aria-labelledby="results">
+      <h2 id="results">Tests you can trust, measured, not claimed.</h2>
+      <p class="lead">Every figure comes from a real run in this repository, on the pinned <code>pallets/click 8.5.1</code>.</p>
+      <dl class="ledger">
+        <div><dt class="good"><span class="d-initial">3</span> → <span class="d-final">0</span></dt>
+          <dd><b>wrong solutions slip past the tests</b><span>Held-out wrong patches, written blind, against the first tests and then the hardened ones. The valid alternative still passes.</span></dd></div>
+        <div><dt class="blue">2 of 2</dt>
+          <dd><b>AI models missed the one changed rule</b><span>Both passed every shared requirement on both twins, and failed only the sentence that differs between them.</span></dd></div>
+        <div><dt class="good">Identical</dt>
+          <dd><b>results when replayed offline</b><span>Exported packages re-run with no API key and no model: every saved result reproduces from files alone.</span></dd></div>
+        <div><dt><span id="d-accepted">1</span> of <span id="d-attempted">20</span></dt>
+          <dd><b>generated pairs accepted today</b><span>The gates turn down most of what cheap models write, and record the reason each time.</span></dd></div>
+        <div><dt id="d-tests">262</dt>
+          <dd><b>automated tests passing</b><span>The fast suite needs no Docker and no key; Docker and model tests run on top.</span></dd></div>
+        <div><dt id="d-cost">$0.17</dt>
+          <dd><b>paid model spend across every run</b><span><span id="d-calls">435</span> model calls. Free tiers carry everything except the reference patches.</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap" aria-labelledby="how">
+      <h2 id="how">From a real repository to a twin task you can trust.</h2>
+      <ol class="flow">
+        <li><div><b>Propose</b><span>Map the library's API, invent a feature it doesn't have yet, check it's new and realistic.</span></div>
+          <div class="gates"><i>G8 novelty</i><i>G9 realism</i></div></li>
+        <li><div><b>Split into twins</b><span>One contract per side, identical except one rule, rendered as two tickets.</span></div><div></div></li>
+        <li><div><b>Write held-out patches</b><span>Wrong and alternative solutions, written from the ticket only, before any answer exists.</span></div><div></div></li>
+        <li><div><b>Write references and tests</b><span>A reference patch and a hidden test file per ticket. Expected outcomes come from the ticket, never the answer.</span></div><div></div></li>
+        <li><div><b>Validate</b><span>Fails before, passes after, stable, public API only; the probe must separate the twins and every mutant must die.</span></div>
+          <div class="gates"><i>G1</i><i>G2</i><i>G3</i><i>G4</i><i>G5</i><i>G5s</i><i>G6</i><i>G7</i><i>G6h</i></div></li>
+        <li><div><b>Evaluate</b><span>A blind AI solver tries each ticket; a judge decides: solver mistake, grader mistake or ambiguous ticket.</span></div><div></div></li>
+        <li><div><b>Package and replay</b><span>Each twin ships sealed, and replays offline with no model at all.</span></div><div></div></li>
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="honest">
+      <h2 id="honest">Most attempts are turned down, each for a recorded reason.</h2>
+      <p class="lead">Today's real runs across all seven behaviour families. A strict factory is the point: only pairs that pass every gate ship.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="wrap" aria-labelledby="team">
+      <h2 id="team">Four people, four independent parts.</h2>
+      <ul class="team">
+        <li><b>Dhrumil</b><span>Repository and execution, sandbox, pipeline, integration</span></li>
+        <li><b>Akshat</b><span>Features, contracts, tickets, reference patches</span></li>
+        <li><b>Urja</b><span>Tests, differential search, mutants, validation</span></li>
+        <li><b>Heet</b><span>Independent evaluation, export and replay, report, demo</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="explore">
+      <h2 id="explore">See the evidence for yourself.</h2>
+      <ul class="links">
+        <li><a href="../../report/index.html"><span><strong>Evidence report</strong><small>Every gate, figure and diagnosis behind this page.</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+        <li><a href="../../docs/design.html"><span><strong>Design</strong><small>How the factory works, gate by gate.</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+        <li><a href="https://github.com/dhrumil246/Aayam"><span><strong>Source code</strong><small>github.com/dhrumil246/Aayam</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+        <li><div class="static"><span><strong>Live demo</strong><small>Run <code>streamlit run demo/app.py</code> and try to break the tests yourself.</small></span></div></li>
+      </ul>
+    </section>
+
+    <footer><div class="wrap"><span>Twin Factory · pinned pallets/click 8.5.1</span><span>Every 3D object on this page is generated in code.</span></div></footer>
+  </div>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+// Every number and output shown comes from a real run (report/index.html, runs/, fixtures/golden/).
+const DATA = {
+  feature: "Let a click option declare which other options it conflicts with.",
+  rules: {
+    a: "Combining conflicting options raises a usage error (exit 2) naming both options.",
+    b: "When conflicting options are combined, the one that appears last wins, no error.",
+  },
+  shared: ["R1  accepts a conflicts_with parameter", "R2  one option alone behaves as before", "R3  unrelated options are unaffected"],
+  probe: {
+    a: { code: 2, out: ["Usage: cli [OPTIONS]", "Error: '--json' cannot be used", "together with '--yaml'."] },
+    b: { code: 0, out: ["fmt=yaml verbose=False"] },
+  },
+  heldout: { initialAccepted: 3, finalAccepted: 0, total: 3 },   // golden pair G6h, measured 5 Dec
+  models: ["DeepSeek v4.1 Flash", "Gemini 3.5 Flash-Lite"],      // runs/sensitivity_*.json: both pivot_miss
+  packages: { a: "click-conflict-format-flags-A", b: "click-conflict-format-flags-B" },
+  replay: "matches ✓",
+  runs: {"attempted": 20, "accepted": 1, "inProgress": 3, "calls": 435, "usd": 0.17, "tests": 262, "rejected": [["Realism (G9)", 5], ["Contract checks", 5], ["Mutants survived (G6)", 2], ["Twins expect the same", 1], ["Pass-after (G2)", 1], ["Novelty (G8)", 1], ["Traceability (G7)", 1]]},
+};
+const setAll = (sel, v) => document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
+setAll(".d-initial", DATA.heldout.initialAccepted); setAll(".d-final", DATA.heldout.finalAccepted);
+setAll(".d-total", DATA.heldout.total); setAll(".d-models", `Two models (${DATA.models.join(" and ")})`);
+setAll("#d-accepted", DATA.runs.accepted); setAll("#d-attempted", DATA.runs.attempted);
+setAll("#d-tests", DATA.runs.tests); setAll("#d-cost", `$${DATA.runs.usd.toFixed(2)}`); setAll("#d-calls", DATA.runs.calls);
+{
+  const rows = [["Accepted", DATA.runs.accepted, "ok"], ...DATA.runs.rejected.map(([k, n]) => [`Rejected: ${k}`, n, ""]),
+                ["Still running", DATA.runs.inProgress, "wip"]];
+  const max = Math.max(...rows.map((r) => r[1]));
+  document.getElementById("funnel").innerHTML = rows.map(([k, n, cls]) =>
+    `<div class="bar ${cls}"><span>${k}</span><div class="track"><div class="fill" style="width:${(n / max) * 100}%"></div></div><span class="n">${n}</span></div>`).join("");
+}
+
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const { damp, clamp, smoothstep, lerp } = THREE.MathUtils;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = (x) => x * x * (3 - 2 * x);
+const range = (s, a, b) => ease(clamp((s - a) / (b - a), 0, 1));
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); }
+catch { throw new Error("WebGL unavailable"); }  // the page still reads as a normal website
+let dpr = Math.min(devicePixelRatio, 1.75);
+renderer.setPixelRatio(dpr);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById("stage").appendChild(renderer.domElement);
+RectAreaLightUniformsLib.init();
+
+const owned = [];
+const own = (x) => (owned.push(x), x);
+const BG = new THREE.Color(0x0b0c0f);
+const scene = new THREE.Scene();
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 14, 30);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = own(pmrem.fromScene(new RoomEnvironment(), 0.04)).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+
+// ---- lighting: a soft key that casts real shadows, a cool fill, a rim from behind ------------------------
+const key = new THREE.DirectionalLight(0xfff1e0, 1.6);
+key.position.set(4.5, 9, 6.5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.25); fill.position.set(-6, 4, 4); scene.add(fill);
+// Rim lights in the two tickets' colours, from behind: blue catches the left edges, red the right.
+const rimA = new THREE.DirectionalLight(0x5b82ff, 2.6); rimA.position.set(-7, 4, -6); scene.add(rimA);
+const rimB = new THREE.DirectionalLight(0xff5a5a, 2.6); rimB.position.set(7, 4, -6); scene.add(rimB);
+// A soft pool of light from above on each laptop; they follow the laptops in the loop.
+const pools = [0, 1].map(() => { const l = new THREE.SpotLight(0xffffff, 55, 14, 0.42, 0.85, 1.6); scene.add(l, l.target); return l; });
+
+// ---- the studio: one surface that curves from the floor up into the back wall (a cyclorama) ------------
+{
+  const profile = [];  // (z, y): flat floor, a quarter-circle bend, then the wall
+  for (let z = 14; z > -3; z -= 1) profile.push([z, 0]);
+  const Rc = 6;
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * (Math.PI / 2); profile.push([-3 - Rc * Math.sin(a), Rc - Rc * Math.cos(a)]); }
+  profile.push([-9, 16]);
+  const cols = 2, pos = [], idx = [];
+  profile.forEach(([z, y]) => { for (const x of [-30, 30]) pos.push(x, y, z); });
+  for (let i = 0; i < profile.length - 1; i++) { const a = i * cols, b = a + 1, c = a + 2, d = a + 3; idx.push(a, b, c, b, d, c); }  // counter-clockwise from above: normals face up and forward
+  const geo = own(new THREE.BufferGeometry());
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const cyc = new THREE.Mesh(geo, own(new THREE.MeshPhysicalMaterial({ color: 0x15171c, roughness: 0.42, metalness: 0.15, clearcoat: 0.5, clearcoatRoughness: 0.35 })));
+  cyc.receiveShadow = true; scene.add(cyc);
+}
+
+// ---- laptop parts -------------------------------------------------------------------------------------------
+const alu = own(new THREE.MeshPhysicalMaterial({ color: 0xc8cbd0, metalness: 1, roughness: 0.34, anisotropy: 0.6, clearcoat: 0.15 }));
+const darkAlu = own(new THREE.MeshPhysicalMaterial({ color: 0x2a2c30, metalness: 0.6, roughness: 0.45 }));
+const well = own(new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.8 }));
+const capMat = own(new THREE.MeshPhysicalMaterial({ color: 0x1c1d21, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 }));
+const bezelMat = own(new THREE.MeshPhysicalMaterial({ color: 0x08090b, roughness: 0.2, clearcoat: 1 }));
+const glassMat = own(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.08,
+                                                      clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }));
+const W = 3.0, D = 2.05, BASE_H = 0.09, LID_H = 1.95, LID_T = 0.05;
+
+// Keyboard: a real layout, measured in key units (u). Each row adds up to 14.5u.
+const ROWS = [
+  { h: 0.55, keys: [["esc", 1.5], ...Array.from({ length: 12 }, (_, i) => [`F${i + 1}`, 1]), ["⏻", 1]] },
+  { h: 1, keys: [["`", 1], ..."1234567890".split("").map((k) => [k, 1]), ["-", 1], ["=", 1], ["delete", 1.5]] },
+  { h: 1, keys: [["tab", 1.5], ..."QWERTYUIOP".split("").map((k) => [k, 1]), ["[", 1], ["]", 1], ["\\", 1]] },
+  { h: 1, keys: [["caps", 1.75], ..."ASDFGHJKL".split("").map((k) => [k, 1]), [";", 1], ["'", 1], ["return", 1.75]] },
+  { h: 1, keys: [["shift", 2.25], ..."ZXCVBNM".split("").map((k) => [k, 1]), [",", 1], [".", 1], ["/", 1], ["shift", 2.25]] },
+  { h: 1, keys: [["fn", 1], ["ctrl", 1], ["opt", 1], ["cmd", 1.25], ["", 5], ["cmd", 1.25], ["opt", 1], ["◀", 1], ["▲▼", 1], ["▶", 1]] },
+];
+const U = 2.62 / 14.5, GAP = 0.016, KEY_H = 0.03, KB_Z0 = -0.86;  // key unit, gap, cap height, back edge of the keyboard
+const keyLayout = [];
+{
+  let z = KB_Z0;
+  for (const row of ROWS) {
+    const d = row.h * U; let x = -14.5 * U / 2;
+    for (const [label, w] of row.keys) { keyLayout.push({ label, x: x + (w * U) / 2, z: z + d / 2, w: w * U - GAP, d: d - GAP }); x += w * U; }
+    z += d;
+  }
+}
+const KB_DEPTH = ROWS.reduce((a, r) => a + r.h * U, 0);
+const keyGeo = own(new RoundedBoxGeometry(1, 1, 1, 3, 0.16));
+const legendTex = (() => {  // all key legends on one transparent canvas, laid over the key tops
+  const S = 140, c = document.createElement("canvas"); c.width = Math.round(14.5 * S); c.height = Math.round((KB_DEPTH / U) * S);
+  const g = c.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "rgba(225,228,234,.86)";
+  for (const k of keyLayout) {
+    const cx = (k.x / U + 7.25) * S, cy = ((k.z - KB_Z0) / U) * S;
+    g.font = `500 ${k.label.length > 1 && k.label.length < 3 ? 34 : k.label.length >= 3 ? 30 : 46}px 'Schibsted Grotesk', system-ui, sans-serif`;
+    g.fillText(k.label, cx, cy);
+  }
+  const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+})();
+const grilleTex = (() => {  // speaker grille: a field of tiny holes
+  const c = document.createElement("canvas"); c.width = 64; c.height = 512; const g = c.getContext("2d");
+  g.fillStyle = "#000"; for (let y = 6; y < 512; y += 12) for (let x = 6; x < 64; x += 12) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  const t = own(new THREE.CanvasTexture(c)); return t;
+})();
+
+// ---- screen content: one canvas per laptop, redrawn only when it changes -------------------------------
+const SW = 1280, SH = 800;
+const mono = (size, w = 500) => `${w} ${size}px 'JetBrains Mono', Consolas, monospace`;
+const sans = (size, w = 600) => `${w} ${size}px 'Schibsted Grotesk', system-ui, sans-serif`;
+function wrap(g, text, x, y, maxW, lh) {
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (g.measureText(line + word).width > maxW && line) { g.fillText(line.trim(), x, y); y += lh; line = ""; }
+    line += word + " ";
+  }
+  g.fillText(line.trim(), x, y); return y + lh;
+}
+function header(g, title, accent) {
+  g.fillStyle = "#0f1115"; g.fillRect(0, 0, SW, SH);
+  g.fillStyle = "#1b1e25"; g.fillRect(0, 0, SW, 70);
+  ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(40 + i * 34, 35, 10, 0, 7); g.fill(); });
+  g.fillStyle = accent; g.font = sans(26, 700); g.fillText(title, 160, 45);
+}
+const ACCENT = { a: "#5b8cff", b: "#ff6b6b", n: "#c9d1d9" };
+function draw(g, side, sc, p) {  // side "a" | "b"; sc = scene 0..5; p = progress within it, 0..1
+  const acc = ACCENT[side];
+  if (sc === 0) {
+    header(g, "feature-request.md", ACCENT.n);
+    g.fillStyle = "#ffffff"; g.font = sans(54, 700); g.fillText("Feature request", 70, 190);
+    g.fillStyle = "#c9d1d9"; g.font = sans(34, 500); wrap(g, DATA.feature, 70, 270, SW - 140, 50);
+    g.fillStyle = "#7ee787"; g.font = mono(32); g.fillText("click.option(..., conflicts_with=[...])", 70, 460);
+  } else if (sc === 1) {
+    header(g, `ticket_${side.toUpperCase()}.md`, acc);
+    g.fillStyle = acc; g.font = sans(50, 700); g.fillText(`Ticket ${side.toUpperCase()}`, 70, 170);
+    g.font = mono(26); g.fillStyle = "#6e7681";
+    DATA.shared.forEach((r, i) => g.fillText(r, 70, 250 + i * 48));
+    g.fillStyle = side === "a" ? "rgba(91,140,255,.16)" : "rgba(255,107,107,.16)"; g.fillRect(50, 400, SW - 100, 190);
+    g.fillStyle = acc; g.font = mono(26, 700); g.fillText("R4  THE ONE RULE THAT DIFFERS", 70, 448);
+    g.fillStyle = "#ffffff"; g.font = sans(34, 500); wrap(g, DATA.rules[side], 70, 505, SW - 140, 46);
+  } else if (sc === 2) {
+    header(g, "terminal", acc);
+    const cmd = "$ cli --json --yaml", typed = cmd.slice(0, Math.round(clamp(p / 0.5, 0, 1) * cmd.length));
+    g.font = mono(40); g.fillStyle = "#c9d1d9"; g.fillText(typed + (p < 0.5 ? "▍" : ""), 70, 180);
+    if (p >= 0.55) {
+      const d = DATA.probe[side];
+      g.fillStyle = d.code ? "#ff7b72" : "#7ee787";
+      d.out.forEach((l, i) => g.fillText(l, 70, 260 + i * 56));
+      g.fillStyle = acc; g.font = mono(36, 700); g.fillText(`exit ${d.code}`, 70, 640);
+    }
+  } else if (sc === 3) {
+    header(g, "hidden tests vs. wrong solutions", acc);
+    const hardened = p >= 0.5, through = hardened ? DATA.heldout.finalAccepted : DATA.heldout.initialAccepted;
+    g.fillStyle = "#ffffff"; g.font = sans(40, 700); g.fillText(hardened ? "Hardened tests" : "First tests", 70, 170);
+    const shown = Math.min(DATA.heldout.total, Math.floor(((hardened ? p - 0.5 : p) / 0.4) * DATA.heldout.total + 0.0001));
+    for (let i = 0; i < shown; i++) {
+      const slipped = i < through;
+      g.fillStyle = "#c9d1d9"; g.font = mono(32); g.fillText(`wrong solution ${i + 1}`, 70, 260 + i * 70);
+      g.fillStyle = slipped ? "#f2cc60" : "#7ee787"; g.font = mono(32, 700);
+      g.fillText(slipped ? "PASSED  (should fail)" : "CAUGHT  ✓", 560, 260 + i * 70);
+    }
+    if (shown === DATA.heldout.total) {
+      g.fillStyle = hardened ? "#7ee787" : "#f2cc60"; g.font = sans(40, 700);
+      g.fillText(`${through} of ${DATA.heldout.total} slipped through`, 70, 560);
+    }
+  } else if (sc === 4) {
+    header(g, `AI solver · ${DATA.models[side === "a" ? 0 : 1]}`, acc);
+    g.fillStyle = "#ffffff"; g.font = sans(40, 700); g.fillText("Blind attempt, graded by hidden tests", 70, 170);
+    const rows = [...DATA.shared.map((r) => [r.slice(0, 2), true]), ["R4", false]];
+    const shown = Math.min(rows.length, Math.floor(p / 0.15));
+    rows.slice(0, shown).forEach(([id, ok], i) => {
+      g.fillStyle = "#c9d1d9"; g.font = mono(34); g.fillText(id, 70, 260 + i * 72);
+      g.fillStyle = ok ? "#7ee787" : "#ff7b72"; g.font = mono(34, 700);
+      g.fillText(ok ? "✓ passed" : "✗ missed  (the rule that changed)", 180, 260 + i * 72);
+    });
+  } else {
+    header(g, "package", acc);
+    g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeRect(70, 148, 52, 48); g.beginPath(); g.moveTo(70, 166); g.lineTo(122, 166); g.moveTo(96, 148); g.lineTo(96, 166); g.stroke();
+    g.fillStyle = "#ffffff"; g.font = sans(44, 700); g.fillText(DATA.packages[side], 146, 190);
+    g.fillStyle = "#8b949e"; g.font = mono(30);
+    ["task.md", "evaluator/tests/test_feature.py", "evaluator/evidence/", "evaluator/replay.sh"].forEach((f, i) => g.fillText(f, 100, 270 + i * 50));
+    g.fillStyle = "#7ee787"; g.font = mono(34, 700); g.fillText(`replay (offline, no AI): ${DATA.replay}`, 70, 560);
+  }
+}
+
+// ---- one laptop ------------------------------------------------------------------------------------------------
+const baseGeo = own(new RoundedBoxGeometry(W, BASE_H, D, 6, 0.035));
+const lidGeo = own(new RoundedBoxGeometry(W, LID_H, LID_T, 6, 0.022));
+function laptop(side) {
+  const root = new THREE.Group(); scene.add(root);
+  const shadowCasters = [];
+  const base = new THREE.Mesh(baseGeo, alu); base.position.y = BASE_H / 2; root.add(base); shadowCasters.push(base);
+  const top = BASE_H + 0.0005;
+
+  // keyboard well, key caps (instanced), legends
+  const wellMesh = new THREE.Mesh(own(new THREE.PlaneGeometry(14.5 * U + 0.06, KB_DEPTH + 0.06)), well);
+  wellMesh.rotation.x = -Math.PI / 2; wellMesh.position.set(0, top, KB_Z0 + KB_DEPTH / 2); root.add(wellMesh);
+  const caps = new THREE.InstancedMesh(keyGeo, capMat, keyLayout.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  keyLayout.forEach((k, i) => caps.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, top + KEY_H / 2, k.z), q, new THREE.Vector3(k.w, KEY_H, k.d))));
+  caps.castShadow = true; root.add(caps);
+  const legends = new THREE.Mesh(own(new THREE.PlaneGeometry(14.5 * U, KB_DEPTH)),
+    own(new THREE.MeshBasicMaterial({ map: legendTex, transparent: true, depthWrite: false })));
+  legends.rotation.x = -Math.PI / 2; legends.position.set(0, top + KEY_H + 0.001, KB_Z0 + KB_DEPTH / 2); root.add(legends);
+
+  // speaker grilles either side, trackpad, hinge
+  for (const sx of [-1, 1]) {
+    const gr = new THREE.Mesh(own(new THREE.PlaneGeometry(0.11, KB_DEPTH - 0.1)),
+      own(new THREE.MeshBasicMaterial({ map: grilleTex, transparent: true, opacity: 0.55, depthWrite: false })));
+    gr.rotation.x = -Math.PI / 2; gr.position.set(sx * (14.5 * U / 2 + 0.1), top + 0.001, KB_Z0 + KB_DEPTH / 2); root.add(gr);
+  }
+  const pad = new THREE.Mesh(own(new RoundedBoxGeometry(1.12, 0.006, 0.68, 2, 0.003)),
+    own(new THREE.MeshPhysicalMaterial({ color: 0xbfc2c7, metalness: 0.7, roughness: 0.22, clearcoat: 0.6 })));
+  pad.position.set(0, top + 0.002, KB_Z0 + KB_DEPTH + 0.48); root.add(pad);
+  const hingeBar = new THREE.Mesh(own(new THREE.CylinderGeometry(0.035, 0.035, W * 0.82, 24)), darkAlu);
+  hingeBar.rotation.z = Math.PI / 2; hingeBar.position.set(0, BASE_H, -D / 2 + 0.03); root.add(hingeBar);
+
+  // lid on a hinge at the back edge
+  const hinge = new THREE.Group(); hinge.position.set(0, BASE_H, -D / 2 + 0.03); root.add(hinge);
+  const lid = new THREE.Mesh(lidGeo, alu); lid.position.set(0, LID_H / 2, -LID_T / 2); hinge.add(lid); shadowCasters.push(lid);
+  const bezel = new THREE.Mesh(own(new THREE.PlaneGeometry(W - 0.06, LID_H - 0.06)), bezelMat);
+  bezel.position.set(0, LID_H / 2, 0.001); hinge.add(bezel);
+  const canvas = document.createElement("canvas"); canvas.width = SW; canvas.height = SH;
+  const tex = own(new THREE.CanvasTexture(canvas)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const screenW = W - 0.2, screenH = screenW * SH / SW;
+  const screen = new THREE.Mesh(own(new THREE.PlaneGeometry(screenW, screenH)),
+    own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xe8e8e8 })));
+  screen.position.set(0, LID_H / 2 - 0.03, 0.002); hinge.add(screen);
+  const glass = new THREE.Mesh(own(new THREE.PlaneGeometry(W - 0.06, LID_H - 0.06)), glassMat);
+  glass.position.set(0, LID_H / 2, 0.006); hinge.add(glass);
+  const camDot = new THREE.Mesh(own(new THREE.CircleGeometry(0.012, 16)), own(new THREE.MeshBasicMaterial({ color: 0x222831 })));
+  camDot.position.set(0, LID_H - 0.05, 0.003); hinge.add(camDot);
+  const logo = new THREE.Mesh(own(new THREE.CircleGeometry(0.16, 48)),
+    own(new THREE.MeshPhysicalMaterial({ color: 0xe9ebee, metalness: 1, roughness: 0.12 })));
+  logo.position.set(0, LID_H / 2, -LID_T - 0.001); logo.rotation.y = Math.PI; hinge.add(logo);
+
+  // light from the screen spilling onto the keyboard, tinted by its ticket
+  const glow = new THREE.RectAreaLight(side === "a" ? 0x9ab6ff : 0xffb0b0, 0, screenW, screenH);
+  glow.position.set(0, LID_H / 2, 0.02); glow.lookAt(0, LID_H / 2, 2); hinge.add(glow);
+
+  shadowCasters.forEach((m) => (m.castShadow = true));
+  base.receiveShadow = true;
+  return { side, root, hinge, glow, g: canvas.getContext("2d"), tex, drawn: "" };
+}
+const laptops = [laptop("a"), laptop("b")];  // a starts in front; b slides out from behind it
+
+// ---- post-processing: ambient occlusion grounds every part, then tone mapping -------------------------------
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);
+gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1, thickness: 1, scale: 1 });
+gtao.blendIntensity = 0.9;
+composer.addPass(gtao);
+composer.addPass(new OutputPass());
+
+// ---- camera keyframes, one per story section -------------------------------------------------------------
+const KEYS = [
+  { pos: [0, 2.6, 7.6], at: [0, 0.75, 0] },
+  { pos: [0, 3.0, 10.2], at: [0, 0.75, 0] },
+  { pos: [0, 2.3, 8.8], at: [0, 1.0, 0] },
+  { pos: [0, 2.3, 8.8], at: [0, 1.0, 0] },
+  { pos: [0, 2.3, 8.8], at: [0, 1.0, 0] },
+  { pos: [0, 3.4, 10.4], at: [0, 0.5, 0] },
+].map((k) => ({ pos: new THREE.Vector3(...k.pos), at: new THREE.Vector3(...k.at) }));
+const camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
+
+// ---- input: scroll progress through the story, pointer for parallax -------------------------------------
+const story = document.getElementById("story");
+let progressTarget = 0, progress = 0, storyVisible = true;
+function readScroll() {
+  const r = story.getBoundingClientRect(), span = story.offsetHeight - innerHeight;
+  progressTarget = clamp(-r.top / span, 0, 1);
+  storyVisible = r.bottom > 0;
+}
+addEventListener("scroll", readScroll, { passive: true });
+const pointer = new THREE.Vector2(), mouse = new THREE.Vector2();
+addEventListener("pointermove", (e) => pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+document.addEventListener("pointerleave", () => pointer.set(0, 0));
+
+function resize() {
+  const w = innerWidth, h = innerHeight, aspect = w / h;
+  camera.aspect = aspect; camera.fov = aspect < 1 ? 52 : 30;
+  if (aspect >= 1) camera.setViewOffset(w, h, -w * 0.07, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); composer.setSize(w, h); gtao.setSize(w * dpr, h * dpr);
+}
+await document.fonts.ready;
+addEventListener("resize", resize); resize(); readScroll();
+
+// ---- loop --------------------------------------------------------------------------------------------------------
+const clock = new THREE.Clock();
+let t = 0, frames = 0, slow = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (document.hidden || !storyVisible) return;   // nothing to draw: the website covers the canvas
+  // adaptive quality: if frames 30-90 average slower than 45 fps, drop AO and pixel ratio
+  frames++; if (frames > 30 && frames <= 90) slow += dt;
+  if (frames === 90 && slow / 60 > 1 / 45) { gtao.enabled = false; dpr = 1; renderer.setPixelRatio(1); resize(); }
+
+  t += reduced ? 0 : dt;
+  progress = reduced ? progressTarget : damp(progress, progressTarget, 4, dt);
+  mouse.x = damp(mouse.x, reduced ? 0 : pointer.x, 3, dt);
+  mouse.y = damp(mouse.y, reduced ? 0 : pointer.y, 3, dt);
+  const s = progress * (KEYS.length - 1);
+  document.getElementById("cue").style.opacity = s < 0.15 ? 1 : 0;
+
+  const i = Math.min(Math.floor(s), KEYS.length - 2), f = smoothstep(s - i, 0, 1);
+  camPos.lerpVectors(KEYS[i].pos, KEYS[i + 1].pos, f);
+  camAt.lerpVectors(KEYS[i].at, KEYS[i + 1].at, f);
+  camera.position.set(camPos.x + mouse.x * 0.8 + Math.sin(t * 0.25) * 0.04, camPos.y + mouse.y * 0.45, camPos.z);
+  camera.lookAt(camAt);
+
+  const open = range(s, 0.0, 0.6) * (1 - range(s, 4.75, 5.0) * 0.97);
+  const twin = range(s, 0.55, 1.2);
+  for (const Lp of laptops) {
+    const dir = Lp.side === "a" ? -1 : 1;
+    Lp.root.position.set(dir * 1.8 * twin, 0, Lp.side === "b" ? -1.2 * (1 - twin) : 0);
+    Lp.root.visible = Lp.side === "a" || twin > 0.01;
+    Lp.root.rotation.y = damp(Lp.root.rotation.y, -dir * 0.3 * twin, 4, dt);
+    const pool = pools[Lp.side === "a" ? 0 : 1];
+    pool.position.set(Lp.root.position.x * 1.1, 6.5, Lp.root.position.z + 2.2); pool.target.position.copy(Lp.root.position);
+    pool.intensity = Lp.root.visible ? 55 : 0;
+    Lp.hinge.rotation.x = lerp(Math.PI / 2 - 0.015, -0.3, open);   // closed flat -> open, tilted back
+    Lp.glow.intensity = 9 * open;
+
+    const sc = Math.min(5, Math.max(0, Math.floor(s + 0.5)));
+    const p = clamp(s - (sc - 0.5), 0, 1);
+    const keyStr = `${sc}|${sc >= 2 && sc <= 4 ? Math.round(p * 40) : 0}`;
+    if (keyStr !== Lp.drawn) { Lp.drawn = keyStr; draw(Lp.g, sc === 0 ? "a" : Lp.side, sc, p); Lp.tex.needsUpdate = true; }
+  }
+  composer.render();
+});
+
+addEventListener("pagehide", () => {
+  renderer.setAnimationLoop(null);
+  owned.forEach((x) => x.dispose?.());
+  composer.dispose(); pmrem.dispose(); renderer.dispose();
+});
+</script>
+</body>
+</html>

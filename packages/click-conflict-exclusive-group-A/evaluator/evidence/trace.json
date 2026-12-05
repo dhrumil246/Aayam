@@ -1,0 +1,47 @@
+{
+  "R1": {
+    "killed_mutants": [
+      "mutant_A_R1.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_exclusive_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+    ],
+    "text": "The click.Option class accepts an 'exclusive' parameter taking a list of other option names to establish mutual exclusion within the command."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_A_R2.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+    ],
+    "text": "When any option in an exclusive set receives a value from the command line, all other options in the set are marked as conflicting."
+  },
+  "R3": {
+    "killed_mutants": [
+      "mutant_A_R3.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+    ],
+    "text": "During post-processing, Click detects when multiple mutually exclusive options are provided simultaneously."
+  },
+  "R4": {
+    "killed_mutants": [
+      "mutant_A_R4.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+      "_feature_tests/test_feature.py::test_new__R4__pivot_probe",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+    ],
+    "text": "Policy A raises a UsageError naming all competing option flags immediately upon parsing the conflicting CLI arguments."
+  }
+}
