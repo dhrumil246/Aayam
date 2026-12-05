@@ -96,3 +96,7 @@ Reproduce one task (Docker running, about 3 minutes):
 harbor run -p tasks/click-conflict-xor-group-A -a nop    -k 1 -o jobs --no-delete -y   # 0.0
 harbor run -p tasks/click-conflict-xor-group-A -a oracle -k 1 -o jobs --no-delete -y   # 1.0
 ```
+
+The second table was produced with `scripts/harbor/harbor_crosscheck.py` (builds one task copy per
+recorded patch) and `scripts/harbor/harbor_summary.py` (this table), then
+`harbor run -p <copies dir> -a oracle -k 1 -n 3 -o <out> --no-delete -y`.
