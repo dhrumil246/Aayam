@@ -110,9 +110,19 @@ def build_report(runs_dir: Path, out: Path) -> Path:
                     k[0] += path in g6.detail.get("killed", {})
                     k[1] += path in g6.detail.get("equivalent", {})
                     k[2] += 1
+    # Why each mutant the grader didn't kill was excused (equivalent) or kept (gap / unclear).
+    checks = [[f"<code>{escape(p.seed.pair_id)}</code>", side, escape(Path(path).name), escape(c.get("verdict", "")),
+               escape(c.get("reason", "")),
+               f"<code>{escape(' '.join((c.get('invocation') or {}).get('argv', [])))}</code>",
+               escape("; ".join(c.get("mutant_failed", [])))]
+              for p, _ in entries for side in ("A", "B") if (g6 := _gate(p, "G6", side))
+              for path, c in g6.detail.get("survivor_checks", {}).items()]
     parts.append(_section("Mutant kill rate", _table(
-        ["Pair / side / requirement", "Killed", "Equivalent (no distinguishing input)", "Total"],
-        [[escape(k), *v] for k, v in sorted(per_req.items())])))
+        ["Pair / side / requirement", "Killed", "Equivalent (judged against the ticket)", "Total"],
+        [[escape(k), *v] for k, v in sorted(per_req.items())])
+        + "<h3>Mutants the grader didn't kill</h3>"
+        + _table(["Pair", "Side", "Mutant", "Verdict", "Why", "Distinguishing input", "Ticket assertions it broke"],
+                 checks)))
 
     # 6. Blind solver and three-way diagnosis.
     verdicts = Counter(r["diagnosis"]["verdict"] for _, s in entries for r in (s.get("solver") or {}).values())

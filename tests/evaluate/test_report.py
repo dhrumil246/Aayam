@@ -14,6 +14,11 @@ def test_report_offline(pair, tmp_path):
             "B": {"exit_code": 0, "output": "fmt=yaml verbose=False"}}}),
         GateResult("G6h", True, {"side": "A", "initial_accepted_wrong": 2, "final_accepted_wrong": 0,
                                  "valid_alt_passes": True}),
+        GateResult("G6", True, {"side": "A", "killed": {}, "equivalent": {"m/mutant_A_R1.patch": "meets it"},
+                                "mutant_requirements": {"m/mutant_A_R1.patch": "R1"},
+                                "survivor_checks": {"m/mutant_A_R1.patch": {
+                                    "verdict": "equivalent", "invocation": {"argv": ["--bar", "--foo"]},
+                                    "reason": "the mutant meets everything the ticket requires", "mutant_failed": []}}}),
     ]
     save(pair, runs / pair.seed.pair_id / "pair.json")
     (runs / pair.seed.pair_id / "state.json").write_text(json.dumps({"done": ["finished"], "solver": {
@@ -35,4 +40,6 @@ def test_report_offline(pair, tmp_path):
     assert '<tr class="draft">' in html and "draft, at G8" in html  # drafts greyed with their stage
     assert "<td>retry</td><td>0</td><td>0</td><td>1</td>" in html  # family coverage
     assert "<td>1.50</td><td>0.75</td>" in html  # cost per package
+    assert "mutant_A_R1.patch" in html and "the mutant meets everything the ticket requires" in html
+    assert "<code>--bar --foo</code>" in html  # why a survivor was excused, with its distinguishing input
     assert "<script" not in html
