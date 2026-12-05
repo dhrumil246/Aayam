@@ -21,10 +21,15 @@ def _outcome_json(o: Outcome) -> str:
     return json.dumps(dataclasses.asdict(o), indent=2)
 
 
-def judge(ticket: str, finding: Finding) -> dict:
-    """Does the ticket decide the right outcome? Result 1 = outcome_a, result 2 = outcome_b."""
+def judge(ticket: str, finding: Finding, demo_app: str = "") -> dict:
+    """Does the ticket decide the right outcome? Result 1 = outcome_a, result 2 = outcome_b.
+
+    The demo app is shown because it says what the call runs (e.g. which options conflict);
+    it is written from the ticket, never from the reference.
+    """
     inv = finding.invocation
-    reply = llm_json(load_prompt("evaluate", "judge", ticket=ticket, argv=json.dumps(inv.argv),
+    reply = llm_json(load_prompt("evaluate", "judge", ticket=ticket, demo_app=demo_app or "(not available)",
+                                 argv=json.dumps(inv.argv),
                                  env=json.dumps(inv.env, sort_keys=True), stdin=json.dumps(inv.input),
                                  outcome_1=_outcome_json(finding.outcome_a),
                                  outcome_2=_outcome_json(finding.outcome_b)), role="judge")
@@ -58,7 +63,7 @@ def diagnose(pair: Pair, side: str, solver_patch: Patch) -> dict:
                        "makes it disagree with the reference, so the failure is outside what search explores; "
                        "the validated grader is trusted.", failing_tests=failing)
     finding = found[0]
-    j = judge(pair.tickets[side], finding)
+    j = judge(pair.tickets[side], finding, c.demo_app)
     if not j["ticket_decides"]:
         clause = j.get("missing_clause") or "a sentence that decides this case"
         return _result("ambiguous_ticket", j.get("rationale", ""),

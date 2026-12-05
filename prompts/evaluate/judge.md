@@ -5,9 +5,18 @@ for one specific command-line call. Use only the ticket; do not guess what the a
 
 {ticket}
 
+## The demo app
+
+This small click program, written from the ticket, is what the call runs:
+
+```python
+{demo_app}
+```
+
 ## The call
 
-The ticket's demo app was invoked with argv {argv}, environment {env} and stdin {stdin}.
+The demo app was invoked with argv {argv}, environment {env} and stdin {stdin}.
+A result that is a crash (an unexpected Python exception) is never consistent with the ticket.
 
 Two implementations produced these results:
 

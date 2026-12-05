@@ -51,6 +51,7 @@ def test_judge_prompt_hides_grader_and_reference(pair, grader_fails, fake_llm, s
     diagnose.diagnose(pair, "A", solver_patch)
     (prompt,) = fake_llm["prompts"]
     assert pair.tickets["A"] in prompt and '["--yaml", "--json"]' in prompt and "fmt=json" in prompt
+    assert pair.contracts["A"].demo_app in prompt  # what the call runs; written from the ticket, not the reference
     grader_lines = [line for line in Path(pair.graders["A"]).read_text().splitlines() if line.startswith("def test_")]
     ref_lines = [line for line in Path(pair.references["A"].path).read_text().splitlines() if line.startswith("+ ")]
     for leaked in grader_lines + ref_lines + ["test_new__"]:

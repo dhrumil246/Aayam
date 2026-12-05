@@ -68,7 +68,7 @@ def _actually_valid(pair: Pair, side: str, patch: Patch) -> bool:
     """A "wrong" patch the final grader accepts: does the judge say the ticket allows its behaviour?"""
     c = pair.contracts[side]
     found = search.diff_search(pair.pin, pair.references[side].path, patch.path, c.demo_app, c.grammar)
-    return bool(found) and diagnose.judge(pair.tickets[side], found[0])["allowed_2"] is True
+    return bool(found) and diagnose.judge(pair.tickets[side], found[0], c.demo_app)["allowed_2"] is True
 
 
 def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:

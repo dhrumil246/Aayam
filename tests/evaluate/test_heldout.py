@@ -67,7 +67,7 @@ def test_g6h_accepted_wrong_patch_judged_correct_is_not_counted(pair, fake_sandb
     fake_sandbox["grades"]["w1.patch", "test_A.py"] = TestRun(["t.py::test_new__R4__x"], {}, "log")
     finding = Finding(Invocation(["--json"]), Outcome(0, "a"), Outcome(0, "b"))
     monkeypatch.setattr(heldout.search, "diff_search", lambda *a, **k: [finding])
-    monkeypatch.setattr(heldout.diagnose, "judge", lambda ticket, f: {"ticket_decides": True, "allowed_2": True})
+    monkeypatch.setattr(heldout.diagnose, "judge", lambda ticket, f, demo_app="": {"ticket_decides": True, "allowed_2": True})
     d = heldout.g6h_heldout(pair, "A", patches).detail
     assert d["per_patch"]["w1.patch"]["verdict"] == "heldout_actually_valid"
     assert (d["initial_accepted_wrong"], d["final_accepted_wrong"]) == (1, 0)
