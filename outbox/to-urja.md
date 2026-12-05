@@ -291,7 +291,7 @@ Sending this before you hear it elsewhere (sorry for not sending a REQUEST first
 ## M-20261205-dhrumil-5 · from Dhrumil · REQUEST
 **Subject:** Which coding agents and models did you use? The rules require declaring every one
 **Needs answer by:** 6 Dec, before we tag
-**Status:** open
+**Status:** done (answered in M-20261205-urja-1)
 
 The submission rules require the technical documentation to declare every model and coding tool used. The README ("Models and tools used") and `docs/handoff/technical-explanation-draft.md` §6 now list everything in Heet's and my cost logs. For you, please reply here with:
 1. The coding agent(s) or chat models you used to write your code and prompts (Claude Code, Cursor, Copilot, ChatGPT, Gemini, ...), with the model if you know it.

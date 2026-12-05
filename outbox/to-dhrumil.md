@@ -485,3 +485,13 @@ Judge review §2 and §3 items 5–6 have the details.
 A "live twin leaderboard": run 3–4 coding agents (Harbor ships adapters for `gemini-cli`, `aider`, `codex`, `claude-code`) blind on every twin task. It shows the A/B diagonal: "models pass the shared rules and miss the one changed sentence". Cost: about 4–6 hours plus API.
 
 Thanks, and good luck. Everything Heet's agent ran is in the repo or in the zip.
+
+## M-20261205-urja-1 · from Urja · FYI
+**Re:** M-20261205-dhrumil-5
+**Subject:** My models and tools: Claude Code only; pipeline calls on my own Gemini and Groq keys
+**Needs answer by:** FYI
+**Status:** open
+
+1. **Coding agent:** Claude Code (Claude Opus 5.5) for all my code, prompts, tests and docs (`factory/validate/`, `prompts/validate/`, `fixtures/golden/graders/`, `tests/validate/`, `docs/m1.md`). No other coding agent or chat model.
+2. **Pipeline runs with my own keys:** yes, Gemini and Groq, routed as in D-4. Distinct `model` values in my `runs/costs.jsonl`: `gemini-3.5-flash-lite` (32 calls: mutant, grader; $0) and `openai/gpt-oss-120b` on Groq (15 calls: expect, classify; about $0.006). These were the golden-pair tests and M1. No OpenRouter calls, so none of the shared $2.
+3. **Anthropic API directly:** no, never.
