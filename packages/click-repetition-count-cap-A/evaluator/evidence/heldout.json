@@ -1,0 +1,44 @@
+{
+  "grades": {
+    "valid_alt_A.patch": {
+      "final": {
+        "_feature_tests/test_feature.py": "error"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py": "error"
+      }
+    },
+    "wrong_1.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "missing_api",
+        "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+        "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+        "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_accepts_max_count_parameter": "missing_api",
+        "_feature_tests/test_feature_initial.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+      }
+    },
+    "wrong_2.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "passed",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__exceeding_max_count_multiple_option": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__exceeding_max_count_raises_usage_error": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__pivot_probe": "passed",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": true
+      },
+      {
+        "assertion": "'--foo' in outcome.output and '--bar' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": false
+      },
+      {
+        "assertion": "'--foo' in outcome.output and '--bar' in outcome.output",
+        "ok": false
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "non-zero exit code indicating a usage error",
+      "python": "outcome.exit_code != 0",
+      "requirement_id": "R2"
+    },
+    {
+      "description": "output lists both conflicting option names",
+      "python": "'--foo' in outcome.output and '--bar' in outcome.output",
+      "requirement_id": "R2"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options --foo, --bar are mutually exclusive (xor_group 'group1'). Provide at most one of them.\n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "foo=False bar=True\n"
+    }
+  }
+}

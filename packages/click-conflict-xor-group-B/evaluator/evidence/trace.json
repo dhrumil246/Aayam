@@ -1,0 +1,24 @@
+{
+  "R1": {
+    "killed_mutants": [
+      "mutant_B_R1.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_without_xor_group"
+    ],
+    "text": "The Option class accepts a new xor_group string parameter to link options into an exclusive-or requirement pool."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_B_R2.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe",
+      "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution"
+    ],
+    "text": "When multiple options belonging to the same xor_group are provided, Click resolves the conflict by keeping only the rightmost (last-specified) option on the command line and silently discarding the preceding ones without error."
+  }
+}

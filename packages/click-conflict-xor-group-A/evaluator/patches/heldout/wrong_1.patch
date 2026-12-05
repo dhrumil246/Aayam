@@ -1,0 +1,18 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2979,6 +2979,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3000,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(

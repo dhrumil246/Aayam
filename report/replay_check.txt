@@ -20,3 +20,25 @@
   "matches": true,
   "diffs": []
 }
+
+# Dhrumil, 5 Dec, macOS, FACTORY_OFFLINE=1 with every API key unset, main @ 8b50383, newly exported pairs
+--- packages/click-conflict-xor-group-A
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-conflict-xor-group-B
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-repetition-count-cap-A
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-repetition-count-cap-B
+{
+  "matches": true,
+  "diffs": []
+}

@@ -1,0 +1,42 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,13 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        seen_xor = {}
++        for param in param_order:
++            if isinstance(param, Option) and param.xor_group:
++                if param.xor_group in seen_xor:
++                    ctx.fail(f"Mutually exclusive options provided for xor_group {param.xor_group!r}")
++                seen_xor[param.xor_group] = param
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2352,7 +2359,9 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        xor_group: str | None = None,
+     ) -> None:
++        self.xor_group = xor_group
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
+@@ -2999,6 +3008,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3017,7 @@
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            xor_group=xor_group,
+             **attrs,
+         )
+ 

@@ -1,0 +1,78 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_new__R1__option_accepts_xor_group_parameter _______________
+
+    def test_new__R1__option_accepts_xor_group_parameter():
+        # R1: The Option class accepts a new xor_group string parameter
+>       option = click.Option(['--opt'], xor_group='my_pool')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature_initial.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff9a6ff980>
+param_decls = ['--opt'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'xor_group': 'my_pool'}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'xor_group'
+
+src/click/core.py:3012: TypeError
+___________________ test_new__R2__rightmost_wins_resolution ____________________
+
+    def test_new__R2__rightmost_wins_resolution():
+        # R2: When multiple options in the same xor_group are provided,
+        # the rightmost (last-specified) option is kept and preceding ones are silently discarded.
+        result = run(['--foo', '--bar'])
+>       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = namespace(exit_code=1, output='', exception_type='TypeError').exit_code
+
+_feature_tests/test_feature_initial.py:53: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['--foo', '--bar'], env={}, input=None)
+>       assert (outcome.exit_code == 0), 'R2: exit code is zero indicating success'
+E       AssertionError: R2: exit code is zero indicating success
+E       assert 1 == 0
+E        +  where 1 = namespace(exit_code=1, output='', exception_type='TypeError').exit_code
+
+_feature_tests/test_feature_initial.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature_initial.py::test_new__R1__option_accepts_xor_group_parameter
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__rightmost_wins_resolution
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__pivot_probe - As...
+3 failed, 1 passed in 0.50s

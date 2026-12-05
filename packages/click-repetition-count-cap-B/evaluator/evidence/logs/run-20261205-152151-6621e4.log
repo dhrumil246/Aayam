@@ -1,0 +1,194 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_new__R1__option_accepts_max_count_parameter _______________
+
+    def test_new__R1__option_accepts_max_count_parameter():
+        # R1: Option accepts a 'max_count' parameter.
+        # We construct an Option using max_count=3 and verify no TypeError is raised.
+>       option = click.Option(['-c', '--count'], count=True, max_count=3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:3040: in __init__
+    self.type = self._pick_type(type, flag_value, count, self.is_flag)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option count>, type_arg = None, flag_value = Sentinel.UNSET
+count = True, is_flag = False
+
+    def _pick_type(
+        self,
+        type_arg: t.Any,
+        flag_value: t.Any,
+        count: bool,
+        is_flag: bool,
+    ) -> types.ParamType[t.Any]:
+        """Pick the final :class:`ParamType` for this option.
+    
+        :meth:`Parameter.__init__` already stored ``self.type`` from the explicit
+        ``type`` argument or from ``default``. This method either returns that as-is, or
+        overrides it for flag and count options (which are inferred from ``flag_value``
+        rather than ``default``).
+        """
+        if type_arg is not None:
+            return self.type
+    
+        if count:
+>           return types.IntRange(min=0, max=max_count)
+                                             ^^^^^^^^^
+E           NameError: name 'max_count' is not defined
+
+src/click/core.py:3136: NameError
+____________ test_new__R2__max_count_caps_repeating_option_silently ____________
+
+    def test_new__R2__max_count_caps_repeating_option_silently():
+        # R2: When user exceeds 'max_count', Click silently caps the accumulated value
+        # at the 'max_count' threshold rather than raising an error.
+        # DEMO_APP has max_count=2 for -v/--verbose. Passing -vvvv should result in 2.
+>       result = run(['-v', '-v', '-v', '-v'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3040: in __init__
+    self.type = self._pick_type(type, flag_value, count, self.is_flag)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option verbose>, type_arg = None, flag_value = Sentinel.UNSET
+count = True, is_flag = False
+
+    def _pick_type(
+        self,
+        type_arg: t.Any,
+        flag_value: t.Any,
+        count: bool,
+        is_flag: bool,
+    ) -> types.ParamType[t.Any]:
+        """Pick the final :class:`ParamType` for this option.
+    
+        :meth:`Parameter.__init__` already stored ``self.type`` from the explicit
+        ``type`` argument or from ``default``. This method either returns that as-is, or
+        overrides it for flag and count options (which are inferred from ``flag_value``
+        rather than ``default``).
+        """
+        if type_arg is not None:
+            return self.type
+    
+        if count:
+>           return types.IntRange(min=0, max=max_count)
+                                             ^^^^^^^^^
+E           NameError: name 'max_count' is not defined
+
+src/click/core.py:3136: NameError
+_____ test_preserved__R1_R2__standard_count_option_works_without_max_count _____
+
+    def test_preserved__R1_R2__standard_count_option_works_without_max_count():
+        # Preserved behavior: standard count option without max_count functions normally.
+        @click.command()
+>       @click.option('-v', '--verbose', count=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3040: in __init__
+    self.type = self._pick_type(type, flag_value, count, self.is_flag)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option verbose>, type_arg = None, flag_value = Sentinel.UNSET
+count = True, is_flag = False
+
+    def _pick_type(
+        self,
+        type_arg: t.Any,
+        flag_value: t.Any,
+        count: bool,
+        is_flag: bool,
+    ) -> types.ParamType[t.Any]:
+        """Pick the final :class:`ParamType` for this option.
+    
+        :meth:`Parameter.__init__` already stored ``self.type`` from the explicit
+        ``type`` argument or from ``default``. This method either returns that as-is, or
+        overrides it for flag and count options (which are inferred from ``flag_value``
+        rather than ``default``).
+        """
+        if type_arg is not None:
+            return self.type
+    
+        if count:
+>           return types.IntRange(min=0, max=max_count)
+                                             ^^^^^^^^^
+E           NameError: name 'max_count' is not defined
+
+src/click/core.py:3136: NameError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+>       outcome = run(['-v', '-v', '-v'], env={}, input=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3040: in __init__
+    self.type = self._pick_type(type, flag_value, count, self.is_flag)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Option verbose>, type_arg = None, flag_value = Sentinel.UNSET
+count = True, is_flag = False
+
+    def _pick_type(
+        self,
+        type_arg: t.Any,
+        flag_value: t.Any,
+        count: bool,
+        is_flag: bool,
+    ) -> types.ParamType[t.Any]:
+        """Pick the final :class:`ParamType` for this option.
+    
+        :meth:`Parameter.__init__` already stored ``self.type`` from the explicit
+        ``type`` argument or from ``default``. This method either returns that as-is, or
+        overrides it for flag and count options (which are inferred from ``flag_value``
+        rather than ``default``).
+        """
+        if type_arg is not None:
+            return self.type
+    
+        if count:
+>           return types.IntRange(min=0, max=max_count)
+                                             ^^^^^^^^^
+E           NameError: name 'max_count' is not defined
+
+src/click/core.py:3136: NameError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently
+FAILED _feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count
+FAILED _feature_tests/test_feature.py::test_new__R2__pivot_probe - NameError:...
+4 failed in 0.59s

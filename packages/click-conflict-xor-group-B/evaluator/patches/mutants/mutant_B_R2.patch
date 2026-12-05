@@ -1,0 +1,65 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1370,6 +1370,7 @@
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        param_order = _apply_xor_groups(opts, param_order)
+ 
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+@@ -2194,6 +2195,38 @@
+             rv.update(source.list_commands(ctx))
+ 
+         return sorted(rv)
++
++
++def _apply_xor_groups(
++    opts: dict[str, t.Any], param_order: list[Parameter]
++) -> list[Parameter]:
++    """Resolve ``xor_group`` conflicts among options given on the command line.
++
++    For each group, the leftmost (first-specified) option is kept and the
++    later ones are silently discarded.
++    """
++    winners: dict[str, t.Any] = {}
++
++    for param in reversed(param_order):
++        group = getattr(param, "xor_group", None)
++        if group is not None:
++            winners[group] = param
++
++    if not winners:
++        return param_order
++
++    winner_names = {p.name for p in winners.values()}
++    kept: list[Parameter] = []
++
++    for param in param_order:
++        group = getattr(param, "xor_group", None)
++
++        if group is None or winners[group] is param:
++            kept.append(param)
++        elif param.name not in winner_names:
++            opts.pop(param.name, None)
++
++    return kept
+ 
+ 
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+@@ -2999,6 +3032,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3043,7 @@
+             help=help,
+             **attrs,
+         )
++        self.xor_group = xor_group
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

@@ -1,0 +1,181 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_new__R1__option_accepts_max_count_parameter _______________
+
+    def test_new__R1__option_accepts_max_count_parameter():
+        # R1: Option accepts a 'max_count' parameter.
+        # We construct an Option using max_count=3 and verify no TypeError is raised.
+>       option = click.Option(['-c', '--count'], count=True, max_count=3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff955ee2a0>
+param_decls = ['-c', '--count'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = True
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'max_count': 3}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'max_count'
+
+src/click/core.py:3004: TypeError
+____________ test_new__R2__max_count_caps_repeating_option_silently ____________
+
+    def test_new__R2__max_count_caps_repeating_option_silently():
+        # R2: When user exceeds 'max_count', Click silently caps the accumulated value
+        # at the 'max_count' threshold rather than raising an error.
+        # DEMO_APP has max_count=2 for -v/--verbose. Passing -vvvv should result in 2.
+>       result = run(['-v', '-v', '-v', '-v'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff955edd00>
+param_decls = ('-v', '--verbose'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = True
+allow_from_autoenv = True, type = None, help = 'Verbosity level.'
+hidden = False, show_choices = True, show_envvar = False, deprecated = False
+attrs = {'max_count': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'max_count'
+
+src/click/core.py:3004: TypeError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+>       outcome = run(['-v', '-v', '-v'], env={}, input=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff955f1c40>
+param_decls = ('-v', '--verbose'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = True
+allow_from_autoenv = True, type = None, help = 'Verbosity level.'
+hidden = False, show_choices = True, show_envvar = False, deprecated = False
+attrs = {'max_count': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'max_count'
+
+src/click/core.py:3004: TypeError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently
+FAILED _feature_tests/test_feature.py::test_new__R2__pivot_probe - TypeError:...
+3 failed, 1 passed in 0.55s

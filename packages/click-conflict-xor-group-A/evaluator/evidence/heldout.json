@@ -1,0 +1,46 @@
+{
+  "grades": {
+    "valid_alt_A.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "passed",
+        "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__pivot_probe": "passed",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1__standard_options_work_normally": "passed"
+      }
+    },
+    "wrong_1.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+        "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1__standard_options_work_normally": "passed"
+      }
+    },
+    "wrong_2.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+        "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1__standard_options_work_normally": "passed"
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -123,6 +123,33 @@
+ 
+ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
++
++
++def _apply_xor_groups(
++    opts: dict[str, t.Any], param_order: list[Parameter]
++) -> list[Parameter]:
++    winners: dict[str, t.Any] = {}
++
++    for param in param_order:
++        group = getattr(param, "xor_group", None)
++        if group is not None:
++            winners[group] = param
++
++    if not winners:
++        return param_order
++
++    winner_names = {p.name for p in winners.values()}
++    kept: list[Parameter] = []
++
++    for param in param_order:
++        group = getattr(param, "xor_group", None)
++
++        if group is None or winners[group] is not param:
++            kept.append(param)
++        elif param.name not in winner_names:
++            opts.pop(param.name, None)
++
++    return kept
+ 
+ 
+ @contextmanager
+@@ -1370,6 +1397,7 @@
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        param_order = _apply_xor_groups(opts, param_order)
+ 
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+@@ -2999,6 +3027,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3038,7 @@
+             help=help,
+             **attrs,
+         )
++        self.xor_group = xor_group
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

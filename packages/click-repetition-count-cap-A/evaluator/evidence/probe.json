@@ -1,0 +1,83 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": true
+      },
+      {
+        "assertion": "outcome.exception_type is None",
+        "ok": true
+      },
+      {
+        "assertion": "'too many' in outcome.output.lower()",
+        "ok": true
+      },
+      {
+        "assertion": "'-v' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": false
+      },
+      {
+        "assertion": "outcome.exception_type is None",
+        "ok": true
+      },
+      {
+        "assertion": "'too many' in outcome.output.lower()",
+        "ok": false
+      },
+      {
+        "assertion": "'-v' in outcome.output",
+        "ok": false
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "the command exits with a non\u2011zero status",
+      "python": "outcome.exit_code != 0",
+      "requirement_id": "R2"
+    },
+    {
+      "description": "no uncaught exception is reported",
+      "python": "outcome.exception_type is None",
+      "requirement_id": "R2"
+    },
+    {
+      "description": "the error message mentions that the option was provided too many times",
+      "python": "'too many' in outcome.output.lower()",
+      "requirement_id": "R2"
+    },
+    {
+      "description": "the error message references the offending option",
+      "python": "'-v' in outcome.output",
+      "requirement_id": "R2"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "-v",
+      "-v",
+      "-v"
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '-v' / '--verbose' was provided too many times (maximum is 2).\n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "Verbose: 2\n"
+    }
+  }
+}

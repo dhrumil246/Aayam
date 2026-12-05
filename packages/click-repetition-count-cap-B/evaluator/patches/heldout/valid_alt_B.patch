@@ -1,0 +1,72 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2975,6 +2975,7 @@
+     default: t.Any | t.Callable[[], t.Any] | None
+ 
+     count: bool
++    max_count: int | None
+     allow_from_autoenv: bool
+     show_default: bool | str | None
+     show_choices: bool
+@@ -2992,6 +2993,7 @@
+         flag_value: t.Any = UNSET,
+         multiple: bool = False,
+         count: bool = False,
++        max_count: int | None = None,
+         allow_from_autoenv: bool = True,
+         type: types.ParamType[t.Any] | t.Any | None = None,
+         help: str | None = None,
+@@ -3046,6 +3048,7 @@
+         # without reintroducing parallel "was it explicit?" tracking.
+         self.flag_value = flag_value
+         self.count = count
++        self.max_count = max_count
+         if count and self.default is UNSET:
+             self.default = 0
+ 
+@@ -3130,7 +3133,7 @@
+             return self.type
+ 
+         if count:
+-            return types.IntRange(min=0)
++            return types.IntRange(min=0, max=max_count)
+ 
+         if not is_flag:
+             return self.type
+@@ -3196,6 +3199,11 @@
+                 raise TypeError("'count' is not valid with 'multiple'.")
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
++        if self.max_count is not None:
++            if not self.count and not self.multiple:
++                raise TypeError("'max_count' is only valid with 'count' or 'multiple'.")
++            if self.max_count < 0:
++                raise ValueError("'max_count' must be greater than or equal to 0.")
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+@@ -3215,6 +3223,7 @@
+             is_flag=self.is_flag,
+             flag_value=self.flag_activation_value,
+             count=self.count,
++            max_count=self.max_count,
+             hidden=self.hidden,
+         )
+         return info_dict
+@@ -3691,6 +3700,16 @@
+ 
+             return value
+ 
++        if self.max_count is not None and value is not UNSET and value is not None:
++            if self.multiple:
++                if isinstance(value, cabc.Iterable) and not isinstance(value, (str, bytes)):
++                    val_list = list(value)
++                    if len(val_list) > self.max_count:
++                        value = tuple(val_list[:self.max_count])
++            elif self.count:
++                if isinstance(value, (int, float)) and value > self.max_count:
++                    value = self.max_count
++
+         # in the normal case, rely on Parameter.process_value
+         return super().process_value(ctx, value)
+ 

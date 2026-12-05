@@ -1,0 +1,44 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,22 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        if not ctx.resilient_parsing:
++            xor_pools: dict[str, list[Option]] = {}
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.xor_group is not None:
++                    # Check if provided via CLI args or environment or non-default source
++                    val, src = param.consume_value(ctx, opts)
++                    if src != ParameterSource.DEFAULT:
++                        xor_pools.setdefault(param.xor_group, []).append(param)
++            
++            for group_name, conflicting_options in xor_pools.items():
++                if len(conflicting_options) > 1:
++                    opt_names = []
++                    for opt in conflicting_options:
++                        opt_names.extend(opt.opts or [opt.human_readable_name])
++                    raise UsageError(f"Error: mutually exclusive options provided: {', '.join(opt_names)}", ctx)
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +2995,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3016,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.xor_group = xor_group
+         super().__init__(
+             param_decls,
+             type=type,

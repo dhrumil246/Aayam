@@ -1,0 +1,2 @@
+git apply failed for packages/click-repetition-count-cap-A/evaluator/patches/heldout/valid_alt_A.patch:
+error: No valid patches in input (allow with "--allow-empty")

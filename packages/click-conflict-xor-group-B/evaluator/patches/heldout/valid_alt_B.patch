@@ -1,0 +1,54 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,27 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        # Resolve xor_group: keep only the rightmost specified option in each xor group
++        xor_groups_map: dict[str, list[Option]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option) and param.xor_group:
++                xor_groups_map.setdefault(param.xor_group, []).append(param)
++
++        if xor_groups_map:
++            supplied_in_group: dict[str, list[Option]] = {}
++            for param in param_order:
++                if isinstance(param, Option) and param.xor_group:
++                    supplied_in_group.setdefault(param.xor_group, []).append(param)
++
++            for group_name, group_opts in xor_groups_map.items():
++                provided = supplied_in_group.get(group_name, [])
++                if len(provided) > 1:
++                    rightmost = provided[-1]
++                    for opt in provided[:-1]:
++                        opts.pop(opt.name, None)
++                        ctx.params.pop(opt.name, None)
++
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +3000,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3021,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3076,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.xor_group = xor_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

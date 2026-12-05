@@ -1,0 +1,26 @@
+{
+  "grades": {
+    "mutant_B_R1.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_without_xor_group": "passed"
+    },
+    "mutant_B_R2.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_without_xor_group": "passed"
+    }
+  },
+  "killed_by": {
+    "mutant_B_R1.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe",
+      "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution"
+    ],
+    "mutant_B_R2.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe",
+      "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution"
+    ]
+  }
+}

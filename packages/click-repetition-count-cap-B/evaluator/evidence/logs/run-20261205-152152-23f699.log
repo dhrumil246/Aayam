@@ -1,0 +1,57 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_new__R1__option_accepts_max_count_parameter _______________
+
+    def test_new__R1__option_accepts_max_count_parameter():
+        # R1: Option accepts a 'max_count' parameter.
+        # We construct an Option using max_count=3 and verify no TypeError is raised.
+        option = click.Option(['-c', '--count'], count=True, max_count=3)
+>       assert option.max_count == 3
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Option' object has no attribute 'max_count'
+
+_feature_tests/test_feature_initial.py:45: AttributeError
+____________ test_new__R2__max_count_caps_repeating_option_silently ____________
+
+    def test_new__R2__max_count_caps_repeating_option_silently():
+        # R2: When user exceeds 'max_count', Click silently caps the accumulated value
+        # at the 'max_count' threshold rather than raising an error.
+        # DEMO_APP has max_count=2 for -v/--verbose. Passing -vvvv should result in 2.
+        result = run(['-v', '-v', '-v', '-v'])
+>       assert result.exit_code == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = namespace(exit_code=1, output='', exception_type='AttributeError').exit_code
+
+_feature_tests/test_feature_initial.py:53: AssertionError
+_____ test_preserved__R1_R2__standard_count_option_works_without_max_count _____
+
+    def test_preserved__R1_R2__standard_count_option_works_without_max_count():
+        # Preserved behavior: standard count option without max_count functions normally.
+        @click.command()
+        @click.option('-v', '--verbose', count=True)
+        def standard_cli(verbose):
+            click.echo(f"Verbose: {verbose}")
+    
+        runner = CliRunner()
+        result = runner.invoke(standard_cli, ['-v', '-v', '-v'])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'Option' object has no attribute 'max_count'")>.exit_code
+
+_feature_tests/test_feature_initial.py:66: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['-v', '-v', '-v'], env={}, input=None)
+>       assert (outcome.exit_code == 0), 'R2: command exits successfully'
+E       AssertionError: R2: command exits successfully
+E       assert 1 == 0
+E        +  where 1 = namespace(exit_code=1, output='', exception_type='AttributeError').exit_code
+
+_feature_tests/test_feature_initial.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature_initial.py::test_new__R1__option_accepts_max_count_parameter
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__max_count_caps_repeating_option_silently
+FAILED _feature_tests/test_feature_initial.py::test_preserved__R1_R2__standard_count_option_works_without_max_count
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__pivot_probe - As...
+4 failed in 0.47s

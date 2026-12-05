@@ -1,0 +1,40 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2817,6 +2817,14 @@
+                 # to UNSET, which will be interpreted as a missing value.
+                 value = UNSET
+ 
++        # Check other params in the command for same xor_group
++        if getattr(self, "xor_group", None) is not None and source is ParameterSource.COMMANDLINE:
++            for p in getattr(ctx.command, "params", []):
++                if p is not self and getattr(p, "xor_group", None) == self.xor_group:
++                    if ctx.get_parameter_source(p.name) is ParameterSource.COMMANDLINE:
++                        ctx.params.pop(p.name, None)
++                        ctx.set_parameter_source(p.name, ParameterSource.DEFAULT)
++
+         # Arbitrate the slot when several parameters target the same variable name
+         # (feature-switch groups).
+         slot_empty = existing_value is UNSET
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -350,7 +350,7 @@
+ 
+ 
+ def option(
+-    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
++    *param_decls: str, cls: type[Option] | None = None, xor_group: str | None = None, **attrs: t.Any
+ ) -> t.Callable[[FC], FC]:
+     """Attaches an option to the command.  All positional arguments are
+     passed as parameter declarations to :class:`Option`; all keyword
+@@ -371,7 +371,10 @@
+         cls = Option
+ 
+     def decorator(f: FC) -> FC:
+-        _param_memo(f, cls(param_decls, **attrs))
++        opt = cls(param_decls, **attrs)
++        if xor_group is not None:
++            opt.xor_group = xor_group
++        _param_memo(f, opt)
+         return f
+ 
+     return decorator

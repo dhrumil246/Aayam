@@ -1,0 +1,43 @@
+.FF.F                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_new__R2__exceeding_max_count_raises_usage_error _____________
+
+    def test_new__R2__exceeding_max_count_raises_usage_error():
+        # Verify that exceeding max_count for a count option aborts with non-zero exit code
+        result = run(['-v', '-v', '-v'])
+>       assert result.exit_code != 0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='Verbose: 3\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:50: AssertionError
+______________ test_new__R2__exceeding_max_count_multiple_option _______________
+
+    def test_new__R2__exceeding_max_count_multiple_option():
+        # Verify max_count works with multiple=True options as well
+        @click.command()
+        @click.option('--item', multiple=True, max_count=2)
+        def custom_cli(item):
+            pass
+    
+        runner = CliRunner()
+        result = runner.invoke(custom_cli, ['--item', 'a', '--item', 'b', '--item', 'c'])
+>       assert result.exit_code != 0
+E       assert 0 != 0
+E        +  where 0 = <Result okay>.exit_code
+
+_feature_tests/test_feature.py:62: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['-v', '-v', '-v'], env={}, input=None)
+>       assert (outcome.exit_code != 0), 'R2: the command exits with a non‑zero status'
+E       AssertionError: R2: the command exits with a non‑zero status
+E       assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='Verbose: 3\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error
+FAILED _feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option
+FAILED _feature_tests/test_feature.py::test_new__R2__pivot_probe - AssertionE...
+3 failed, 2 passed in 0.47s

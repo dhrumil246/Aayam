@@ -1,0 +1,31 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        max_count: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3010,7 @@
+             help=help,
+             **attrs,
+         )
++        self.max_count = max_count
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3681,6 +3683,12 @@
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if self.max_count is not None and value is not UNSET and value is not None:
++            if self.count and isinstance(value, int) and value > self.max_count:
++                raise UsageError(f"{self.human_readable_name} exceeds max_count {self.max_count}", ctx)
++            elif self.multiple and isinstance(value, (list, tuple)) and len(value) > self.max_count:
++                raise UsageError(f"{self.human_readable_name} exceeds max_count {self.max_count}", ctx)
++
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.
+         if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:

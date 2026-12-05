@@ -1,0 +1,40 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2975,6 +2975,7 @@
+     default: t.Any | t.Callable[[], t.Any] | None
+ 
+     count: bool
++    max_count: int | None
+     allow_from_autoenv: bool
+     show_default: bool | str | None
+     show_choices: bool
+@@ -2999,6 +3000,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        max_count: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3055,8 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++
++        self.max_count = max_count
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3681,6 +3685,12 @@
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if self.max_count is not None and value is not UNSET and value is not None:
++            if self.count and isinstance(value, int):
++                value = min(value, self.max_count + 1)
++            elif self.multiple and isinstance(value, (list, tuple)):
++                value = list(value)[: self.max_count + 1]
++
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.
+         if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:

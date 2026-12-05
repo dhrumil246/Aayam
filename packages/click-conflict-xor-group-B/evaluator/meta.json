@@ -1,0 +1,245 @@
+{
+  "cost_usd": 0.0228,
+  "demo_app": "import click\n\n@click.command()\n@click.option('--foo', xor_group='group1', is_flag=True)\n@click.option('--bar', xor_group='group1', is_flag=True)\ndef cli(foo, bar):\n    click.echo(f'foo={foo} bar={bar}')\n\nif __name__ == '__main__':\n    cli()\n",
+  "family": "conflict",
+  "gates": [
+    {
+      "detail": {
+        "matches": [],
+        "reason": "No existing code or documentation in the repository matches a xor_group parameter for click.Option",
+        "side": null,
+        "terms": [
+          "xor_group",
+          "exclusive_or",
+          "mutually_exclusive",
+          "option_group",
+          "click.Option xor"
+        ]
+      },
+      "gate": "G8",
+      "passed": true
+    },
+    {
+      "detail": {
+        "comment": "The feature aligns well with Click's option parsing architecture, offers compelling and distinct policy rationales for strict versus overriding behavior, and addresses a frequent real-world CLI design requirement.",
+        "fit": 4,
+        "mean": 4.67,
+        "needs_human_signoff": true,
+        "reason": 5,
+        "side": null,
+        "usefulness": 5
+      },
+      "gate": "G9",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_failures": {},
+        "log": "runs/conflict-xor-group/logs/run-20261201-211939-30041c.log",
+        "new_failed": [
+          "_feature_tests/test_B.py::test_new__R1__option_accepts_xor_group_parameter",
+          "_feature_tests/test_B.py::test_new__R2__pivot_probe",
+          "_feature_tests/test_B.py::test_new__R2__rightmost_wins_resolution"
+        ],
+        "new_passing_on_base": [],
+        "preserved_failing_on_base": [],
+        "side": "B",
+        "unnamed": []
+      },
+      "gate": "G1",
+      "passed": true
+    },
+    {
+      "detail": {
+        "grader_failed": {},
+        "grader_log": "runs/conflict-xor-group/logs/run-20261201-211941-57df86.log",
+        "side": "B",
+        "suite_failed": [],
+        "suite_log": "runs/conflict-xor-group/logs/run-20261201-211947-54af97.log"
+      },
+      "gate": "G2",
+      "passed": true
+    },
+    {
+      "detail": {
+        "runs": 5,
+        "side": "B",
+        "unstable": []
+      },
+      "gate": "G3",
+      "passed": true
+    },
+    {
+      "detail": {
+        "private_uses": [],
+        "side": "B"
+      },
+      "gate": "G4",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cross": {
+          "A": {
+            "grader": "B",
+            "log": "runs/conflict-xor-group/logs/run-20261201-212007-5da47f.log",
+            "pivot_failures": {
+              "_feature_tests/test_B.py::test_new__R2__pivot_probe": "assertion",
+              "_feature_tests/test_B.py::test_new__R2__rightmost_wins_resolution": "assertion"
+            }
+          },
+          "B": {
+            "grader": "A",
+            "log": "runs/conflict-xor-group/logs/run-20261201-212009-4f1219.log",
+            "pivot_failures": {
+              "_feature_tests/test_A.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+              "_feature_tests/test_A.py::test_new__R2__pivot_probe": "assertion"
+            }
+          }
+        },
+        "outcomes": {
+          "A": {
+            "exception_type": null,
+            "exit_code": 2,
+            "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options --foo, --bar are mutually exclusive (xor_group 'group1'). Provide at most one of them.\n"
+          },
+          "B": {
+            "exception_type": null,
+            "exit_code": 0,
+            "output": "foo=False bar=True\n"
+          }
+        },
+        "own": {
+          "A": true,
+          "B": true
+        },
+        "side": null,
+        "twin": {
+          "A": false,
+          "B": false
+        }
+      },
+      "gate": "G5",
+      "passed": true
+    },
+    {
+      "detail": {
+        "labels": [
+          "pivot"
+        ],
+        "side": null
+      },
+      "gate": "G5s",
+      "passed": true
+    },
+    {
+      "detail": {
+        "equivalent": {},
+        "invalid": [],
+        "killed": {
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R1.patch": [
+            "_feature_tests/test_B.py::test_new__R2__pivot_probe",
+            "_feature_tests/test_B.py::test_new__R2__rightmost_wins_resolution"
+          ],
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R2.patch": [
+            "_feature_tests/test_B.py::test_new__R2__pivot_probe",
+            "_feature_tests/test_B.py::test_new__R2__rightmost_wins_resolution"
+          ]
+        },
+        "logs": {
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R1.patch": "runs/conflict-xor-group/logs/run-20261201-212102-0ea7dd.log",
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R2.patch": "runs/conflict-xor-group/logs/run-20261201-212104-8ab281.log"
+        },
+        "mutant_requirements": {
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R1.patch": "R1",
+          "runs/conflict-xor-group/patches/mutants_B/mutant_B_R2.patch": "R2"
+        },
+        "side": "B",
+        "survivor_checks": {},
+        "survivors": []
+      },
+      "gate": "G6",
+      "passed": true
+    },
+    {
+      "detail": {
+        "covered_by_equivalent_mutant": [],
+        "missing_kills": [],
+        "missing_tests": [],
+        "requirements": {
+          "R1": {
+            "killed_mutants": [
+              "runs/conflict-xor-group/patches/mutants_B/mutant_B_R1.patch"
+            ],
+            "tests": [
+              "test_new__R1__option_accepts_xor_group_parameter",
+              "test_preserved__R1__standard_options_work_without_xor_group"
+            ]
+          },
+          "R2": {
+            "killed_mutants": [
+              "runs/conflict-xor-group/patches/mutants_B/mutant_B_R2.patch"
+            ],
+            "tests": [
+              "test_new__R2__pivot_probe",
+              "test_new__R2__rightmost_wins_resolution"
+            ]
+          }
+        },
+        "side": "B",
+        "uncited_tests": [],
+        "unknown_requirements": []
+      },
+      "gate": "G7",
+      "passed": true
+    },
+    {
+      "detail": {
+        "final_accepted_wrong": 0,
+        "initial_accepted_wrong": 0,
+        "per_patch": {
+          "runs/conflict-xor-group/patches/heldout_B/wrong_1.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/conflict-xor-group/patches/heldout_B/wrong_2.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/conflict-xor-group/patches/valid_alt_B.patch": {
+            "final": true,
+            "kind": "valid_alt"
+          }
+        },
+        "side": "B",
+        "valid_alt_passes": true
+      },
+      "gate": "G6h",
+      "passed": true
+    }
+  ],
+  "pair_id": "conflict-xor-group",
+  "pin": {
+    "repo": "pallets/click",
+    "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "tag": "8.5.1"
+  },
+  "pivot_clause": {
+    "id": "R2",
+    "pivot": true,
+    "text": "When multiple options belonging to the same xor_group are provided, Click resolves the conflict by keeping only the rightmost (last-specified) option on the command line and silently discarding the preceding ones without error."
+  },
+  "probe": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "reference_model": null,
+  "side": "B",
+  "twin_package": "click-conflict-xor-group-A"
+}

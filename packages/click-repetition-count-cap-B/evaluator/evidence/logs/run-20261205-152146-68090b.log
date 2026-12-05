@@ -1,0 +1,31 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_new__R2__max_count_caps_repeating_option_silently ____________
+
+    def test_new__R2__max_count_caps_repeating_option_silently():
+        # R2: When user exceeds 'max_count', Click silently caps the accumulated value
+        # at the 'max_count' threshold rather than raising an error.
+        # DEMO_APP has max_count=2 for -v/--verbose. Passing -vvvv should result in 2.
+        result = run(['-v', '-v', '-v', '-v'])
+        assert result.exit_code == 0
+>       assert 'Verbose: 2' in result.output
+E       AssertionError: assert 'Verbose: 2' in 'Verbose: 3\n'
+E        +  where 'Verbose: 3\n' = namespace(exit_code=0, output='Verbose: 3\n', exception_type=None).output
+
+_feature_tests/test_feature.py:54: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['-v', '-v', '-v'], env={}, input=None)
+        assert (outcome.exit_code == 0), 'R2: command exits successfully'
+        assert (outcome.exception_type is None), 'R2: no uncaught exception'
+>       assert ('Verbose: 2' in outcome.output), 'R2: verbose count is capped at the max_count value'
+E       AssertionError: R2: verbose count is capped at the max_count value
+E       assert 'Verbose: 2' in 'Verbose: 3\n'
+E        +  where 'Verbose: 3\n' = namespace(exit_code=0, output='Verbose: 3\n', exception_type=None).output
+
+_feature_tests/test_feature.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently
+FAILED _feature_tests/test_feature.py::test_new__R2__pivot_probe - AssertionE...
+2 failed, 2 passed in 0.47s

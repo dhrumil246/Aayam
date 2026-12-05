@@ -1,0 +1,23 @@
+{
+  "grades": {
+    "mutant_A_R1.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "passed",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally": "passed"
+    },
+    "mutant_A_R2.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally": "passed"
+    }
+  },
+  "killed_by": {
+    "mutant_A_R1.patch": [],
+    "mutant_A_R2.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ]
+  }
+}

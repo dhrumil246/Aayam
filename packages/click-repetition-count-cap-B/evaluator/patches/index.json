@@ -1,0 +1,32 @@
+{
+  "heldout/valid_alt_B.patch": {
+    "kind": "valid_alt",
+    "model": null,
+    "requirement_id": null,
+    "side": null
+  },
+  "heldout/wrong_1.patch": {
+    "kind": "heldout_wrong",
+    "model": null,
+    "requirement_id": "R1",
+    "side": null
+  },
+  "heldout/wrong_2.patch": {
+    "kind": "heldout_wrong",
+    "model": null,
+    "requirement_id": "R2",
+    "side": null
+  },
+  "mutants/mutant_B_R1.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R1",
+    "side": "B"
+  },
+  "mutants/mutant_B_R2.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R2",
+    "side": "B"
+  }
+}

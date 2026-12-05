@@ -1,0 +1,15 @@
+{
+  "base": {
+    "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "missing_api",
+    "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently": "missing_api",
+    "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "missing_api",
+    "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count": "passed"
+  },
+  "existing_suite_failed": [],
+  "reference": {
+    "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+    "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently": "passed",
+    "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "passed",
+    "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count": "passed"
+  }
+}

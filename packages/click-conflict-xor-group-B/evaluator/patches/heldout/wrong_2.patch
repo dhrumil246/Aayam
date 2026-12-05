@@ -1,0 +1,44 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,22 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        xor_pools: dict[str, list[Option]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option) and param.xor_group:
++                if param.name in opts and opts[param.name] is not UNSET:
++                    xor_pools.setdefault(param.xor_group, []).append(param)
++        for group_name, options in xor_pools.items():
++            provided = [opt for opt in options if ctx.get_parameter_source(opt.name) == ParameterSource.COMMANDLINE or opts.get(opt.name, UNSET) is not UNSET]
++            if len(options) > 1 and len(provided) > 1:
++                leftmost = options[0]
++                for opt in options[1:]:
++                    if param_order.index(opt) < param_order.index(leftmost):
++                        leftmost = opt
++                for opt in options:
++                    if opt is not leftmost:
++                        opts[opt.name] = UNSET
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +2995,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3016,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.xor_group = xor_group
+         super().__init__(
+             param_decls,
+             type=type,

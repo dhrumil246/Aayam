@@ -1,0 +1,27 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_new__R2__multiple_xor_group_options_raise_usage_error __________
+
+    def test_new__R2__multiple_xor_group_options_raise_usage_error():
+        # R2: When multiple options belonging to the same xor_group are provided,
+        # Click immediately aborts parsing and raises a usage error listing conflicting option names.
+        result = run(['--foo', '--bar'])
+>       assert result.exit_code != 0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='foo=True bar=True\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:53: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['--foo', '--bar'], env={}, input=None)
+>       assert (outcome.exit_code != 0), 'R2: non-zero exit code indicating a usage error'
+E       AssertionError: R2: non-zero exit code indicating a usage error
+E       assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='foo=True bar=True\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error
+FAILED _feature_tests/test_feature.py::test_new__R2__pivot_probe - AssertionE...
+2 failed, 2 passed in 0.47s

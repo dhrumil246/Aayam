@@ -1,0 +1,26 @@
+{
+  "grades": {
+    "mutant_B_R1.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count": "passed"
+    },
+    "mutant_B_R2.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count": "passed"
+    }
+  },
+  "killed_by": {
+    "mutant_B_R1.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ],
+    "mutant_B_R2.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ]
+  }
+}

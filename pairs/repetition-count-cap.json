@@ -1,0 +1,47 @@
+{
+  "cross_grade": {
+    "A": {
+      "grader": "B",
+      "log": "runs/repetition-count-cap/logs/run-20261205-145303-4ce4d2.log",
+      "pivot_failures": {
+        "_feature_tests/test_B.py::test_new__R2__max_count_caps_repeating_option_silently": "assertion",
+        "_feature_tests/test_B.py::test_new__R2__pivot_probe": "assertion"
+      }
+    },
+    "B": {
+      "grader": "A",
+      "log": "runs/repetition-count-cap/logs/run-20261205-145305-bc0b35.log",
+      "pivot_failures": {
+        "_feature_tests/test_A.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+        "_feature_tests/test_A.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+        "_feature_tests/test_A.py::test_new__R2__pivot_probe": "assertion"
+      }
+    }
+  },
+  "packages": {
+    "A": "click-repetition-count-cap-A",
+    "B": "click-repetition-count-cap-B"
+  },
+  "pair_id": "repetition-count-cap",
+  "pivots": {
+    "A": {
+      "id": "R2",
+      "pivot": true,
+      "text": "When the user exceeds 'max_count' for a repeating option, Click aborts immediately during argument parsing with a UsageError indicating that the option was provided too many times."
+    },
+    "B": {
+      "id": "R2",
+      "pivot": true,
+      "text": "When the user exceeds 'max_count' for a repeating option, Click silently caps the accumulated value at the 'max_count' threshold rather than raising an error, treating any excess occurrences as redundant."
+    }
+  },
+  "probe": {
+    "argv": [
+      "-v",
+      "-v",
+      "-v"
+    ],
+    "env": {},
+    "input": null
+  }
+}

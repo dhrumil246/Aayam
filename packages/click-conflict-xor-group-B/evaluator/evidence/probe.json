@@ -1,0 +1,56 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": true
+      },
+      {
+        "assertion": "'foo=False' in outcome.output and 'bar=True' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": false
+      },
+      {
+        "assertion": "'foo=False' in outcome.output and 'bar=True' in outcome.output",
+        "ok": false
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "exit code is zero indicating success",
+      "python": "outcome.exit_code == 0",
+      "requirement_id": "R2"
+    },
+    {
+      "description": "output shows foo is False and bar is True",
+      "python": "'foo=False' in outcome.output and 'bar=True' in outcome.output",
+      "requirement_id": "R2"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "foo=False bar=True\n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options --foo, --bar are mutually exclusive (xor_group 'group1'). Provide at most one of them.\n"
+    }
+  }
+}

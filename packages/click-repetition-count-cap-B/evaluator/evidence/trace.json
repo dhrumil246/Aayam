@@ -1,0 +1,25 @@
+{
+  "R1": {
+    "killed_mutants": [
+      "mutant_B_R1.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count"
+    ],
+    "text": "Option accepts a 'max_count' parameter to restrict the maximum number of times a repeating option can be specified."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_B_R2.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_count_option_works_without_max_count"
+    ],
+    "text": "When the user exceeds 'max_count' for a repeating option, Click silently caps the accumulated value at the 'max_count' threshold rather than raising an error, treating any excess occurrences as redundant."
+  }
+}

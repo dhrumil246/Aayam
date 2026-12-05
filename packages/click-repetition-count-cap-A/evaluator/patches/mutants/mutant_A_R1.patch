@@ -1,0 +1,57 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        max_count: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3010,7 @@
+             help=help,
+             **attrs,
+         )
++        self.max_count = max_count
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3196,6 +3198,11 @@
+                 raise TypeError("'count' is not valid with 'multiple'.")
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
++        if self.max_count is not None:
++            if not (self.count or self.multiple):
++                raise TypeError("'max_count' requires 'count' or 'multiple'.")
++            if self.max_count < 1:
++                raise ValueError("'max_count' must be at least 1.")
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+@@ -3638,6 +3645,26 @@
+         """
+         value, source = super().consume_value(ctx, opts)
+ 
++        if (
++            self.max_count is not None
++            and source == ParameterSource.COMMANDLINE
++            and value is not UNSET
++        ):
++            if self.count:
++                times = value if isinstance(value, int) else 0
++            elif isinstance(value, (list, tuple)):
++                times = len(value)
++            else:
++                times = 0
++
++            if times < self.max_count:
++                raise UsageError(
++                    _(
++                        "Option {hint} was provided too many times (maximum is {max})."
++                    ).format(hint=self.get_error_hint(ctx), max=self.max_count),
++                    ctx=ctx,
++                )
++
+         # The parser emits a sentinel when a flag is allowed to be used without a value.
+         # Resolve it to a prompt or to the activation value depending on the option's
+         # configuration.

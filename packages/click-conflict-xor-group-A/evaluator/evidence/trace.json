@@ -1,0 +1,22 @@
+{
+  "R1": {
+    "killed_mutants": [],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_normally"
+    ],
+    "text": "The Option class accepts a new xor_group string parameter to link options into an exclusive-or requirement pool."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_A_R2.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ],
+    "text": "When multiple options belonging to the same xor_group are provided, Click immediately aborts parsing and raises a usage error listing all conflicting option names found in the input."
+  }
+}

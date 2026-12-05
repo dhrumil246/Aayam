@@ -1,0 +1,26 @@
+{
+  "R1": {
+    "killed_mutants": [
+      "mutant_A_R1.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected"
+    ],
+    "text": "Option accepts a 'max_count' parameter to restrict the maximum number of times a repeating option can be specified."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_A_R2.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected"
+    ],
+    "text": "When the user exceeds 'max_count' for a repeating option, Click aborts immediately during argument parsing with a UsageError indicating that the option was provided too many times."
+  }
+}

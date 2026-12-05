@@ -1,0 +1,250 @@
+{
+  "cost_usd": 0.0138,
+  "demo_app": "import click\n\n@click.command()\n@click.option('-v', '--verbose', count=True, max_count=2, help='Verbosity level.')\ndef cli(verbose):\n    click.echo(f'Verbose: {verbose}')\n\nif __name__ == '__main__':\n    cli()",
+  "family": "repetition",
+  "gates": [
+    {
+      "detail": {
+        "matches": [],
+        "reason": "Search returned no matches, indicating click.Option currently lacks a max_count parameter to limit repeated flag occurrences.",
+        "side": null,
+        "terms": [
+          "max_count",
+          "maxcount",
+          "max_occurs",
+          "max_repeats",
+          "max_times"
+        ]
+      },
+      "gate": "G8",
+      "passed": true
+    },
+    {
+      "detail": {
+        "comment": "The feature integrates naturally into Option's value processing pipeline, and both policies provide distinct, compelling design rationales for strict versus forgiving cardinality enforcement.",
+        "fit": 4,
+        "mean": 4.33,
+        "needs_human_signoff": true,
+        "reason": 5,
+        "side": null,
+        "usefulness": 4
+      },
+      "gate": "G9",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_failures": {},
+        "log": "runs/repetition-count-cap/logs/run-20261205-145238-96276c.log",
+        "new_failed": [
+          "_feature_tests/test_B.py::test_new__R1__option_accepts_max_count_parameter",
+          "_feature_tests/test_B.py::test_new__R2__max_count_caps_repeating_option_silently",
+          "_feature_tests/test_B.py::test_new__R2__pivot_probe"
+        ],
+        "new_passing_on_base": [],
+        "preserved_failing_on_base": [],
+        "side": "B",
+        "unnamed": []
+      },
+      "gate": "G1",
+      "passed": true
+    },
+    {
+      "detail": {
+        "grader_failed": {},
+        "grader_log": "runs/repetition-count-cap/logs/run-20261205-145239-8559fd.log",
+        "side": "B",
+        "suite_failed": [],
+        "suite_log": "runs/repetition-count-cap/logs/run-20261205-145245-31dd2f.log"
+      },
+      "gate": "G2",
+      "passed": true
+    },
+    {
+      "detail": {
+        "runs": 5,
+        "side": "B",
+        "unstable": []
+      },
+      "gate": "G3",
+      "passed": true
+    },
+    {
+      "detail": {
+        "private_uses": [],
+        "side": "B"
+      },
+      "gate": "G4",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cross": {
+          "A": {
+            "grader": "B",
+            "log": "runs/repetition-count-cap/logs/run-20261205-145303-4ce4d2.log",
+            "pivot_failures": {
+              "_feature_tests/test_B.py::test_new__R2__max_count_caps_repeating_option_silently": "assertion",
+              "_feature_tests/test_B.py::test_new__R2__pivot_probe": "assertion"
+            }
+          },
+          "B": {
+            "grader": "A",
+            "log": "runs/repetition-count-cap/logs/run-20261205-145305-bc0b35.log",
+            "pivot_failures": {
+              "_feature_tests/test_A.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+              "_feature_tests/test_A.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+              "_feature_tests/test_A.py::test_new__R2__pivot_probe": "assertion"
+            }
+          }
+        },
+        "outcomes": {
+          "A": {
+            "exception_type": null,
+            "exit_code": 2,
+            "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '-v' / '--verbose' was provided too many times (maximum is 2).\n"
+          },
+          "B": {
+            "exception_type": null,
+            "exit_code": 0,
+            "output": "Verbose: 2\n"
+          }
+        },
+        "own": {
+          "A": true,
+          "B": true
+        },
+        "side": null,
+        "twin": {
+          "A": false,
+          "B": false
+        }
+      },
+      "gate": "G5",
+      "passed": true
+    },
+    {
+      "detail": {
+        "labels": [
+          "pivot"
+        ],
+        "side": null
+      },
+      "gate": "G5s",
+      "passed": true
+    },
+    {
+      "detail": {
+        "equivalent": {},
+        "invalid": [],
+        "killed": {
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R1.patch": [
+            "_feature_tests/test_B.py::test_new__R2__max_count_caps_repeating_option_silently",
+            "_feature_tests/test_B.py::test_new__R2__pivot_probe"
+          ],
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R2.patch": [
+            "_feature_tests/test_B.py::test_new__R2__max_count_caps_repeating_option_silently",
+            "_feature_tests/test_B.py::test_new__R2__pivot_probe"
+          ]
+        },
+        "logs": {
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R1.patch": "runs/repetition-count-cap/logs/run-20261205-145411-ee7417.log",
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R2.patch": "runs/repetition-count-cap/logs/run-20261205-145412-4bb840.log"
+        },
+        "mutant_requirements": {
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R1.patch": "R1",
+          "runs/repetition-count-cap/patches/mutants_B/mutant_B_R2.patch": "R2"
+        },
+        "side": "B",
+        "survivor_checks": {},
+        "survivors": []
+      },
+      "gate": "G6",
+      "passed": true
+    },
+    {
+      "detail": {
+        "covered_by_equivalent_mutant": [],
+        "missing_kills": [],
+        "missing_tests": [],
+        "requirements": {
+          "R1": {
+            "killed_mutants": [
+              "runs/repetition-count-cap/patches/mutants_B/mutant_B_R1.patch"
+            ],
+            "tests": [
+              "test_new__R1__option_accepts_max_count_parameter",
+              "test_preserved__R1_R2__standard_count_option_works_without_max_count"
+            ]
+          },
+          "R2": {
+            "killed_mutants": [
+              "runs/repetition-count-cap/patches/mutants_B/mutant_B_R2.patch"
+            ],
+            "tests": [
+              "test_new__R2__max_count_caps_repeating_option_silently",
+              "test_new__R2__pivot_probe",
+              "test_preserved__R1_R2__standard_count_option_works_without_max_count"
+            ]
+          }
+        },
+        "side": "B",
+        "uncited_tests": [],
+        "unknown_requirements": []
+      },
+      "gate": "G7",
+      "passed": true
+    },
+    {
+      "detail": {
+        "final_accepted_wrong": 0,
+        "initial_accepted_wrong": 0,
+        "note": "no correct valid alternative: the model's alternative broke the ticket and the grader rejected it",
+        "per_patch": {
+          "runs/repetition-count-cap/patches/heldout_B/wrong_1.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/repetition-count-cap/patches/heldout_B/wrong_2.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/repetition-count-cap/patches/valid_alt_B.patch": {
+            "final": false,
+            "kind": "valid_alt",
+            "verdict": "valid_alt_actually_wrong"
+          }
+        },
+        "side": "B",
+        "valid_alt_passes": null
+      },
+      "gate": "G6h",
+      "passed": true
+    }
+  ],
+  "pair_id": "repetition-count-cap",
+  "pin": {
+    "repo": "pallets/click",
+    "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "tag": "8.5.1"
+  },
+  "pivot_clause": {
+    "id": "R2",
+    "pivot": true,
+    "text": "When the user exceeds 'max_count' for a repeating option, Click silently caps the accumulated value at the 'max_count' threshold rather than raising an error, treating any excess occurrences as redundant."
+  },
+  "probe": {
+    "argv": [
+      "-v",
+      "-v",
+      "-v"
+    ],
+    "env": {},
+    "input": null
+  },
+  "reference_model": null,
+  "side": "B",
+  "twin_package": "click-repetition-count-cap-A"
+}

@@ -1,0 +1,49 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2979,6 +2979,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3000,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3011,7 @@
+             help=help,
+             **attrs,
+         )
++        self.xor_group = xor_group
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3053,6 +3056,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.xor_group = xor_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3681,6 +3685,14 @@
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if self.xor_group is not None and value is not UNSET:
++            if not hasattr(ctx, "_xor_groups_seen"):
++                ctx._xor_groups_seen = {}
++            seen = ctx._xor_groups_seen.setdefault(self.xor_group, [])
++            seen.append(self.human_readable_name)
++            if len(seen) == 2:
++                raise UsageError(f"Options {', '.join(seen)} are mutually exclusive.")
++
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.
+         if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:

@@ -1,0 +1,30 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_new__R2__multiple_xor_group_options_raise_usage_error __________
+
+    def test_new__R2__multiple_xor_group_options_raise_usage_error():
+        # R2: When multiple options belonging to the same xor_group are provided,
+        # Click immediately aborts parsing and raises a usage error listing conflicting option names.
+        result = run(['--foo', '--bar'])
+        assert result.exit_code != 0
+>       assert '--foo' in result.output or '--bar' in result.output
+E       assert ('--foo' in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n" or '--bar' in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n")
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n" = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n", exception_type=None).output
+E        +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n" = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n", exception_type=None).output
+
+_feature_tests/test_feature_initial.py:54: AssertionError
+__________________________ test_new__R2__pivot_probe ___________________________
+
+    def test_new__R2__pivot_probe():
+        outcome = run(['--foo', '--bar'], env={}, input=None)
+        assert (outcome.exit_code != 0), 'R2: non-zero exit code indicating a usage error'
+>       assert ('--foo' in outcome.output and '--bar' in outcome.output), 'R2: output lists both conflicting option names'
+E       AssertionError: R2: output lists both conflicting option names
+E       assert ('--foo' in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n")
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n" = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Options foo, bar are mutually exclusive.\n", exception_type=None).output
+
+_feature_tests/test_feature_initial.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__multiple_xor_group_options_raise_usage_error
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__pivot_probe - As...
+2 failed, 2 passed in 0.46s

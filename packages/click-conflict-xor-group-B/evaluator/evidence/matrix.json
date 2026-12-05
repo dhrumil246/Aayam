@@ -1,0 +1,15 @@
+{
+  "base": {
+    "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "missing_api",
+    "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "missing_api",
+    "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution": "missing_api",
+    "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_without_xor_group": "passed"
+  },
+  "existing_suite_failed": [],
+  "reference": {
+    "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter": "passed",
+    "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "passed",
+    "_feature_tests/test_feature.py::test_new__R2__rightmost_wins_resolution": "passed",
+    "_feature_tests/test_feature.py::test_preserved__R1__standard_options_work_without_xor_group": "passed"
+  }
+}

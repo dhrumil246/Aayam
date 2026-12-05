@@ -1,0 +1,30 @@
+{
+  "grades": {
+    "mutant_A_R1.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+    },
+    "mutant_A_R2.patch": {
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter": "passed",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error": "assertion",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe": "assertion",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2__standard_options_unaffected": "passed"
+    }
+  },
+  "killed_by": {
+    "mutant_A_R1.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ],
+    "mutant_A_R2.patch": [
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_multiple_option",
+      "_feature_tests/test_feature.py::test_new__R2__exceeding_max_count_raises_usage_error",
+      "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+    ]
+  }
+}

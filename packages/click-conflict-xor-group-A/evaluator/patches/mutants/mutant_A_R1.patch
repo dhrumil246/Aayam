@@ -1,0 +1,50 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,21 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        if not ctx.resilient_parsing:
++            groups: dict[str, list[Option]] = {}
++            for param in param_order:
++                if isinstance(param, Option) and param.xor_group is not None:
++                    members = groups.setdefault(param.xor_group, [])
++                    if not any(m is param for m in members):
++                        members.append(param)
++            for group_name, members in groups.items():
++                if len(members) > 1:
++                    names = ", ".join(" / ".join(m.opts) for m in members)
++                    ctx.fail(
++                        f"The options {names} are mutually exclusive"
++                        f" (xor_group {group_name!r}). Provide at most one of them."
++                    )
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2352,6 +2367,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        xor_group: str | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2999,14 +3015,17 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.xor_group = xor_group
+         super().__init__(
+             param_decls,
+             type=type,
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            xor_group=xor_group,
+             **attrs,
+         )
+ 

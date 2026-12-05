@@ -1,0 +1,75 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,9 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        if not ctx.resilient_parsing:
++            _check_xor_groups(ctx, param_order)
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2194,6 +2197,36 @@
+             rv.update(source.list_commands(ctx))
+ 
+         return sorted(rv)
++
++
++def _check_xor_groups(
++    ctx: Context,
++    invocation_order: cabc.Sequence[Parameter],
++) -> None:
++    """Fail with a usage error if more than one option from the same
++    ``xor_group`` was provided on the command line.
++
++    Only options actually given on the command line are considered, so
++    default values never count as a conflict.
++    """
++    groups: dict[str, list[Option]] = {}
++
++    for param in invocation_order:
++        if not isinstance(param, Option) or param.xor_group is None:
++            continue
++
++        members = groups.setdefault(param.xor_group, [])
++
++        if not any(member is param for member in members):
++            members.append(param)
++
++    for group_name, members in groups.items():
++        if len(members) > 1:
++            names = ", ".join(" / ".join(member.opts) for member in members)
++            ctx.fail(
++                f"The options {names} are mutually exclusive"
++                f" (xor_group {group_name!r}). Provide at most one of them."
++            )
+ 
+ 
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+@@ -2932,6 +2965,9 @@
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param xor_group: an identifier linking options into an exclusive-or pool.
++        At most one option sharing the same group may be given on the command
++        line; providing more than one raises a usage error.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
+     .. versionchanged:: 8.4.0
+@@ -2999,6 +3035,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3090,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.xor_group = xor_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

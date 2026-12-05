@@ -1,0 +1,45 @@
+{
+  "cross_grade": {
+    "A": {
+      "grader": "B",
+      "log": "runs/conflict-xor-group/logs/run-20261201-212007-5da47f.log",
+      "pivot_failures": {
+        "_feature_tests/test_B.py::test_new__R2__pivot_probe": "assertion",
+        "_feature_tests/test_B.py::test_new__R2__rightmost_wins_resolution": "assertion"
+      }
+    },
+    "B": {
+      "grader": "A",
+      "log": "runs/conflict-xor-group/logs/run-20261201-212009-4f1219.log",
+      "pivot_failures": {
+        "_feature_tests/test_A.py::test_new__R2__multiple_xor_group_options_raise_usage_error": "assertion",
+        "_feature_tests/test_A.py::test_new__R2__pivot_probe": "assertion"
+      }
+    }
+  },
+  "packages": {
+    "A": "click-conflict-xor-group-A",
+    "B": "click-conflict-xor-group-B"
+  },
+  "pair_id": "conflict-xor-group",
+  "pivots": {
+    "A": {
+      "id": "R2",
+      "pivot": true,
+      "text": "When multiple options belonging to the same xor_group are provided, Click immediately aborts parsing and raises a usage error listing all conflicting option names found in the input."
+    },
+    "B": {
+      "id": "R2",
+      "pivot": true,
+      "text": "When multiple options belonging to the same xor_group are provided, Click resolves the conflict by keeping only the rightmost (last-specified) option on the command line and silently discarding the preceding ones without error."
+    }
+  },
+  "probe": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  }
+}
