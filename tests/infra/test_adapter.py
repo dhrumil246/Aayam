@@ -41,3 +41,19 @@ def test_env_excluded_tests():
     assert not adapter_click.is_excluded("tests/test_basic.py::test_basic_functionality")
     for reason in adapter_click.ENV_EXCLUDED.values():
         assert reason
+
+
+def test_repo_dir_skips_checkout_when_already_pinned(monkeypatch, tmp_path):
+    """Parallel pair runs crashed on git's index.lock: repo_dir checked out on every call."""
+    import subprocess
+    monkeypatch.setenv("FACTORY_RUNS", str(tmp_path))
+    (tmp_path / "repos" / adapter_click.PIN.sha / ".git").mkdir(parents=True)
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, adapter_click.PIN.sha + "\n", "")
+
+    monkeypatch.setattr(adapter_click.subprocess, "run", fake_run)
+    adapter_click.repo_dir(adapter_click.PIN)
+    assert not any("checkout" in c for c in calls)  # HEAD is already the pin: nothing to lock
