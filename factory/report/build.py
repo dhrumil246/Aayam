@@ -55,12 +55,13 @@ def build_report(runs_dir: Path, out: Path) -> Path:
 
     # 1. Headline: held-out wrong patches accepted by initial vs final graders.
     g6h = [g.detail for p, _ in entries for g in p.gates if g.gate == "G6h"]
-    alts = [d.get("valid_alt_passes") for d in g6h]
+    # None = the only valid alternative turned out wrong (G6h note): no evidence either way, so not counted
+    alts = [d["valid_alt_passes"] for d in g6h if d.get("valid_alt_passes") is not None]
     headline = '<div class="headline">' + "".join(
         f'<div class="stat"><b>{v}</b><span>{escape(k)}</span></div>' for k, v in [
             ("held-out wrong patches accepted by the initial graders", sum(d.get("initial_accepted_wrong", 0) for d in g6h)),
             ("accepted by the final graders", sum(d.get("final_accepted_wrong", 0) for d in g6h)),
-            ("valid alternatives accepted by the final graders", f"{sum(map(bool, alts))}/{len(alts)}"),
+            ("valid alternatives accepted by the final graders", f"{sum(map(bool, alts))}/{len(alts)}" if alts else "none yet"),
             ("pairs accepted / attempted", f"{len(accepted)}/{len(entries)}"),
         ]) + "</div>"
     parts = [_section("Held-out result (headline)", headline + '<p class="note">Held-out patches were written from '
