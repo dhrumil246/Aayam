@@ -38,7 +38,8 @@ def _run_pytest(pin: RepoPin, workdir: Path | None, args: list[str],
         cmd += [adapter_click.image(pin), "python", "-m", "pytest", "-p", "report_plugin",
                 "-p", "no:cacheprovider", "-q", *args]
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                                  encoding="utf-8", errors="replace")  # Windows would default to cp1252
             code, text = proc.returncode, proc.stdout + proc.stderr
         except subprocess.TimeoutExpired:
             kill_container(name)
@@ -77,7 +78,7 @@ def apply_check(pin: RepoPin, patch: str) -> tuple[bool, str]:
         work = Path(tmp) / "click"
         _checkout(pin, work)
         proc = subprocess.run(["git", "apply", "--check", str(Path(patch).resolve())],
-                              cwd=work, capture_output=True, text=True)
+                              cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return proc.returncode == 0, proc.stderr.strip()
 
 
@@ -105,7 +106,8 @@ def run_tests(pin: RepoPin, patches: list[str], test_files: list[str] | None = N
         log = []
         targets = [f"_feature_tests/{Path(f).name}" for f in test_files] if test_files else [adapter_click.EXISTING_TESTS]
         for patch in patches:
-            proc = subprocess.run(["git", "apply", str(Path(patch).resolve())], cwd=work, capture_output=True, text=True)
+            proc = subprocess.run(["git", "apply", str(Path(patch).resolve())], cwd=work, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace")
             if proc.returncode != 0:
                 text = f"git apply failed for {patch}:\n{proc.stderr}"
                 return TestRun(passed=[], failed={t: "error" for t in targets}, log_path=_log(pair_id, text))

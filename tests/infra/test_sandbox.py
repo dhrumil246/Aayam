@@ -98,3 +98,19 @@ def test_run_tests_timeout_kills_container():
     run = sandbox.run_tests(PIN, [], [str(DATA / "grader_hang.py")], timeout=8)
     assert set(run.failed.values()) == {"error"}
     assert _containers() == ""
+
+
+def test_pytest_output_is_decoded_as_utf8(monkeypatch):
+    """On Windows text=True means cp1252: one undecodable byte in pytest's output killed a real run
+    (stdout came back None). Output must be read as UTF-8, replacing anything invalid."""
+    import subprocess
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess(cmd, 0, "ok\n", "")
+
+    monkeypatch.setattr(sandbox.subprocess, "run", fake_run)
+    monkeypatch.setattr(adapter_click, "image", lambda pin: "img")
+    sandbox._run_pytest(PIN, None, ["tests/"])
+    assert (seen.get("encoding"), seen.get("errors")) == ("utf-8", "replace")
