@@ -243,9 +243,7 @@ const DATA = {
   models: ["DeepSeek v4.1 Flash", "Gemini 3.5 Flash-Lite"],      // runs/sensitivity_*.json: both pivot_miss
   packages: { a: "click-conflict-format-flags-A", b: "click-conflict-format-flags-B" },
   replay: "matches ✓",
-  runs: { attempted: 20, accepted: 1, inProgress: 3, calls: 435, usd: 0.17, tests: 262,
-          rejected: [["Realism (G9)", 5], ["Contract checks", 5], ["Mutants survived (G6)", 2], ["Novelty (G8)", 1],
-                     ["Traceability (G7)", 1], ["Pass-after (G2)", 1], ["Twins expect the same", 1]] },
+  runs: {"attempted": 20, "accepted": 1, "inProgress": 3, "calls": 435, "usd": 0.17, "tests": 262, "rejected": [["Realism (G9)", 5], ["Contract checks", 5], ["Mutants survived (G6)", 2], ["Twins expect the same", 1], ["Pass-after (G2)", 1], ["Novelty (G8)", 1], ["Traceability (G7)", 1]]},
 };
 const setAll = (sel, v) => document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
 setAll(".d-initial", DATA.heldout.initialAccepted); setAll(".d-final", DATA.heldout.finalAccepted);
