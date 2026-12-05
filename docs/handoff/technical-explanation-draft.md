@@ -116,20 +116,20 @@ One orchestrator (`factory/pipeline.py`) runs the stages listed in `pipeline.STA
 
 ### 6.1 Models in the pipeline
 
-Distinct `model` values in `runs/costs.jsonl` (Heet's machine, 472 calls, 28 Nov to 5 Dec) are listed below, with the roles each served. Dhrumil's `costs.jsonl` (24 attempts, including the `conflict-xor-group` and `repetition-count-cap` pairs) is not in this checkout. His packages' `patches/index.json` shows mutants by `gemini-3.5-flash-lite`, and `meta.json` gives $0.0228 and $0.0138 per pair. **[VERIFY: merge Dhrumil's, Urja's and Akshat's cost logs]**
+These are the distinct `model` values in the two machines' `runs/costs.jsonl` logs, which together hold every generation run: Heet's (472 calls) and Dhrumil's (717 calls), 28 Nov to 5 Dec. Calls are the two logs summed. Urja's and Akshat's logs are being collected (asked in `outbox/`, 5 Dec); the M1 `expect` calls are listed under Groq.
 
 | Model | Provider (API) | Calls | Roles | Why | Cost |
 |---|---|---|---|---|---|
-| `gemini-3.5-flash-lite` | Google Gemini, OpenAI-compatible endpoint | 303 | default for every role in the 5 Dec batch: seed, novelty, realism, contracts, expect, grader, repair_grader, mutant, classify, heldout (106), valid_alt (35), reference_files, blind solver (8), diagnosis judge (5) | Free tier with large input limits (250K tokens/min) that fits prompts containing click source (D-4) | $0 (free tier) |
-| `anthropic/claude-haiku-5.5` | OpenRouter (paid) | 25 | `reference` (15), `repair_reference` (10) only | Flash Lite wrote no-op references or couldn't fix its own bugs across 8 runs; Haiku costs about $0.005 per reference call (D-5) | **$0.2198**, the only paid spend in this log; shared team cap $2 |
-| `deepseekv4.1-flash-1017` | Sarvam AI, OpenAI-compatible [VERIFY host] | 73 | default model 28 Nov–5 Dec on several runs: seed, novelty, realism (incl. re-scoring after the prompt fix), contracts, reference (6), grader, mutant, expect, solver and judge; sensitivity experiment model | Cost; used after Anthropic was dropped (D-3) | $0 (unpriced) |
+| `gemini-3.5-flash-lite` | Google Gemini, OpenAI-compatible endpoint | 826 (Heet 303, Dhrumil 523) | default for every role in the 5 Dec batches: surface, seed, novelty, realism, contracts, expect, grader, repair_grader, mutant, classify, heldout, valid_alt, reference_files, blind solver, diagnosis judge | Free tier with large input limits (250K tokens/min) that fits prompts containing click source (D-4) | $0 (free tier) |
+| `anthropic/claude-haiku-5.5` | OpenRouter (paid) | 79 (Heet 25, Dhrumil 54) | `reference` and `repair_reference` only | Flash Lite wrote no-op references or couldn't fix its own bugs across 8 runs; Haiku costs about $0.005–0.0075 per reference call (D-5) | **$0.60** ($0.22 + $0.38), the team's only paid spend; shared cap $2 |
+| `deepseekv4.1-flash-1017` | Sarvam AI, OpenAI-compatible | 73 | default model 28 Nov–5 Dec on several runs: seed, novelty, realism (incl. re-scoring after the prompt fix), contracts, reference (6), grader, mutant, expect, solver and judge; sensitivity experiment model | Cost; used after Anthropic was dropped (D-3) | $0 (unpriced) |
 | `sarvam-105b` | Sarvam AI | 35 | `heldout` (26), `valid_alt` (9) via `FACTORY_MODEL_HELDOUT` | A held-out author different from the reference model | $0 (unpriced) |
-| `openai/gpt-oss-120b` | Groq | 11 here, plus M1 | first real `generate` run (28 Nov): surface, seed, novelty, realism, contracts. D-4 routes `expect, classify, judge, novelty_terms, novelty_judge, reference_files` to it. M1's `expect` calls (2, about $0.001) | Fast free tier for small ticket-only prompts; a different model from the reference writer lowers the risk of a shared misreading (D-4) | $0 (free tier) |
+| `openai/gpt-oss-120b` | Groq | 151 (Heet 11, Dhrumil 140), plus M1 | first real `generate` run (28 Nov): surface, seed, novelty, realism, contracts. D-4 routes `expect, classify, judge, novelty_terms, novelty_judge, reference_files` to it. M1's `expect` calls (2, about $0.001) | Fast free tier for small ticket-only prompts; a different model from the reference writer lowers the risk of a shared misreading (D-4) | $0 (free tier) |
 | `gemini-3-flash-preview` | Google Gemini | 21 | 28 Nov trials: heldout (14), valid_alt (4), reference (2), reference_files (1) | Trial of a stronger Gemini for patch writing | $0 |
 | `gemini-flash-latest` | Google Gemini | 2 | heldout (28 Nov trial) | Trial | $0 |
-| `qwen/qwen3.8-27b` | Groq [VERIFY] | 2 | heldout (28 Nov trial) | Trial | $0 |
-| `claude-opus-5-5` | Anthropic API | **0 recorded** | code default (`llm.DEFAULT_MODEL`) and default in early messages; dropped as too costly (D-3, 28 Nov) | Original default | [VERIFY: whether any teammate ever made real Anthropic calls] |
-| `claude-sonnet-5-5`, `claude-haiku-5-5` | Anthropic API | 0 recorded | price table and the README example for `evaluate --models` only | — | not used [VERIFY] |
+| `qwen/qwen3.8-27b` | Groq | 2 | heldout (28 Nov trial) | Trial | $0 |
+| `claude-opus-5-5` | Anthropic API | **0 recorded** | code default (`llm.DEFAULT_MODEL`) and default in early messages; dropped as too costly (D-3, 28 Nov) | Original default | none in either log; Urja and Akshat are confirming theirs |
+| `claude-sonnet-5-5`, `claude-haiku-5-5` | Anthropic API | 0 recorded | price table and the README example for `evaluate --models` only | — | not used |
 
 Evaluated and **not** used: NVIDIA NIM MiniMax M3.1 Flash (stalled on 43K-token prompts), and Antigravity (only supports Gemini's Interactions API) (D-5).
 
@@ -140,7 +140,7 @@ Notes: models missing from `llm.PRICES` are costed at $0 by design (free tiers),
 | Tool | Evidence | Who |
 |---|---|---|
 | **Claude Code** (Anthropic), model **Claude Opus 5.5** | `Co-Authored-By: Claude Opus 5.5` on 72 of 120 commits (Heet 39, Dhrumil 33); per-person plans in `docs/agents/*.md` are written for agentic workers using the `superpowers` subagent-driven-development / executing-plans skills; this document was drafted with Claude Code | Heet, Dhrumil |
-| Claude Code skills `impeccable` (UI design) and `web3d` (three.js, from `Heet-P/skills`, `skills-lock.json`) | Untracked `.claude/skills`, `.agents/skills`, `skills-lock.json` on Heet's machine (5 Dec) | Heet, project website [VERIFY] |
+| Claude Code skills `impeccable` (UI design) and `web3d` (three.js, from `Heet-P/skills`, `skills-lock.json`) | Untracked `.claude/skills`, `.agents/skills`, `skills-lock.json` on Heet's machine (5 Dec) | Heet, project website |
 | OpenAI Codex, GitHub Copilot | Only config the `impeccable` skill installer wrote (`.codex/hooks.json`, `.github/agents/impeccable-*.agent.md`, `.github/hooks/`); no commit evidence | [VERIFY: were they used?] |
 | Unknown | Urja's 38 and Akshat's 5 commits carry no agent trailer | [VERIFY: Urja's and Akshat's coding agents/models] |
 
@@ -211,20 +211,30 @@ Golden pair: 4/4 killed on both sides after the retry fix, up from 0/4 + 1/4 (ou
 - Sensitivity covers 2 models on 1 pair.
 - `mutmut` is not wired in.
 
-**Documented manual interventions:**
-1. **G6h re-check after a gate-rule change, `conflict-exclusive-group`.** The pair passed G1–G7 and was rejected at G6h because the final grader rejected the model's "valid alternative". A manual check showed the alternatives broke their own tickets. The gate gained the `valid_alt_actually_wrong` rule, and **only G6h** was re-run (no regeneration). `state.json` records `g6h_rechecked` (2026-12-05 13:20). This is an open exception to "a gate's rejection is final" (M-20261205-heet-4, still `open` awaiting Dhrumil's confirmation [VERIFY]).
-2. **Same for `repetition-count-cap`.** G6h was extended so that a valid alternative that doesn't apply counts as no evidence, and only G6h was re-run (M-20261205-dhrumil-1). So **2 of the 3 accepted pairs** were accepted after a G6h rule change.
-3. **Re-opened pairs.** Pairs rejected by a *stage error* (cut-off JSON, crashes) were resumed, first by hand-editing `state.json`, later with `--reopen`. Gate rejections were never re-opened, apart from items 1–2. [VERIFY: whether any accepted pair was re-opened]
-4. **Prompt and code changes during the batch.** Examples: the realism prompt (3/3 false G9 rejections; 2 re-scored seeds would now pass but stayed rejected), the expect prompt's usage-error line, contract checks, and a defensive fix in `search.invocations` for malformed grammars. Accepted pairs were therefore made by slightly different pipeline versions. Their *evidence* replays exactly; regenerating them from scratch would not reproduce the same pairs.
-5. **Golden pair is hand-made.** Contracts, tickets and references by Akshat, graders and the weak grader by Urja, held-out patches by Heet with Claude Code. It is a fixture for CI and M1, not a generated task.
-6. **G9 human sign-off.** Every accepted pair has `needs_human_signoff: true`. [VERIFY: was sign-off done?]
+**Manual interventions (D-6).** Every human step that changed an accepted pair or its evidence is listed here. The pipeline did everything else.
 
-**Quality issues in the accepted tickets (found while drafting; not yet fixed):**
-- In all three B tickets, the **Background still states policy A** ("raising a usage error…"), which contradicts B's pivot. This is the seed-leak issue in M-20261130-dhrumil-1, still open.
-- Pivot clauses in `conflict-exclusive-group` say "Policy A …" / "Policy B …", which hints to a solver that a twin exists.
-- Titles are cut off mid-identifier ("A new `xor_group` parameter on `click").
-- xor-group B's "Left to you" mentions usage-error wording, though B never raises one.
-- The repaired grader in exclusive-group B contains the model's reasoning as comments ("Wait, the failure in R3/R4 test was…").
+1. **G6h re-checked after a gate-rule fix: `conflict-exclusive-group` (Heet) and `repetition-count-cap` (Dhrumil).** Both pairs passed G1–G7 and were rejected only by G6h, the held-out measurement, over their "valid alternative" patch:
+   - For exclusive-group, the alternatives broke their own tickets. The gate gained the `valid_alt_actually_wrong` rule (the judge confirms that the ticket forbids the alternative's outcome).
+   - For count-cap, side A's alternative didn't apply to the pinned repo, so it graded nothing. The gate now counts that as no evidence too.
+   - In both cases **only G6h** was re-run with the fixed gate, with no regeneration and no model calls for new artefacts. `state.json` records `g6h_rechecked` with time and reason.
+   - These are the only exceptions to "a gate's rejection is final". Dhrumil confirmed keeping both accepted on 5 Dec (M-20261205-heet-4, M-20261205-dhrumil-1). So 2 of the 4 accepted pairs were accepted after a G6h rule change.
+2. **Two ticket texts edited by hand: `conflict-exclusive-group` A and B, requirement R4.** "Policy A raises…" became "Click raises…", and "Policy B silently drops…" became "Click silently drops…", because naming a policy hints that a twin exists. Only the solver-visible ticket changed (`packages/*/task.md`, then `tasks/*/instruction.md` via `python -m factory.harbor`). The frozen contract, `task.toml`'s `pivot_requirement`, the tests and the evidence keep the original wording, so replay is unaffected. The renderer now refuses any ticket that names "policy A/B" (`factory/propose/ticket.py`), so new pairs can't repeat this.
+3. **Tickets re-rendered after a renderer fix (all 4 pairs).** Every B ticket's Background used to carry policy A's sentence, and titles were cut at the first ".". The renderer was fixed (7b4c0fd), and the accepted tickets were re-rendered from their frozen contracts. `exclusive-group` has no local run on Dhrumil's machine, so the same change was applied to its ticket text; on the other pairs that text route gives exactly the same result as a real re-render. Tests, references and gates are unchanged. `validation-disallow-empty` was generated after the fix.
+4. **Re-opened pairs.** Pairs rejected by a *stage error* (cut-off JSON, crashes) were resumed: first by hand-editing `state.json`, later with `--reopen`. Gate rejections were never re-opened, apart from item 1. **No accepted pair was re-opened.** `conflict-xor-group` and `validation-disallow-empty` were each accepted in a single run, and `repetition-count-cap` changed only through item 1.
+5. **Prompt and code changes during the batch.** Examples:
+   - the realism prompt (3/3 false G9 rejections; 2 re-scored seeds would now pass but stayed rejected);
+   - the expect prompt's usage-error line;
+   - contract checks (demo app must use the public API; the probe's stdin and env are added to the grammar);
+   - a defensive fix in `search.invocations` for malformed grammars.
+
+   So accepted pairs were made by slightly different pipeline versions. Their *evidence* replays exactly, but regenerating them from scratch would not reproduce the same pairs.
+6. **The golden pair is hand-made.** Contracts, tickets and references are by Akshat; graders and the weak grader are by Urja; held-out patches are by Heet, with Claude Code. It is a fixture for CI and M1, not a generated task. The website's "3 → 0" and "2 of 2 models" figures come from it.
+7. **G9 human sign-off was not done.** G9 marks every accepted pair `needs_human_signoff: true`, but no one recorded a sign-off. The realism scores (all ≥ 3.0 mean) are model judgments only.
+
+**Known issues in the accepted tasks (not fixed):**
+- xor-group B's and count-cap B's "Left to you" sections mention usage-error wording and exit codes, though neither B raises an error. Open items come from the shared contract (Akshat, M-20261205-dhrumil-3).
+- The repaired grader in exclusive-group B contains the model's reasoning as comments ("Wait, the failure in R3/R4 test was…"). They're comments only, so grading is unaffected.
+- G6h side B of `validation-disallow-empty`: the final grader accepts 1 of its held-out wrong patches (measurement only).
 
 **Packaging.** Two forms of each task. `tasks/<name>/` is the Harbor 0.25 deliverable: `instruction.md` (the ticket), `task.toml` (repo, 40-char `base_commit`, BSD-3-Clause licence, twin task, pivot clause), `environment/` (the sandbox's digest-pinned base image and hash-locked requirements, click cloned at the commit), `solution/` (reference patch + `solve.sh`), `tests/` (hidden feature tests, `fail_to_pass.json` = the `test_new__*` tests, `pass_to_pass.json` = the `test_preserved__*` tests plus click's 2,404 passing suite tests, `test.sh`, `grade.py`). The verifier first restores click's `tests/` and `pyproject.toml` to the base commit and deletes any added `conftest.py`/pytest config, so an agent cannot raise its score by editing tests. `packages/<name>/` keeps the full evidence bundle (mutants, held-out patches, logs) for offline replay.
 

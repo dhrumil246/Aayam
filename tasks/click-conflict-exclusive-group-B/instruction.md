@@ -9,7 +9,7 @@ Complex wrapper tools and automated script generators often append default flags
 1. **R1:** The click.Option class accepts an 'exclusive' parameter taking a list of other option names to establish mutual exclusion within the command.
 2. **R2:** When any option in an exclusive set receives a value from the command line, all other options in the set are marked as conflicting.
 3. **R3:** During post-processing, Click detects when multiple mutually exclusive options are provided simultaneously.
-4. **R4:** Policy B silently drops all subsequently parsed conflicting options in favor of the first option encountered on the command line, logging a diagnostic warning to stderr instead of failing.
+4. **R4:** Click silently drops all subsequently parsed conflicting options in favor of the first option encountered on the command line, logging a diagnostic warning to stderr instead of failing.
 
 ## Public API
 

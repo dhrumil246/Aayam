@@ -287,3 +287,13 @@ Sending this before you hear it elsewhere (sorry for not sending a REQUEST first
 
 - Re-measured G6h on the golden pair with the current graders: the weak grader accepts 3 of 3 held-out wrong patches, the final grader **0 of 3** (your name-based test closed `wrong_A_3`), and `valid_alt_A` still passes. That's the headline on the report and website.
 - `conflict-exclusive-group` passed G6 and G7 with your mutant retries and was accepted; its packages replay offline.
+
+## M-20261205-dhrumil-5 · from Dhrumil · REQUEST
+**Subject:** Which coding agents and models did you use? The rules require declaring every one
+**Needs answer by:** 6 Dec, before we tag
+**Status:** open
+
+The submission rules require the technical documentation to declare every model and coding tool used. The README ("Models and tools used") and `docs/handoff/technical-explanation-draft.md` §6 now list everything in Heet's and my cost logs. For you, please reply here with:
+1. The coding agent(s) or chat models you used to write your code and prompts (Claude Code, Cursor, Copilot, ChatGPT, Gemini, ...), with the model if you know it.
+2. Whether you ever ran the pipeline with your own key, and if so which provider. If you have a `runs/costs.jsonl`, send me the distinct `model` values: `python3 -c "import json; print({json.loads(l)['model'] for l in open('runs/costs.jsonl')})"`.
+3. Whether you ever made a call to the Anthropic API directly.

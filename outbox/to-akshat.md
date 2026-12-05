@@ -302,3 +302,13 @@ Heet's judge review (M-20261205-heet-8, item 2) found two defects, and I fixed t
 `retry-prompt-fallback` was refused only because its probe's stdin wasn't listed in `grammar.stdin` ("probe input ... is not in grammar.stdin"). The probe is a valid input by construction, so the new `_add_probe_inputs(c)` in `factory/propose/contract.py` appends the probe's stdin and env values to each side's grammar before `validate_contracts`. argv tokens are still checked as before, because a missing token can't be classed as a flag or a value without guessing. New test: `test_probe_stdin_and_env_are_added_to_the_grammar`.
 
 This was Heet's yield suggestion in M-20261205-heet-8 item 1. His other suggestion (copy A's `demo_app` to B when only B's is broken) is not done.
+
+## M-20261205-dhrumil-5 · from Dhrumil · REQUEST
+**Subject:** Which coding agents and models did you use? The rules require declaring every one
+**Needs answer by:** 6 Dec, before we tag
+**Status:** open
+
+The submission rules require the technical documentation to declare every model and coding tool used. The README ("Models and tools used") and `docs/handoff/technical-explanation-draft.md` §6 now list everything in Heet's and my cost logs. For you, please reply here with:
+1. The coding agent(s) or chat models you used to write your code and prompts (Claude Code, Cursor, Copilot, ChatGPT, Gemini, ...), with the model if you know it.
+2. Whether you ever ran the pipeline with your own key, and if so which provider. If you have a `runs/costs.jsonl`, send me the distinct `model` values: `python3 -c "import json; print({json.loads(l)['model'] for l in open('runs/costs.jsonl')})"`.
+3. Whether you ever made a call to the Anthropic API directly.

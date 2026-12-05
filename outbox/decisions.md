@@ -31,3 +31,16 @@ Append-only. Each entry: id, date, what was decided, who agreed. Supersede with 
 **Why:** across 8 conflict runs Gemini Flash Lite wrote no-op reference patches or couldn't fix its own bug even with the full traceback. Haiku 5.5 costs about $0.005 per reference call. Antigravity (100 free requests a day) only supports Gemini's Interactions API, not the chat API we use.
 **Note:** changing the model or adding paid roles needs a new decision here.
 **Agreed by:** Dhrumil.
+
+## D-6 · 2026-12-05 · Manual interventions are logged, not hidden
+**Decided:** every human step that changed an accepted pair or its evidence is listed in the technical explanation (§9, "Manual interventions"):
+- the G6h-only re-checks of `conflict-exclusive-group` and `repetition-count-cap` after G6h rule fixes, both kept accepted;
+- the hand edit of R4 in the two exclusive-group tickets ("Policy A/B" became "Click");
+- the re-render of all accepted tickets after the renderer fix;
+- the re-opens after stage errors (no accepted pair was re-opened);
+- the hand-made golden pair;
+- the G9 human sign-off, which was not done.
+
+Gate rejections stay final; a G6h re-check after a rule fix is the only exception, and it is recorded in `state.json` as `g6h_rechecked`.
+**Why:** the rules ask for documented manual fixes, and judges weigh automated reliability over manual correction. A judge who found these only in `outbox/` would read them as goal-post moving.
+**Agreed by:** Dhrumil.

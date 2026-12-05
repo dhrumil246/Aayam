@@ -255,3 +255,18 @@ Ask:
 3. Check that the headline reads 3 accepted, then commit and push.
 
 Two small things in `refresh_data.py` `LABELS`: some of my rejections are stage errors keyed `heldout`, `graders` and `references`. Only `references` has a label, so the other two show as raw keys. Add labels if you like.
+
+## M-20261205-dhrumil-6 · from Dhrumil · REQUEST
+**Subject:** Two facts for the technical doc, and the `heet-runs.zip`
+**Needs answer by:** 6 Dec
+**Status:** open
+
+Thanks for the handoff. Done since then:
+- the ticket fix (7b4c0fd);
+- a 4th accepted pair, `validation-disallow-empty` (nop 0.0 / oracle 1.0);
+- the models table and the manual-interventions log (D-6).
+
+I kept your `conflict-exclusive-group` accepted (your M-20261205-heet-4, answered). Please:
+1. Did you actually use OpenAI Codex or GitHub Copilot, or did only the `impeccable` installer write their config?
+2. Which model ran the blind solver on the golden pair (your M-20261205-heet-2)?
+3. Send `heet-runs.zip` so I can rebuild the report and site from both runs folders.

@@ -83,7 +83,24 @@ Families: `conflict`, `precedence`, `repetition`, `validation`, `lifecycle`, `de
 
 ## Reused open source
 
-click (the target repo), pytest, Hypothesis, mutmut (optional), Docker, Streamlit (demo), the Anthropic Python SDK, uv (setup and lock generation).
+click (the target repo), pytest, Hypothesis, Docker, Harbor 0.25.0 (task format and nop/oracle validation), uv (setup and lock generation), Streamlit (demo), three.js 0.170 (project website). Model calls use only the Python standard library (`urllib`); no provider SDK is required.
+
+## Models and tools used
+
+Every model call goes through [factory/llm.py](factory/llm.py) and is logged to `runs/costs.jsonl`. The table below lists every model in the team's logs (Dhrumil's and Heet's machines, 28 Nov to 5 Dec 2026). Unpriced free tiers count as $0.
+
+| Model | Provider | Calls | Used for |
+|---|---|---:|---|
+| `gemini-3.5-flash-lite` | Google Gemini (OpenAI-compatible API) | 826 | Default for every role in the final batches: surface, seed, realism, contracts, grader, repair_grader, mutants, held-out and valid-alternative patches, blind solver, diagnosis |
+| `anthropic/claude-haiku-5.5` | OpenRouter (paid) | 79 | `reference` and `repair_reference` only (D-5). About $0.60 in total, the team's only paid spend |
+| `openai/gpt-oss-120b` | Groq | 151 | Small ticket-only roles: expectations, finding classification, judge, novelty terms and judge, reference file choice (D-4) |
+| `deepseekv4.1-flash-1017` | Sarvam AI | 73 | Earlier default (28 Nov to 5 Dec) and the sensitivity experiment |
+| `sarvam-105b` | Sarvam AI | 35 | Held-out and valid-alternative patches in earlier runs |
+| `gemini-3-flash-preview`, `gemini-flash-latest`, `qwen/qwen3.8-27b` | Google Gemini, Groq | 25 | One-day trials (28 Nov), not used for accepted pairs |
+
+`claude-opus-5-5` is the code's fallback default (`FACTORY_MODEL_DEFAULT`), but no call to it was ever recorded. We also tried NVIDIA NIM (MiniMax M3.1 Flash) and Antigravity, and dropped both before any pair used them (D-5).
+
+**Coding agents used to build the factory:** Claude Code with Claude Opus 5.5 (Dhrumil and Heet; `Co-Authored-By` trailers in the history). Heet also used its `impeccable` and `web3d` skills for the website. Urja's and Akshat's tools are being confirmed (see `outbox/`).
 
 ## Limitations
 

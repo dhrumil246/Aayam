@@ -9,7 +9,7 @@ Strict safety-critical CLI applications prefer failing loudly with a clear error
 1. **R1:** The click.Option class accepts an 'exclusive' parameter taking a list of other option names to establish mutual exclusion within the command.
 2. **R2:** When any option in an exclusive set receives a value from the command line, all other options in the set are marked as conflicting.
 3. **R3:** During post-processing, Click detects when multiple mutually exclusive options are provided simultaneously.
-4. **R4:** Policy A raises a UsageError naming all competing option flags immediately upon parsing the conflicting CLI arguments.
+4. **R4:** Click raises a UsageError naming all competing option flags immediately upon parsing the conflicting CLI arguments.
 
 ## Public API
 

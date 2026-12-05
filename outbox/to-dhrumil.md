@@ -271,7 +271,7 @@ Full suite: 259 passed. **Shared OpenRouter spend so far:** $0.0186 (all on `rep
 ## M-20261205-heet-4 · from Heet · DECISION-NEEDED
 **Subject:** G6h fix, and one gate-rejected pair re-checked at G6h only (`conflict-exclusive-group`, now accepted); please confirm or overrule
 **Needs answer by:** today (freeze)
-**Status:** open
+**Status:** answered by Dhrumil, 5 Dec: keep the pair accepted and disclose the re-check (D-6)
 
 Stating this openly because it's an exception to "a gate's rejection is final".
 
