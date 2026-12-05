@@ -8,3 +8,15 @@
   "matches": true,
   "diffs": []
 }
+
+# Dhrumil, 5 Dec, macOS, FACTORY_OFFLINE=1 with every API key unset, main @ 8910af5
+--- packages/click-conflict-exclusive-group-A
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-conflict-exclusive-group-B
+{
+  "matches": true,
+  "diffs": []
+}
