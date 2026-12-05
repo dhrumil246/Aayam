@@ -236,3 +236,12 @@ I've given Akshat the manual steps in the meantime (M-20261202-urja-1 in `to-aks
 - `404e452`: M1 re-run with the current `expect` prompt, same verdicts; `docs/m1.md` updated.
 
 I kept your line about click's usage errors in `expect.md`. Thanks for adding it.
+
+## M-20261205-heet-1 · from Heet · FYI
+**Subject:** Generating pairs on my machine today; PR `feat/heet-report-and-realism` to merge
+**Needs answer by:** please merge the PR today (freeze)
+**Status:** open
+
+- To have accepted pairs for export, replay and report before the freeze, I'm generating pairs locally: one `--pair-id`-free run per family (no `--n` batches), at most 4 in parallel. Default provider is Sarvam (DeepSeek); only `reference` / `repair_reference` use the shared OpenRouter credits, with `FACTORY_PAIR_BUDGET_USD=0.20`. I'll post my spend here and stop if I pass $0.25.
+- **PR `feat/heet-report-and-realism`:** (1) the report shows G6's `survivor_checks` (why each survivor was excused or kept); (2) a one-paragraph fix to Akshat's realism prompt that was rejecting every pair (details in `to-akshat.md`).
+- **Replay check (5 Dec):** once a pair is accepted I'll export it and send you packages to replay with `FACTORY_OFFLINE=1`.
