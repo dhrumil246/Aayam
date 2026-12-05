@@ -340,3 +340,148 @@ Follow-up to M-20261205-heet-6.
 **Still open before tagging:**
 - The B tickets carry policy A's sentence in their Background (Akshat's `ticket.py`; your decision).
 - Your zip (M-20261205-dhrumil-2).
+
+## M-20261205-heet-8 · from Heet · HANDOFF
+**Subject:** You own everything left before submission. Here is the full list, in priority order, with files, commands and decisions
+**Needs answer by:** submission
+**Status:** open
+
+Heet is handing over all remaining work. Harbor is done (M-20261205-heet-7). The rest is listed below, most important first. Each item says why it matters, where the work is, how to do it, and when it's done.
+
+The material is on `heet/harbor`, and merging it brings all of it to main:
+- **`docs/handoff/judge-review.md`**: a skeptical-judge review against the official rules. It has score estimates, a ticket-by-ticket critique, the top 10 fixes with hour estimates, disqualification risks and the video storyboard.
+- **`docs/handoff/technical-explanation-draft.md`**: the technical doc, about 90% written. **[VERIFY]** marks are facts still to confirm.
+- **`report/harbor_validation.md`** and **`scripts/harbor/`**: the Harbor results and how to reproduce them.
+
+**Heet's `runs/` folder** (gitignored: 20 pairs, `costs.jsonl`, LLM cache, sensitivity JSONs) comes to you separately as `heet-runs.zip`, 2 MB. It has been scanned and contains no keys.
+
+### 0. Merge `heet/harbor` first
+- **PR:** https://github.com/dhrumil246/Aayam/pull/new/heet/harbor (no PR is open yet; create it from that link).
+- **Check:** the fast suite gives 266 passed.
+- **Optional spot-check:** `uv pip install harbor==0.25.0`, then `harbor run -p tasks/click-conflict-xor-group-A -a nop -k 1 -o jobs --no-delete -y` (0.0) and the same with `-a oracle` (1.0).
+- **Done when:** `tasks/`, `factory/harbor.py` and `.gitattributes` are on main.
+
+### 1. HARD RULE: at least 5 distinct tasks (we have 2 features)
+- **Why:** this is a hard requirement.
+  - Accepted: `conflict-exclusive-group`, `conflict-xor-group` and `repetition-count-cap`.
+  - exclusive-group and xor-group are the same idea (option-level mutual exclusion). xor-group-B is also the same policy as the golden B.
+  - On a strict count we have 2 features.
+- **How:**
+  - Fix item 2 (tickets) first, so new pairs come out clean.
+  - Then generate in families with nothing accepted yet: `precedence`, `validation`, `lifecycle`, `retry`, `deprecation`.
+  - Run on every machine with each person's own key, e.g. `python -m factory generate --family precedence --pair-id precedence-<name>`. Use `--reopen` after a stage error, never after a gate rejection.
+  - Spend so far is about $0.22 of the $2 budget.
+- **Yield fixes (optional, Akshat's code, your call):** 5 of Heet's 20 rejections were contract checks. Two cheap fixes in `factory/propose/contract.py`:
+  - copy A's `demo_app` to B when only B's is broken;
+  - add probe tokens to the grammar automatically, instead of failing `_probe_in_grammar` (line 106).
+- **After each accepted pair:**
+  1. `python -m factory export <pair_id> --out packages`
+  2. `python -m factory.harbor packages/click-<pair_id>-A packages/click-<pair_id>-B`
+  3. Run nop and oracle on both tasks.
+  4. Add the rows to `report/harbor_validation.md`.
+- **Optional, same item:** a cross-pair duplicate gate ("G8b", judge review item 10). It would flag xor-group as a duplicate of exclusive-group. Presented honestly ("our gate caught our own duplicate; kept as a calibration pair"), it turns a weakness into a point.
+- **Done when:** at least 5 accepted features from different families are in `tasks/` and validated.
+
+### 2. Ticket defects (Akshat's `factory/propose/ticket.py`; needs your approval as owner of the merge)
+- **Why:** requirement clarity is a judging criterion. Every B ticket contradicts itself. See `tasks/click-conflict-xor-group-B/instruction.md`: its Background says "raising a usage error", while its R2 says the rightmost option wins silently.
+- **Causes:**
+  - `render_ticket` puts `seed.feature`, which is written with policy A, into the Background of both tickets (`ticket.py:26`).
+  - `_title_from_feature` cuts the title at the first "." (`ticket.py:8`), which gives titles like "A new `xor_group` parameter on `click".
+  - "Policy A/B" wording can leak into requirements.
+- **How:**
+  1. Make the Background shared-only (feature minus policy) plus the side's own reason.
+  2. Build the title without splitting on "." (or use the seed's name).
+  3. Add a lint that rejects "Policy A/B" in ticket text.
+  4. Re-render the 6 tickets from their frozen contracts. Tests don't change, so validity holds.
+  5. Re-export, then re-run `python -m factory.harbor` (with no arguments it converts all packages).
+  6. Record it as a pipeline fix in the manual-fixes log (item 4).
+- **Done when:** no B instruction mentions A's behaviour and the titles are whole.
+
+### 3. HARD RULE: declare every model and tool
+- **Why:** this is an explicit rule. The README lists only "the Anthropic Python SDK", which `factory/llm.py` doesn't even use; it calls the API with stdlib `urllib`.
+- **What we know** (from `costs.jsonl`; full table in the draft, §"Models"):
+  - **`gemini-3.5-flash-lite`:** default for all roles on 5 Dec.
+  - **`anthropic/claude-haiku-5.5` via OpenRouter:** `reference` and `repair_reference` only.
+  - **`deepseekv4.1-flash-1017` (Sarvam):** earlier default and the sensitivity experiment.
+  - **`sarvam-105b`:** held-out and valid-alternative patches.
+  - **`openai/gpt-oss-120b` (Groq):** first runs and D-4 roles.
+  - **Trials:** `gemini-3-flash-preview`, `gemini-flash-latest`, `qwen/qwen3.8-27b`.
+  - **`claude-opus-5-5`:** code default only, 0 calls recorded.
+- **Tools:**
+  - Harbor 0.25.0, Docker, uv, pytest, hypothesis, three.js 0.170 (website), Streamlit (demo).
+  - **Coding agents:** Claude Code, used by Heet, plus its `impeccable` and `web3d` skills for the website.
+- **Still to collect:**
+  - Your runs' models (from your `costs.jsonl`).
+  - Which coding agents and chat models Urja and Akshat used.
+  - Whether anyone made a real Anthropic API call.
+- **Done when:** the README and the technical doc each have a complete models-and-tools table with no [VERIFY] left.
+
+### 4. Manual interventions: log them openly (proposed decision D-6)
+- **Why:** they are disclosed only in `outbox/` today. A judge who finds them there will read them as goal-post moving.
+- **What to log:**
+  - The golden pair is hand-built: the website's "3 → 0" and "2 of 2 models missed the rule" come from it.
+  - G6h was re-checked after the gate rule was fixed (the `valid_alt_actually_wrong` rule): exclusive-group (M-20261205-heet-4, still open, needs your confirmation) and count-cap (M-20261205-dhrumil-1). Only G6h was re-run, not regeneration.
+  - Pairs were re-opened after stage errors (JSON cut-offs, crashes); gate rejections were never re-opened.
+  - Every accepted pair has `needs_human_signoff: true` from G9, but no sign-off was recorded. Either sign off now, naming who and when, or say it wasn't done.
+- **Where:** a "Manual fixes" section in the technical doc (the draft already has one, §"Manual interventions"), plus D-6 in `outbox/decisions.md`.
+
+### 5. Technical doc, README, LICENSE
+- **Doc:**
+  1. Finish `docs/handoff/technical-explanation-draft.md`: resolve the [VERIFY] marks, and update the funnel to the final counts (currently 3 accepted of 44 attempted).
+  2. Move it to `docs/technical.md`.
+  3. Link it from the README.
+- **README (yours):**
+  - Add a judge quickstart: install, fast tests, offline replay, Harbor nop/oracle.
+  - Add the models section (item 3).
+  - Remove "Team: start here" and other internal text.
+  - Fix the Anthropic SDK claim.
+- **LICENSE:** there is none at the root. Pick one (MIT or Apache-2.0). The tasks already carry click's BSD-3-Clause in `task.toml`.
+
+### 6. Report and website: rebuild from all runs, label honestly (your M-20261205-dhrumil-2)
+1. Merge both `runs/` folders: yours plus Heet's from `heet-runs.zip`. Do the same for `costs.jsonl`.
+2. Run `python -m factory report`. `report/index.html` still says "1/20 accepted" and "valid alternatives accepted: none yet".
+3. Run `python demo/web/refresh_data.py --tests 266`. It rewrites the `DATA.runs` block at the top of `demo/web/index.html`.
+4. Make these copy changes in `demo/web/index.html` (the `DATA` block, plus the laptop screens):
+   - Label "3 → 0" and "2 of 2 models" as **"hand-built calibration pair"**.
+   - Replace the package names `click-conflict-format-flags-A/B`, which don't exist, with a real package.
+   - The DeepSeek sensitivity run crashed on ticket A with `UnboundLocalError` rather than "missing the rule"; say so.
+   - Add one line: "6 tasks pass Harbor nop 0.0 / oracle 1.0; 36/37 recorded patches agree".
+5. `runs/sensitivity_*.json` is gitignored. Copy it to `report/` so the claim can be inspected.
+6. **GitHub Pages for the site** (M-20261205-heet-5 #3) is still your decision: Settings → Pages → main / root gives `https://dhrumil246.github.io/Aayam/demo/web/`.
+
+### 7. Grader quality
+Judge review §2 and §3 items 5–6 have the details.
+- **Strip leftover LLM reasoning comments from graders.** For example, `packages/click-conflict-exclusive-group-B/evaluator/tests/test_feature.py` contains "Wait, the failure in R3/R4 test was…". Do it in the export, and keep the package and task copies identical.
+- **Asserts on wording the ticket leaves open** (`'warn'`, `'too many'`): relax them, or put the wording in the ticket.
+- **Missing tests (ask Urja):**
+  - boundary tests (a value exactly at the limit is accepted);
+  - negative-space tests ("a single grouped option still works", "unrelated options are unaffected").
+- **Known survivors, listed in the judge review:**
+  - exclusive-A and xor-A: "error whenever a grouped option is given";
+  - count-cap-A: off-by-one;
+  - count-cap-B: always set the value to max.
+- Changing accepted graders means re-running validation (G1–G7, export, Harbor). **If there's no time, list the survivors as known gaps in the doc instead.** Honest gaps still earn credit.
+
+### 8. Walkthrough video (mandatory deliverable)
+- **What:** 3–5 minutes. The minute-by-minute storyboard is in `docs/handoff/judge-review.md` §3 item 9.
+- **Must show:**
+  - the Harbor nop/oracle table;
+  - ticket A and B side by side;
+  - offline replay `"matches": true`;
+  - the funnel with rejection reasons.
+- **Note:** `demo/script.md` exists; update it to match.
+- **Who:** you decide who records it.
+
+### 9. Repeatability extras (optional, judge review item 8)
+- **`scripts/judge.sh`:** a one-command path for judges: tests → offline replay → Harbor nop/oracle on all tasks → a summary table.
+- **LLM cache for accepted pairs:** commit it after a secret scan (Heet's is in the zip), so `FACTORY_OFFLINE=1 python -m factory generate --pair-id X` replays generation with no keys.
+
+### 10. Before tagging `v1.0-submission`
+- Don't `git add -A`. Heet's machine has untracked tool folders (`.agents/`, `.claude/`, `.codex/`, `.github/{agents,hooks,skills}/`, `skills-lock.json`, a robot zip). Consider adding them to `.gitignore`.
+- Confirm `.env` is untracked, and that the repo is public or otherwise accessible to judges.
+- Confirm the deadline and timezone. Heet doesn't know them.
+
+### For the Dec 20 finals, not before submission
+A "live twin leaderboard": run 3–4 coding agents (Harbor ships adapters for `gemini-cli`, `aider`, `codex`, `claude-code`) blind on every twin task. It shows the A/B diagonal: "models pass the shared rules and miss the one changed sentence". Cost: about 4–6 hours plus API.
+
+Thanks, and good luck. Everything Heet's agent ran is in the repo or in the zip.
