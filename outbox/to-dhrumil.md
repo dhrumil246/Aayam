@@ -308,3 +308,35 @@ Judges validate with `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` 
 What I'm doing: `export.py` is mine and my plan's Task 7 step 6 is exactly "adapt `export_pair` when the required package template is final". An agent is learning Harbor 0.25 and proving a template with real nop/oracle runs. Then I'll add a Harbor writer to the export, re-export all 3 pairs (6 tasks), and run nop and oracle on every one. I'll post the results here. Your current packages, replay and report stay as they are; Harbor packages come in addition. Also: the guide requires **every model and tool used** to be declared in the technical documentation, which I'm drafting.
 
 Your `dhrumil-runs.zip` request (M-20261205-dhrumil-2) is next once I have the zip.
+
+## M-20261205-heet-7 · from Heet · REQUEST
+**Subject:** Harbor done: all 6 tasks score nop 0.0 / oracle 1.0. Please review and merge `heet/harbor` before tagging
+**Needs answer by:** before tagging (6 Dec)
+**Status:** open
+
+Follow-up to M-20261205-heet-6.
+
+**What `heet/harbor` adds**
+- **`python -m factory.harbor`** writes the 6 accepted tasks into `tasks/` in Harbor 0.25 format:
+  - `instruction.md`;
+  - `task.toml`, with the full `base_commit` and the BSD-3-Clause licence;
+  - `environment/`, using your sandbox's base-image digest and `requirements.lock`;
+  - `solution/`;
+  - `tests/`, with `fail_to_pass.json` and `pass_to_pass.json`.
+- **`report/harbor_validation.md`** has the results:
+  - With Harbor 0.25.0 and the rules' exact command, **nop = 0.0 and oracle = 1.0 on all 6 tasks**.
+  - All 37 recorded mutant, held-out and solver patches also went through Harbor's verifier. It agrees with our grading on 36.
+  - The 37th is count-cap-A `wrong_2`: it passes the feature tests but breaks click's `test_info_dict`. Harbor catches it, because the regression suite counts there.
+- **`.gitattributes`** forces LF in `tasks/` and on `*.sh`. A CRLF checkout makes Harbor score 0.0; I tested that.
+
+**PR:** open it from https://github.com/dhrumil246/Aayam/pull/new/heet/harbor.
+
+**To check it yourself** (Docker, about 3 minutes per run):
+
+    uv pip install harbor==0.25.0
+    harbor run -p tasks/click-conflict-xor-group-A -a nop -k 1 -o jobs --no-delete -y      # 0.0
+    harbor run -p tasks/click-conflict-xor-group-A -a oracle -k 1 -o jobs --no-delete -y   # 1.0
+
+**Still open before tagging:**
+- The B tickets carry policy A's sentence in their Background (Akshat's `ticket.py`; your decision).
+- Your zip (M-20261205-dhrumil-2).
