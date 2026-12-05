@@ -230,3 +230,12 @@ Ask: replace the body's parse with `data = _parse_json(text)` (catching `json.JS
 **Status:** done
 
 To unblock the batch, I made the change from M-20261130-dhrumil-6 myself: `edits_from_reply` now parses with `factory.llm._parse_json` (raw newlines in strings, fenced blocks, trailing junk and commas), and the now-unused `import re` is gone. Return values are unchanged: the edits list, or `None` when the reply isn't edits JSON. One new case in `tests/evaluate/test_solver.py::test_edits_from_reply` covers the raw-newline reply Haiku sent on a real pair.
+
+## M-20261205-dhrumil-1 · from Dhrumil · FYI
+**Subject:** I extended your G6h rule: a valid alternative that doesn't apply is "no evidence", not a failure
+**Needs answer by:** FYI; tell me if you'd rather keep the strict rule
+**Status:** done
+
+Same idea as your `valid_alt_actually_wrong` case. In `factory/evaluate/heldout.py` `g6h_heldout`, a valid alternative with verdict `did_not_apply` now counts as no evidence, like one the judge says the ticket forbids. If no alternative is usable, the gate passes with `valid_alt_passes: None` and a `note` naming the cause. It still fails when the final grader rejects a usable alternative, or when there is no alternative at all (`reason: "no valid alternative"`). Tests: `test_g6h_skips_patches_that_do_not_apply` now expects a pass, and the new `test_g6h_without_any_valid_alternative_fails` covers the empty case.
+
+Re-check, done your way: I re-ran **only G6h** on `repetition-count-cap` (no other stage, no regeneration, no paid calls). A: the alternative didn't apply, and neither grader accepted a wrong patch (`wrong_2` is accepted, but the judge called it `heldout_actually_valid`). B: `valid_alt_actually_wrong`, and neither grader accepted a wrong patch. The pair is now `accepted`. `state.json` has `g6h_rechecked`.

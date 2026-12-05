@@ -101,7 +101,8 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
     wrong = [r for r in per_patch.values() if r["kind"] == "heldout_wrong" and "verdict" not in r]
     alts = [r for r in per_patch.values() if r["kind"] == "valid_alt"]
     judged_wrong = [r for r in alts if r.get("verdict") == "valid_alt_actually_wrong"]
-    usable = [r for r in alts if r not in judged_wrong]
+    unapplied = [r for r in alts if r.get("verdict") == "did_not_apply"]
+    usable = [r for r in alts if "verdict" not in r]
     detail = {
         "initial_accepted_wrong": sum(r["initial"] for r in wrong),
         "final_accepted_wrong": sum(r["final"] for r in wrong),
@@ -109,10 +110,11 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
         "per_patch": per_patch,
     }
     passed = detail["valid_alt_passes"]
-    if judged_wrong and not usable:  # the grader rightly rejected the only alternative(s)
+    if alts and not usable:  # no evidence either way about the grader on a correct alternative
         detail["valid_alt_passes"], passed = None, True
-        detail["note"] = "no correct valid alternative: the model's alternative broke the ticket and the grader rejected it"
+        detail["note"] = "; ".join(
+            ["no correct valid alternative: the model's alternative broke the ticket and the grader rejected it"] * bool(judged_wrong)
+            + ["the valid alternative did not apply to the pinned repo, so it graded nothing"] * bool(unapplied))
     elif not passed:
-        detail["reason"] = ("no valid alternative applied" if not usable or any("verdict" in r for r in usable)
-                            else "the final grader rejects the valid alternative")
+        detail["reason"] = "no valid alternative" if not alts else "the final grader rejects the valid alternative"
     return GateResult("G6h", passed=passed, detail=detail)

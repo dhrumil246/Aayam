@@ -78,8 +78,15 @@ def test_g6h_skips_patches_that_do_not_apply(pair, fake_sandbox, tmp_path, faili
     patches = _g6h_setup(pair, fake_sandbox, tmp_path, failing)
     fake_sandbox["applies"] = False
     result = heldout.g6h_heldout(pair, "A", patches)
-    assert result.detail["initial_accepted_wrong"] == 0 and not result.passed
-    assert result.detail["reason"] == "no valid alternative applied"
+    """A valid alternative that doesn't apply graded nothing: no evidence either way, so it can't fail the gate."""
+    assert result.detail["initial_accepted_wrong"] == 0 and result.passed
+    assert result.detail["valid_alt_passes"] is None and "did not apply" in result.detail["note"]
+
+
+def test_g6h_without_any_valid_alternative_fails(pair, fake_sandbox, tmp_path, failing):
+    patches = [p for p in _g6h_setup(pair, fake_sandbox, tmp_path, failing) if p.kind != "valid_alt"]
+    result = heldout.g6h_heldout(pair, "A", patches)
+    assert not result.passed and result.detail["reason"] == "no valid alternative"
 
 
 def test_bad_ideas_json_is_retried_then_skipped(pair, fake_llm, fake_sandbox, fake_repo, tmp_path):
