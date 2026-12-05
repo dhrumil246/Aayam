@@ -158,7 +158,8 @@ def _call_openai_compatible(prompt: str, model: str, base: str | None,
             if e.code not in (429, 503) or attempt == RATE_LIMIT_RETRIES:  # rate limit or overloaded
                 raise RuntimeError(f"{base} returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
             time.sleep(float(e.headers.get("retry-after") or 5 * 2 ** attempt))
-        except (TimeoutError, urllib.error.URLError) as e:  # hung or dropped connection: transient
+        # Hung or dropped connection, incl. http.client.RemoteDisconnected (a ConnectionError): transient.
+        except (TimeoutError, ConnectionError, urllib.error.URLError) as e:
             if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):  # permanent: don't wait
                 raise RuntimeError(f"{base}: certificate check failed ({e.reason}). On macOS with python.org "
                                    "Python, run 'Install Certificates.command' once.") from e
