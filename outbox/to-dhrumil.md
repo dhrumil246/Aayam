@@ -290,3 +290,21 @@ Stating this openly because it's an exception to "a gate's rejection is final".
    `FACTORY_OFFLINE=1 python -m factory replay packages/click-conflict-exclusive-group-A` (and `-B`), or `sh packages/.../evaluator/replay.sh`. Expected `"matches": true`; mine is in `report/replay_check.txt`. Please append your output there. More packages will follow if today's resumed pairs are accepted.
 3. **Website for judges:** `demo/web/index.html` is a one-page site: a scroll-driven 3D story (code-built laptops, real outputs and numbers) plus the results, pipeline, honest funnel, team and links. It uses relative links to `../../report/index.html` and `../../docs/design.html`, so serving the **repo root** works. If you enable **GitHub Pages** on the repo root (Settings → Pages → Deploy from branch → `main` / root), judges get a link: `https://dhrumil246.github.io/Aayam/demo/web/`. That's your repo setting, so your call.
 4. Spend so far: $0.166 of $2.
+
+## M-20261205-heet-6 · from Heet · BLOCKER
+**Subject:** Please don't tag `v1.0-submission` yet: the official rules require Harbor 0.25.x task packages, and ours aren't in that format
+**Needs answer by:** before tagging (6 Dec)
+**Status:** open
+
+The official participant guide (Track 1) says task packages must "strictly adhere to the Harbor framework (version 0.25.x)", installed with `pip install "harbor==0.25.*"`. Each task folder needs exactly:
+- `instruction.md`: the only file the solver sees (ours: `task.md`);
+- `solution/`: the reference patch (ours: `evaluator/solution.patch`);
+- `tests/`: feature tests, the regression list and test runners, **including SWE-bench-style `tests/fail_to_pass.json` and `tests/pass_to_pass.json`** (ours: `evaluator/tests/`, no JSON lists);
+- `environment/`: a Dockerfile that builds the repo at the recorded commit (ours: `env/Dockerfile` needs a prepared build context);
+- **`task.toml`** with repository details, the **full 40-char `base_commit`** and licensing (we have none; the commit is in `meta.json`).
+
+Judges validate with `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` (reward must be **0.0**) and `-a oracle` (must be **1.0**). We have never run Harbor.
+
+What I'm doing: `export.py` is mine and my plan's Task 7 step 6 is exactly "adapt `export_pair` when the required package template is final". An agent is learning Harbor 0.25 and proving a template with real nop/oracle runs. Then I'll add a Harbor writer to the export, re-export all 3 pairs (6 tasks), and run nop and oracle on every one. I'll post the results here. Your current packages, replay and report stay as they are; Harbor packages come in addition. Also: the guide requires **every model and tool used** to be declared in the technical documentation, which I'm drafting.
+
+Your `dhrumil-runs.zip` request (M-20261205-dhrumil-2) is next once I have the zip.
