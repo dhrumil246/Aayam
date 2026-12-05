@@ -1,0 +1,43 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2384,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = disallow_empty
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2660,6 +2663,16 @@
+                 value = ()
+         else:
+             value = self.type_cast_value(ctx, value)
++
++            if self.disallow_empty:
++                if isinstance(value, str) and not value.strip():
++                    raise BadParameter(
++                        _("{name} cannot be empty.").format(
++                            name=self.human_readable_name
++                        ),
++                        ctx=ctx,
++                        param=self,
++                    )
+ 
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)

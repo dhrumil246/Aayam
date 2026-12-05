@@ -1,0 +1,69 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2384,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = disallow_empty
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2663,6 +2666,9 @@
+ 
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
++
++        if self.disallow_empty and isinstance(value, str) and not value.strip():
++            raise ValueError("Value cannot be empty.")
+ 
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+@@ -2983,6 +2989,7 @@
+     def __init__(
+         self,
+         param_decls: cabc.Sequence[str] | None = None,
++        disallow_empty: bool = False,
+         show_default: bool | str | None = None,
+         prompt: bool | str = False,
+         confirmation_prompt: bool | str = False,
+@@ -3007,6 +3014,7 @@
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            disallow_empty=disallow_empty,
+             **attrs,
+         )
+ 
+@@ -3715,6 +3723,7 @@
+         param_decls: cabc.Sequence[str],
+         required: bool | None = None,
+         help: str | None = None,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3730,7 +3739,7 @@
+         if "multiple" in attrs:
+             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+ 
+-        super().__init__(param_decls, required=required, help=help, **attrs)
++        super().__init__(param_decls, required=required, help=help, disallow_empty=disallow_empty, **attrs)
+ 
+     @property
+     def human_readable_name(self) -> str:

@@ -1,0 +1,283 @@
+FFFF.F                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_new__R1__option_argument_accept_disallow_empty_parameter _________
+
+    def test_new__R1__option_argument_accept_disallow_empty_parameter():
+        # Verify that constructing Option and Argument with disallow_empty succeeds
+>       opt = click.Option(['--foo'], disallow_empty=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff994ed1f0>
+param_decls = ['--foo'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'disallow_empty': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'disallow_empty'
+
+src/click/core.py:3004: TypeError
+____________ test_new__R2__empty_string_option_raises_bad_parameter ____________
+
+    def test_new__R2__empty_string_option_raises_bad_parameter():
+        # Provide an empty string to an option with disallow_empty=True
+>       result = run(['--name', ''])
+                 ^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff994ee2d0>
+param_decls = ('--name',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = STRING, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'disallow_empty': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'disallow_empty'
+
+src/click/core.py:3004: TypeError
+___________ test_new__R2__empty_string_argument_raises_bad_parameter ___________
+
+    def test_new__R2__empty_string_argument_raises_bad_parameter():
+        @click.command()
+>       @click.argument('val', type=click.STRING, disallow_empty=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:346: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Argument' object has no attribute 'name'") raised in repr()] Argument object at 0xffff994f01a0>
+param_decls = ('val',), required = True, help = None
+attrs = {'type': STRING, 'disallow_empty': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str],
+        required: bool | None = None,
+        help: str | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        # Auto-detect the requirement status of the argument if not explicitly set.
+        if required is None:
+            # The argument gets automatically required if it has no explicit default
+            # value set and is setup to match at least one value.
+            if attrs.get("default", UNSET) is UNSET:
+                required = attrs.get("nargs", 1) > 0
+            # If the argument has a default value, it is not required.
+            else:
+                required = False
+    
+        if "multiple" in attrs:
+            raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+    
+>       super().__init__(param_decls, required=required, help=help, **attrs)
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'disallow_empty'
+
+src/click/core.py:3733: TypeError
+________________ test_new__R3__whitespace_only_string_is_valid _________________
+
+    def test_new__R3__whitespace_only_string_is_valid():
+        # Whitespace-only strings should be treated as valid non-empty inputs
+>       result = run(['--name', '   '])
+                 ^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff994f1130>
+param_decls = ('--name',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = STRING, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'disallow_empty': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'disallow_empty'
+
+src/click/core.py:3004: TypeError
+__________________________ test_new__R3__pivot_probe ___________________________
+
+    def test_new__R3__pivot_probe():
+>       outcome = run(['--name', '   '], env={}, input=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+_feature_tests/test_feature.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_feature_tests/test_feature.py:31: in run
+    result = CliRunner().invoke(load_cli(), argv, env=env or None, input=input)
+                                ^^^^^^^^^^
+_feature_tests/test_feature.py:25: in load_cli
+    exec(compile(DEMO_APP, "demo_app.py", "exec"), ns)
+demo_app.py:4: in <module>
+    ???
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0xffff994f0110>
+param_decls = ('--name',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = STRING, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'disallow_empty': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'disallow_empty'
+
+src/click/core.py:3004: TypeError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter
+FAILED _feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid
+FAILED _feature_tests/test_feature.py::test_new__R3__pivot_probe - TypeError:...
+5 failed, 1 passed in 0.74s

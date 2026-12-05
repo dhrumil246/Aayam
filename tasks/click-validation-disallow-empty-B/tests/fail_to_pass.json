@@ -1,0 +1,7 @@
+[
+  "_feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter",
+  "_feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter",
+  "_feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter",
+  "_feature_tests/test_feature.py::test_new__R3__pivot_probe",
+  "_feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid"
+]

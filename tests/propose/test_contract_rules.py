@@ -93,3 +93,15 @@ def test_parameter_keyword_allowed_on_option():
         c.demo_app = "import click\n\n@click.command()\n@click.option('--x', deprecated_alias='y')\ndef cli(x):\n    pass\n"
     assert not any("deprecated_alias" in e for e in validate_contracts(a, b))
 
+
+
+def test_probe_stdin_and_env_are_added_to_the_grammar():
+    """A real retry pair was refused only because its probe's stdin wasn't listed in grammar.stdin."""
+    from factory.propose.contract import _add_probe_inputs, _probe_in_grammar
+    from factory.schema import Contract, Invocation, load
+    from pathlib import Path
+    c = load(Contract, Path(__file__).resolve().parents[2] / "fixtures" / "golden" / "contract_A.json")
+    c.probe = Invocation(c.probe.argv, env={"APP_MODE": "x"}, input="bad\nagain\n")
+    c.grammar.pop("stdin", None)
+    _add_probe_inputs(c)
+    assert not [e for e in _probe_in_grammar(c.probe, c.grammar) if "stdin" in e or "env" in e]

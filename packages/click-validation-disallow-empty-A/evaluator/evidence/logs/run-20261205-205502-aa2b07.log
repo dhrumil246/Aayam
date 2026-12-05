@@ -1,0 +1,16 @@
+.......F                                                                 [100%]
+=================================== FAILURES ===================================
+__________________________ test_new__R3__pivot_probe ___________________________
+
+    def test_new__R3__pivot_probe():
+        outcome = run(['--name', '   '], env={}, input=None)
+        assert (outcome.exit_code != 0), 'R3: the command exits with a non‑zero status because validation failed'
+>       assert (outcome.exception_type is None), 'R3: no uncaught exception is propagated (Click handled the error)'
+E       AssertionError: R3: no uncaught exception is propagated (Click handled the error)
+E       assert 'ValueError' is None
+E        +  where 'ValueError' = namespace(exit_code=1, output='', exception_type='ValueError').exception_type
+
+_feature_tests/test_feature.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R3__pivot_probe - AssertionE...
+1 failed, 7 passed in 0.50s

@@ -1,0 +1,30 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,7 +2353,9 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
++        self.disallow_empty = disallow_empty
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
+@@ -2567,6 +2570,9 @@
+         """Convert and validate a value against the parameter's
+         :attr:`type`, :attr:`multiple`, and :attr:`nargs`.
+         """
++        if self.disallow_empty and value == "":
++            raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
++
+         if value is None:
+             if self.multiple or self.nargs == -1:
+                 return ()

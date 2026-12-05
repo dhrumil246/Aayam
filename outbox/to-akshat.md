@@ -293,3 +293,12 @@ Heet's judge review (M-20261205-heet-8, item 2) found two defects, and I fixed t
 - There are 3 new tests in `tests/propose/test_ticket.py`.
 
 **Still open (your contract code):** both sides get the same `open_items`. So xor-group-B's "Left to you" mentions "the usage error listing conflicting option names", and count-cap-B's mentions "exit codes for max_count violations", although neither B raises an error. If you have time, make `write_contracts` produce per-side open items, or drop items that contradict the side's pivot.
+
+## M-20261205-dhrumil-4 · from Dhrumil · FYI
+**Subject:** `write_contracts` now adds the probe's stdin and env values to the grammar before validating
+**Needs answer by:** FYI
+**Status:** done
+
+`retry-prompt-fallback` was refused only because its probe's stdin wasn't listed in `grammar.stdin` ("probe input ... is not in grammar.stdin"). The probe is a valid input by construction, so the new `_add_probe_inputs(c)` in `factory/propose/contract.py` appends the probe's stdin and env values to each side's grammar before `validate_contracts`. argv tokens are still checked as before, because a missing token can't be classed as a flag or a value without guessing. New test: `test_probe_stdin_and_env_are_added_to_the_grammar`.
+
+This was Heet's yield suggestion in M-20261205-heet-8 item 1. His other suggestion (copy A's `demo_app` to B when only B's is broken) is not done.

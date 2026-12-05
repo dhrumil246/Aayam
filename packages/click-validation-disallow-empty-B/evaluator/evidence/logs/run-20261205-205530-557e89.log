@@ -1,0 +1,35 @@
+.FF...                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_new__R2__empty_string_option_raises_bad_parameter ____________
+
+    def test_new__R2__empty_string_option_raises_bad_parameter():
+        # Provide an empty string to an option with disallow_empty=True
+        result = run(['--name', ''])
+        assert result.exit_code != 0
+>       assert result.exception_type == 'BadParameter'
+E       AssertionError: assert 'ValueError' == 'BadParameter'
+E         
+E         - BadParameter
+E         + ValueError
+
+_feature_tests/test_feature_initial.py:53: AssertionError
+___________ test_new__R2__empty_string_argument_raises_bad_parameter ___________
+
+    def test_new__R2__empty_string_argument_raises_bad_parameter():
+        @click.command()
+        @click.argument('val', type=click.STRING, disallow_empty=True)
+        def arg_cli(val):
+            click.echo(val)
+    
+        runner = CliRunner()
+        result = runner.invoke(arg_cli, [''])
+        assert result.exit_code != 0
+>       assert result.exception_type == 'BadParameter'
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'exception_type'
+
+_feature_tests/test_feature_initial.py:65: AttributeError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter
+2 failed, 4 passed in 0.48s

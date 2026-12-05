@@ -1,0 +1,76 @@
+{
+  "grades": {
+    "valid_alt_B.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter": "missing_api",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      }
+    },
+    "wrong_1.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter": "missing_api",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      }
+    },
+    "wrong_2.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter": "missing_api",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R3__pivot_probe": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R3__whitespace_only_string_is_valid": "passed",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      }
+    },
+    "wrong_3.patch": {
+      "final": {
+        "_feature_tests/test_feature.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter": "passed",
+        "_feature_tests/test_feature.py::test_new__R3__pivot_probe": "assertion",
+        "_feature_tests/test_feature.py::test_new__R3__whitespace_only_string_is_valid": "assertion",
+        "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      },
+      "initial": {
+        "_feature_tests/test_feature_initial.py::test_new__R1__option_argument_accept_disallow_empty_parameter": "passed",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter": "missing_api",
+        "_feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R3__pivot_probe": "assertion",
+        "_feature_tests/test_feature_initial.py::test_new__R3__whitespace_only_string_is_valid": "assertion",
+        "_feature_tests/test_feature_initial.py::test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work": "passed"
+      }
+    }
+  }
+}

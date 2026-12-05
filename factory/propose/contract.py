@@ -103,6 +103,24 @@ def _allowed_tokens(grammar: dict) -> tuple[set[str], set[str], set[str]]:
     return flags, opt_values, arg_values
 
 
+def _add_probe_inputs(c: Contract) -> None:
+    """Put the probe's own stdin and env values into the grammar (the model often forgets them).
+
+    They are valid inputs by construction, so search may draw them; argv tokens are left to the
+    check below, because a missing token can't be classed as a flag or a value without guessing.
+    """
+    g = c.grammar
+    if c.probe.input is not None and isinstance(g.get("stdin", []), list) and c.probe.input not in g.get("stdin", []):
+        g["stdin"] = [*g.get("stdin", []), c.probe.input]
+    env = g.get("env", {})
+    if isinstance(env, dict):
+        for k, v in c.probe.env.items():
+            if isinstance(env.get(k, []), list) and v not in env.get(k, []):
+                env[k] = [*env.get(k, []), v]
+        if c.probe.env:
+            g["env"] = env
+
+
 def _probe_in_grammar(probe: Invocation, grammar: dict) -> list[str]:
     errors: list[str] = []
     options = grammar.get("options")
@@ -211,6 +229,8 @@ def write_contracts(seed: Seed, surface: str) -> tuple[Contract, Contract]:
         except (KeyError, TypeError) as exc:  # wrong or missing field names: retry with feedback
             last_errors = [f"reply does not match the contract JSON shape: {exc!r}"]
         else:
+            for c in (a, b):
+                _add_probe_inputs(c)
             last_errors = validate_contracts(a, b)
             if not last_errors:
                 return a, b

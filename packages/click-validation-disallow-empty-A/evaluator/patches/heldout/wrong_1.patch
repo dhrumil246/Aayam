@@ -1,0 +1,29 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,7 +2353,9 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
++        self.disallow_empty = disallow_empty
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
+@@ -2659,6 +2662,8 @@
+             if self.multiple or self.nargs == -1:
+                 value = ()
+         else:
++            if self.disallow_empty and isinstance(value, str) and not value.strip():
++                raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
+             value = self.type_cast_value(ctx, value)
+ 
+         if self.required and self.value_is_missing(value):

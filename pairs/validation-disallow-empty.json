@@ -1,0 +1,46 @@
+{
+  "cross_grade": {
+    "A": {
+      "grader": "B",
+      "log": "runs/validation-disallow-empty/logs/run-20261205-205000-316048.log",
+      "pivot_failures": {
+        "_feature_tests/test_B.py::test_new__R3__pivot_probe": "assertion",
+        "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid": "assertion"
+      }
+    },
+    "B": {
+      "grader": "A",
+      "log": "runs/validation-disallow-empty/logs/run-20261205-205001-8bfe20.log",
+      "pivot_failures": {
+        "_feature_tests/test_A.py::test_new__R3__argument_rejects_whitespace_only_string": "assertion",
+        "_feature_tests/test_A.py::test_new__R3__option_rejects_whitespace_only_string": "assertion",
+        "_feature_tests/test_A.py::test_new__R3__pivot_probe": "assertion"
+      }
+    }
+  },
+  "packages": {
+    "A": "click-validation-disallow-empty-A",
+    "B": "click-validation-disallow-empty-B"
+  },
+  "pair_id": "validation-disallow-empty",
+  "pivots": {
+    "A": {
+      "id": "R3",
+      "pivot": true,
+      "text": "Whitespace-only strings are treated as empty values and rejected alongside zero-length strings."
+    },
+    "B": {
+      "id": "R3",
+      "pivot": true,
+      "text": "Whitespace-only strings are treated as valid non-empty inputs and only strictly zero-length strings are rejected."
+    }
+  },
+  "probe": {
+    "argv": [
+      "--name",
+      "   "
+    ],
+    "env": {},
+    "input": null
+  }
+}

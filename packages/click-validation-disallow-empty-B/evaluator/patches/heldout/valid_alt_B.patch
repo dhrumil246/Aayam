@@ -1,0 +1,81 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2384,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = disallow_empty
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2567,6 +2570,21 @@
+         """Convert and validate a value against the parameter's
+         :attr:`type`, :attr:`multiple`, and :attr:`nargs`.
+         """
++        if self.disallow_empty:
++            def _validate_not_empty(x: t.Any) -> t.Any:
++                if isinstance(x, str) and x == "":
++                    raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
++                return x
++
++            if value is not None:
++                if self.multiple:
++                    value = tuple(_validate_not_empty(x) for x in _check_iter(value))
++                elif self.nargs == -1:
++                    value = tuple(_validate_not_empty(x) for x in _check_iter(value))
++                elif self.nargs > 1:
++                    value = tuple(_validate_not_empty(x) for x in _check_iter(value))
++                else:
++                    value = _validate_not_empty(value)
+         if value is None:
+             if self.multiple or self.nargs == -1:
+                 return ()
+@@ -2999,6 +3017,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3026,7 @@
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            disallow_empty=disallow_empty,
+             **attrs,
+         )
+ 
+@@ -3715,6 +3735,7 @@
+         param_decls: cabc.Sequence[str],
+         required: bool | None = None,
+         help: str | None = None,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3730,7 +3751,7 @@
+         if "multiple" in attrs:
+             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+ 
+-        super().__init__(param_decls, required=required, help=help, **attrs)
++        super().__init__(param_decls, required=required, help=help, disallow_empty=disallow_empty, **attrs)
+ 
+     @property
+     def human_readable_name(self) -> str:

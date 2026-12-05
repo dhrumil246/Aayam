@@ -1,0 +1,47 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2322,6 +2322,7 @@
+     _custom_shell_complete: (
+         t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None
+     )
++    disallow_empty: bool
+     deprecated: bool | str
+     help: str | None
+ 
+@@ -2330,6 +2331,7 @@
+         param_decls: cabc.Sequence[str] | None = None,
+         type: types.ParamType[t.Any] | t.Any | None = None,
+         required: bool = False,
++        disallow_empty: bool = False,
+         # XXX The default historically embed two concepts:
+         # - the declaration of a Parameter object carrying the default (handy to
+         #   arbitrage the default value of coupled Parameters sharing the same
+@@ -2367,6 +2369,7 @@
+                 nargs = 1
+ 
+         self.required = required
++        self.disallow_empty = disallow_empty
+         self.callback = callback
+         self.nargs = nargs
+         self.multiple = multiple
+@@ -2615,9 +2618,17 @@
+                 return tuple(self.type(x, self, ctx) for x in value)
+ 
+         if self.multiple:
+-            return tuple(convert(x) for x in check_iter(value))
+-
+-        return convert(value)
++            res = tuple(convert(x) for x in check_iter(value))
++            if self.disallow_empty:
++                for x in res:
++                    if isinstance(x, str) and len(x) == 0:
++                        raise ValueError("Value cannot be empty.")
++            return res
++
++        res = convert(value)
++        if self.disallow_empty and isinstance(res, str) and len(res) == 0:
++            raise ValueError("Value cannot be empty.")
++        return res
+ 
+     def value_is_missing(self, value: t.Any) -> bool:
+         """A value is considered missing if:

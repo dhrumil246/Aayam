@@ -1,0 +1,55 @@
+.FFF.F                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_new__R2__empty_string_option_raises_bad_parameter ____________
+
+    def test_new__R2__empty_string_option_raises_bad_parameter():
+        # Provide an empty string to an option with disallow_empty=True
+        result = run(['--name', ''])
+        assert result.exit_code != 0
+>       assert result.exception_type == 'BadParameter'
+E       assert None == 'BadParameter'
+E        +  where None = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--name': Value cannot be empty.\n", exception_type=None).exception_type
+
+_feature_tests/test_feature_initial.py:53: AssertionError
+___________ test_new__R2__empty_string_argument_raises_bad_parameter ___________
+
+    def test_new__R2__empty_string_argument_raises_bad_parameter():
+        @click.command()
+        @click.argument('val', type=click.STRING, disallow_empty=True)
+        def arg_cli(val):
+            click.echo(val)
+    
+        runner = CliRunner()
+        result = runner.invoke(arg_cli, [''])
+        assert result.exit_code != 0
+>       assert result.exception_type == 'BadParameter'
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'exception_type'
+
+_feature_tests/test_feature_initial.py:65: AttributeError
+________________ test_new__R3__whitespace_only_string_is_valid _________________
+
+    def test_new__R3__whitespace_only_string_is_valid():
+        # Whitespace-only strings should be treated as valid non-empty inputs
+        result = run(['--name', '   '])
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--name': Value cannot be empty.\n", exception_type=None).exit_code
+
+_feature_tests/test_feature_initial.py:71: AssertionError
+__________________________ test_new__R3__pivot_probe ___________________________
+
+    def test_new__R3__pivot_probe():
+        outcome = run(['--name', '   '], env={}, input=None)
+>       assert (outcome.exit_code == 0), 'R3: command exits with success'
+E       AssertionError: R3: command exits with success
+E       assert 2 == 0
+E        +  where 2 = namespace(exit_code=2, output="Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--name': Value cannot be empty.\n", exception_type=None).exit_code
+
+_feature_tests/test_feature_initial.py:90: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__empty_string_option_raises_bad_parameter
+FAILED _feature_tests/test_feature_initial.py::test_new__R2__empty_string_argument_raises_bad_parameter
+FAILED _feature_tests/test_feature_initial.py::test_new__R3__whitespace_only_string_is_valid
+FAILED _feature_tests/test_feature_initial.py::test_new__R3__pivot_probe - As...
+4 failed, 2 passed in 0.49s

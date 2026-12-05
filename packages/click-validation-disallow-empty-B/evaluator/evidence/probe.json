@@ -1,0 +1,69 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": true
+      },
+      {
+        "assertion": "outcome.exception_type is None",
+        "ok": true
+      },
+      {
+        "assertion": "'Hello' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": false
+      },
+      {
+        "assertion": "outcome.exception_type is None",
+        "ok": true
+      },
+      {
+        "assertion": "'Hello' in outcome.output",
+        "ok": false
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "command exits with success",
+      "python": "outcome.exit_code == 0",
+      "requirement_id": "R3"
+    },
+    {
+      "description": "no uncaught exception was raised",
+      "python": "outcome.exception_type is None",
+      "requirement_id": "R3"
+    },
+    {
+      "description": "output contains the greeting",
+      "python": "'Hello' in outcome.output",
+      "requirement_id": "R3"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "--name",
+      "   "
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "Hello    \n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--name': name cannot be empty.\n"
+    }
+  }
+}

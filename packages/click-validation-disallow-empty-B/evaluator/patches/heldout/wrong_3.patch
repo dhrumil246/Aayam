@@ -1,0 +1,52 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2384,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = disallow_empty
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2615,9 +2618,22 @@
+                 return tuple(self.type(x, self, ctx) for x in value)
+ 
+         if self.multiple:
+-            return tuple(convert(x) for x in check_iter(value))
+-
+-        return convert(value)
++            res = tuple(convert(x) for x in check_iter(value))
++        else:
++            res = convert(value)
++
++        if self.disallow_empty:
++            def _check_empty(v: t.Any) -> None:
++                if isinstance(v, str) and not v.strip():
++                    raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
++
++            if self.multiple or self.nargs != -1:
++                for item in (res if self.multiple or self.nargs != 1 else (res,)):
++                    _check_empty(item)
++            else:
++                _check_empty(res)
++
++        return res
+ 
+     def value_is_missing(self, value: t.Any) -> bool:
+         """A value is considered missing if:

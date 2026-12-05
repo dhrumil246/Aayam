@@ -1,0 +1,52 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2384,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = disallow_empty
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2663,6 +2666,9 @@
+ 
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
++
++        if self.disallow_empty and isinstance(value, str) and not value.strip():
++            raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
+ 
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+@@ -2999,6 +3005,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3014,7 @@
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            disallow_empty=disallow_empty,
+             **attrs,
+         )
+ 

@@ -1,0 +1,24 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2382,6 +2382,7 @@
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.disallow_empty = kwargs.pop("disallow_empty", False)
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2660,6 +2661,13 @@
+                 value = ()
+         else:
+             value = self.type_cast_value(ctx, value)
++
++        if getattr(self, "disallow_empty", False):
++            items = value if isinstance(value, tuple) else (value,)
++            if any(isinstance(item, str) and item == "" for item in items):
++                raise BadParameter(
++                    _("Empty values are not allowed."), ctx=ctx, param=self
++                )
+ 
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)

@@ -1,0 +1,301 @@
+{
+  "cost_usd": 0.0135,
+  "demo_app": "import click\n\n@click.command()\n@click.option('--name', type=click.STRING, disallow_empty=True)\ndef cli(name):\n    click.echo(f'Hello {name}')\n\nif __name__ == '__main__':\n    cli()",
+  "family": "validation",
+  "gates": [
+    {
+      "detail": {
+        "matches": [
+          "src/click/__init__.py:33: from .exceptions import BadParameter as BadParameter",
+          "src/click/core.py:28: from .exceptions import BadParameter",
+          "src/click/core.py:158: except BadParameter as e:",
+          "src/click/core.py:2733: raise BadParameter(",
+          "src/click/core.py:2755: raise BadParameter(",
+          "src/click/types.py:17: from .exceptions import BadParameter",
+          "src/click/types.py:222: raise BadParameter(message, ctx=ctx, param=param)",
+          "src/click/exceptions.py:114: class BadParameter(UsageError):",
+          "src/click/core.py:692: @click.option(\"--name\")",
+          "src/click/core.py:1949: @click.option('-i', '--input', default=23)",
+          "docs/exceptions.md:131: @click.option('--this')",
+          "docs/exceptions.md:155: @click.option('--this')",
+          "docs/parameters.md:47: @click.option('-g', '--gluten-free/--no-gluten-free', default=False)",
+          "docs/parameters.md:65: | | `@click.argument('recipe')` | `@click.option('-g', '--gluten-free/--no-gluten-free')` |",
+          "docs/faqs.md:242: @click.option(\"--src\", type=click.Path())",
+          "docs/faqs.md:243: @click.option(\"--dest\", shell_complete=complete_dirs)",
+          "docs/parameters.md:46: @click.argument('recipe')",
+          "docs/parameters.md:65: | | `@click.argument('recipe')` | `@click.option('-g', '--gluten-free/--no-gluten-free')` |",
+          "docs/faqs.md:48: @click.argument(\"datestr\")",
+          "docs/faqs.md:75: @click.argument('message')",
+          "docs/faqs.md:221: @click.argument(\"source\", type=click.Path(exists=True))",
+          "docs/complex.md:121: @click.argument('src')",
+          "docs/complex.md:122: @click.argument('dest', required=False)",
+          "docs/complex.md:136: @click.argument('src')"
+        ],
+        "reason": "The code and documentation show no 'disallow_empty' parameter on click.Option or click.Argument, so the feature is not present.",
+        "side": null,
+        "terms": [
+          "disallow_empty",
+          "empty_string",
+          "BadParameter",
+          "click.Option",
+          "click.Argument"
+        ]
+      },
+      "gate": "G8",
+      "passed": true
+    },
+    {
+      "detail": {
+        "comment": "The feature integrates smoothly into Click's parameter validation lifecycle with clear, opposing design policies and high practical value for strict CLI parsers.",
+        "fit": 5,
+        "mean": 4.67,
+        "needs_human_signoff": true,
+        "reason": 5,
+        "side": null,
+        "usefulness": 4
+      },
+      "gate": "G9",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_failures": {},
+        "log": "runs/validation-disallow-empty/logs/run-20261205-204931-2121ef.log",
+        "new_failed": [
+          "_feature_tests/test_B.py::test_new__R1__option_argument_accept_disallow_empty_parameter",
+          "_feature_tests/test_B.py::test_new__R2__empty_string_argument_raises_bad_parameter",
+          "_feature_tests/test_B.py::test_new__R2__empty_string_option_raises_bad_parameter",
+          "_feature_tests/test_B.py::test_new__R3__pivot_probe",
+          "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid"
+        ],
+        "new_passing_on_base": [],
+        "preserved_failing_on_base": [],
+        "side": "B",
+        "unnamed": []
+      },
+      "gate": "G1",
+      "passed": true
+    },
+    {
+      "detail": {
+        "grader_failed": {},
+        "grader_log": "runs/validation-disallow-empty/logs/run-20261205-204933-1adca4.log",
+        "side": "B",
+        "suite_failed": [],
+        "suite_log": "runs/validation-disallow-empty/logs/run-20261205-204940-f5dc06.log"
+      },
+      "gate": "G2",
+      "passed": true
+    },
+    {
+      "detail": {
+        "runs": 5,
+        "side": "B",
+        "unstable": []
+      },
+      "gate": "G3",
+      "passed": true
+    },
+    {
+      "detail": {
+        "private_uses": [],
+        "side": "B"
+      },
+      "gate": "G4",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cross": {
+          "A": {
+            "grader": "B",
+            "log": "runs/validation-disallow-empty/logs/run-20261205-205000-316048.log",
+            "pivot_failures": {
+              "_feature_tests/test_B.py::test_new__R3__pivot_probe": "assertion",
+              "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid": "assertion"
+            }
+          },
+          "B": {
+            "grader": "A",
+            "log": "runs/validation-disallow-empty/logs/run-20261205-205001-8bfe20.log",
+            "pivot_failures": {
+              "_feature_tests/test_A.py::test_new__R3__argument_rejects_whitespace_only_string": "assertion",
+              "_feature_tests/test_A.py::test_new__R3__option_rejects_whitespace_only_string": "assertion",
+              "_feature_tests/test_A.py::test_new__R3__pivot_probe": "assertion"
+            }
+          }
+        },
+        "outcomes": {
+          "A": {
+            "exception_type": null,
+            "exit_code": 2,
+            "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--name': name cannot be empty.\n"
+          },
+          "B": {
+            "exception_type": null,
+            "exit_code": 0,
+            "output": "Hello    \n"
+          }
+        },
+        "own": {
+          "A": true,
+          "B": true
+        },
+        "side": null,
+        "twin": {
+          "A": false,
+          "B": false
+        }
+      },
+      "gate": "G5",
+      "passed": true
+    },
+    {
+      "detail": {
+        "labels": [
+          "pivot"
+        ],
+        "side": null
+      },
+      "gate": "G5s",
+      "passed": true
+    },
+    {
+      "detail": {
+        "equivalent": {},
+        "invalid": [],
+        "killed": {
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R1.patch": [
+            "_feature_tests/test_B.py::test_new__R1__option_argument_accept_disallow_empty_parameter",
+            "_feature_tests/test_B.py::test_new__R2__empty_string_argument_raises_bad_parameter",
+            "_feature_tests/test_B.py::test_new__R2__empty_string_option_raises_bad_parameter",
+            "_feature_tests/test_B.py::test_new__R3__pivot_probe",
+            "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid"
+          ],
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R2.patch": [
+            "_feature_tests/test_B.py::test_new__R1__option_argument_accept_disallow_empty_parameter",
+            "_feature_tests/test_B.py::test_new__R2__empty_string_argument_raises_bad_parameter",
+            "_feature_tests/test_B.py::test_new__R2__empty_string_option_raises_bad_parameter",
+            "_feature_tests/test_B.py::test_new__R3__pivot_probe",
+            "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid"
+          ],
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R3.patch": [
+            "_feature_tests/test_B.py::test_new__R3__pivot_probe",
+            "_feature_tests/test_B.py::test_new__R3__whitespace_only_string_is_valid"
+          ]
+        },
+        "logs": {
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R1.patch": "runs/validation-disallow-empty/logs/run-20261205-205113-e3e58f.log",
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R2.patch": "runs/validation-disallow-empty/logs/run-20261205-205115-b81487.log",
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R3.patch": "runs/validation-disallow-empty/logs/run-20261205-205116-4a0d15.log"
+        },
+        "mutant_requirements": {
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R1.patch": "R1",
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R2.patch": "R2",
+          "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R3.patch": "R3"
+        },
+        "side": "B",
+        "survivor_checks": {},
+        "survivors": []
+      },
+      "gate": "G6",
+      "passed": true
+    },
+    {
+      "detail": {
+        "covered_by_equivalent_mutant": [],
+        "missing_kills": [],
+        "missing_tests": [],
+        "requirements": {
+          "R1": {
+            "killed_mutants": [
+              "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R1.patch"
+            ],
+            "tests": [
+              "test_new__R1__option_argument_accept_disallow_empty_parameter",
+              "test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work"
+            ]
+          },
+          "R2": {
+            "killed_mutants": [
+              "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R2.patch"
+            ],
+            "tests": [
+              "test_new__R2__empty_string_argument_raises_bad_parameter",
+              "test_new__R2__empty_string_option_raises_bad_parameter",
+              "test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work"
+            ]
+          },
+          "R3": {
+            "killed_mutants": [
+              "runs/validation-disallow-empty/patches/mutants_B/mutant_B_R3.patch"
+            ],
+            "tests": [
+              "test_new__R3__pivot_probe",
+              "test_new__R3__whitespace_only_string_is_valid",
+              "test_preserved__R1_R2_R3__standard_options_without_disallow_empty_work"
+            ]
+          }
+        },
+        "side": "B",
+        "uncited_tests": [],
+        "unknown_requirements": []
+      },
+      "gate": "G7",
+      "passed": true
+    },
+    {
+      "detail": {
+        "final_accepted_wrong": 1,
+        "initial_accepted_wrong": 0,
+        "per_patch": {
+          "runs/validation-disallow-empty/patches/heldout_B/wrong_1.patch": {
+            "final": true,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/validation-disallow-empty/patches/heldout_B/wrong_2.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/validation-disallow-empty/patches/heldout_B/wrong_3.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs/validation-disallow-empty/patches/valid_alt_B.patch": {
+            "final": true,
+            "kind": "valid_alt"
+          }
+        },
+        "side": "B",
+        "valid_alt_passes": true
+      },
+      "gate": "G6h",
+      "passed": true
+    }
+  ],
+  "pair_id": "validation-disallow-empty",
+  "pin": {
+    "repo": "pallets/click",
+    "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "tag": "8.5.1"
+  },
+  "pivot_clause": {
+    "id": "R3",
+    "pivot": true,
+    "text": "Whitespace-only strings are treated as valid non-empty inputs and only strictly zero-length strings are rejected."
+  },
+  "probe": {
+    "argv": [
+      "--name",
+      "   "
+    ],
+    "env": {},
+    "input": null
+  },
+  "reference_model": null,
+  "side": "B",
+  "twin_package": "click-validation-disallow-empty-A"
+}

@@ -1,0 +1,9 @@
+[
+  "_feature_tests/test_feature.py::test_new__R1__argument_accepts_disallow_empty_parameter",
+  "_feature_tests/test_feature.py::test_new__R1__option_accepts_disallow_empty_parameter",
+  "_feature_tests/test_feature.py::test_new__R2__argument_rejects_empty_string",
+  "_feature_tests/test_feature.py::test_new__R2__option_rejects_empty_string",
+  "_feature_tests/test_feature.py::test_new__R3__argument_rejects_whitespace_only_string",
+  "_feature_tests/test_feature.py::test_new__R3__option_rejects_whitespace_only_string",
+  "_feature_tests/test_feature.py::test_new__R3__pivot_probe"
+]

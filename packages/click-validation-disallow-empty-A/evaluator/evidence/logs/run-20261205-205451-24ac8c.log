@@ -1,0 +1,67 @@
+..FFFF.F                                                                 [100%]
+=================================== FAILURES ===================================
+__________________ test_new__R2__option_rejects_empty_string ___________________
+
+    def test_new__R2__option_rejects_empty_string():
+        result = run(['--name', ''])
+>       assert result.exit_code != 0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='Hello \n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:57: AssertionError
+_________________ test_new__R2__argument_rejects_empty_string __________________
+
+    def test_new__R2__argument_rejects_empty_string():
+        @click.command()
+        @click.argument('val', disallow_empty=True)
+        def cmd(val):
+            click.echo(val)
+    
+        runner = CliRunner()
+        result = runner.invoke(cmd, [''])
+>       assert result.exit_code != 0
+E       assert 0 != 0
+E        +  where 0 = <Result okay>.exit_code
+
+_feature_tests/test_feature.py:67: AssertionError
+_____________ test_new__R3__option_rejects_whitespace_only_string ______________
+
+    def test_new__R3__option_rejects_whitespace_only_string():
+        result = run(['--name', '   '])
+>       assert result.exit_code != 0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='Hello    \n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:71: AssertionError
+____________ test_new__R3__argument_rejects_whitespace_only_string _____________
+
+    def test_new__R3__argument_rejects_whitespace_only_string():
+        @click.command()
+        @click.argument('val', disallow_empty=True)
+        def cmd(val):
+            click.echo(val)
+    
+        runner = CliRunner()
+        result = runner.invoke(cmd, ['   '])
+>       assert result.exit_code != 0
+E       assert 0 != 0
+E        +  where 0 = <Result okay>.exit_code
+
+_feature_tests/test_feature.py:81: AssertionError
+__________________________ test_new__R3__pivot_probe ___________________________
+
+    def test_new__R3__pivot_probe():
+        outcome = run(['--name', '   '], env={}, input=None)
+>       assert (outcome.exit_code != 0), 'R3: the command exits with a non‑zero status because validation failed'
+E       AssertionError: R3: the command exits with a non‑zero status because validation failed
+E       assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='Hello    \n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2__option_rejects_empty_string
+FAILED _feature_tests/test_feature.py::test_new__R2__argument_rejects_empty_string
+FAILED _feature_tests/test_feature.py::test_new__R3__option_rejects_whitespace_only_string
+FAILED _feature_tests/test_feature.py::test_new__R3__argument_rejects_whitespace_only_string
+FAILED _feature_tests/test_feature.py::test_new__R3__pivot_probe - AssertionE...
+5 failed, 3 passed in 0.50s

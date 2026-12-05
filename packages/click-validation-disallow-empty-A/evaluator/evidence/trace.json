@@ -1,0 +1,37 @@
+{
+  "R1": {
+    "killed_mutants": [],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R1__argument_accepts_disallow_empty_parameter",
+      "_feature_tests/test_feature.py::test_new__R1__option_accepts_disallow_empty_parameter",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_option_and_argument_behavior"
+    ],
+    "text": "Option and Argument accept a 'disallow_empty' boolean parameter that validates string-based inputs after type coercion."
+  },
+  "R2": {
+    "killed_mutants": [
+      "mutant_A_R2.patch"
+    ],
+    "pivot": false,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R2__argument_rejects_empty_string",
+      "_feature_tests/test_feature.py::test_new__R2__option_rejects_empty_string",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_option_and_argument_behavior"
+    ],
+    "text": "When an empty string is provided, Click raises a BadParameter validation error."
+  },
+  "R3": {
+    "killed_mutants": [
+      "mutant_A_R3.patch"
+    ],
+    "pivot": true,
+    "tests": [
+      "_feature_tests/test_feature.py::test_new__R3__argument_rejects_whitespace_only_string",
+      "_feature_tests/test_feature.py::test_new__R3__option_rejects_whitespace_only_string",
+      "_feature_tests/test_feature.py::test_new__R3__pivot_probe",
+      "_feature_tests/test_feature.py::test_preserved__R1_R2_R3__standard_option_and_argument_behavior"
+    ],
+    "text": "Whitespace-only strings are treated as empty values and rejected alongside zero-length strings."
+  }
+}

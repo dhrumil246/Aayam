@@ -1,0 +1,35 @@
+.FF...                                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_new__R2__empty_string_option_raises_bad_parameter ____________
+
+    def test_new__R2__empty_string_option_raises_bad_parameter():
+        # Provide an empty string to an option with disallow_empty=True
+        result = run(['--name', ''])
+        assert result.exit_code != 0
+        # The ticket leaves the exact wording open, but click validation errors set exit_code != 0.
+        # We check that it fails validation and produces an error message mentioning invalid value or empty values.
+>       assert "Error:" in result.output
+E       AssertionError: assert 'Error:' in ''
+E        +  where '' = namespace(exit_code=1, output='', exception_type='ValueError').output
+
+_feature_tests/test_feature.py:55: AssertionError
+___________ test_new__R2__empty_string_argument_raises_bad_parameter ___________
+
+    def test_new__R2__empty_string_argument_raises_bad_parameter():
+        @click.command()
+        @click.argument('val', type=click.STRING, disallow_empty=True)
+        def arg_cli(val):
+            click.echo(val)
+    
+        runner = CliRunner()
+        result = runner.invoke(arg_cli, [''])
+        assert result.exit_code != 0
+>       assert "Error:" in result.output
+E       AssertionError: assert 'Error:' in ''
+E        +  where '' = <Result ValueError('Value cannot be empty.')>.output
+
+_feature_tests/test_feature.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2__empty_string_option_raises_bad_parameter
+FAILED _feature_tests/test_feature.py::test_new__R2__empty_string_argument_raises_bad_parameter
+2 failed, 4 passed in 0.47s
