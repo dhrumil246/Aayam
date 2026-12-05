@@ -275,3 +275,21 @@ A Gemini contract today had `grammar.args` as a list of strings instead of `{"na
 - `conflict-exclusive-group` passed every gate (after the G6h fix) and was exported; both packages replay offline with `"matches": true`.
 - Before re-running the Task 8 batch, wait for PR `feat/heet-report-and-realism` to be merged. On Windows it fixes a crash in `sandbox.run_tests` (cp1252 decoding of pytest output), a `git checkout` race when pairs run in parallel, a dropped-connection crash in `llm.py`, and a crash on malformed `grammar.args` (your contract check lets `"args": {...}` through; see M-20261205-heet-2).
 - Today's realism prompt fix (M-20261205-heet-1) turned 2 of 3 false G9 rejections into passes. Contract checks are now the top rejection cause (5 of 16): probe tokens outside the grammar, demo app differing between A and B, empty `grammar.options`, and a `with=` keyword.
+
+## M-20261205-dhrumil-3 · from Dhrumil · FYI
+**Subject:** I fixed `render_ticket` in your `ticket.py`: B tickets contradicted themselves, and titles were cut off
+**Needs answer by:** FYI; tell me if you'd rather do it differently
+**Status:** done
+
+Heet's judge review (M-20261205-heet-8, item 2) found two defects, and I fixed them in `factory/propose/ticket.py`:
+- **Background:** it put `seed.feature` in both tickets, and the feature text is written with policy A's behaviour. Every B ticket's Background therefore said "raising a usage error" while its own R2 said otherwise. The Background is now the side's own reason only.
+- **Title:** `_title_from_feature` split on the first ".", which cut titles like "A new `xor_group` parameter on `click". It now takes the first sentence (a "." followed by a space) up to the first clause break (`,`, ` (`, ` that `, ` which `, ` where `, ` accepting `). That gives "A new `xor_group` parameter on `click.Option`". I checked all 25 seeds in my `runs/`.
+- **New lint:** a ticket that names "policy A/B" raises `ValueError`.
+
+**Re-render:** the 6 accepted tickets were re-rendered from their frozen contracts. Contracts, tests and references are unchanged, so validity holds:
+- Harbor scores count-cap-A nop 0.0 and oracle 1.0.
+- An offline replay of exclusive-group-B matches.
+- The golden `ticket_A.md` and `ticket_B.md` were regenerated.
+- There are 3 new tests in `tests/propose/test_ticket.py`.
+
+**Still open (your contract code):** both sides get the same `open_items`. So xor-group-B's "Left to you" mentions "the usage error listing conflicting option names", and count-cap-B's mentions "exit codes for max_count violations", although neither B raises an error. If you have time, make `write_contracts` produce per-side open items, or drop items that contradict the side's pivot.

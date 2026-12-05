@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "aayam/click-conflict-xor-group-A"
-description = "A new `xor_group` parameter on `click"
+description = "A new `xor_group` parameter on `click.Option`"
 authors = [{ name = "Team Aayam" }]
 keywords = ["python", "click", "feature", "twin-ticket"]
 

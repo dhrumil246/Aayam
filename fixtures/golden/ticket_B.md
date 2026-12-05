@@ -1,8 +1,6 @@
-# Add a conflicts_with parameter to click
+# Add a conflicts_with parameter to click.Option
 
 ## Background
-
-Add a conflicts_with parameter to click.Option (and click.option) accepting a sequence of other option names or flags that conflict with this option.
 
 Shell wrappers and aliases often pre-populate default flags, so letting the last flag on the command line override an earlier conflicting flag is ergonomic.
 

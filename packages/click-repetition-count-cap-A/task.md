@@ -1,8 +1,6 @@
-# Introduce a 'max_count' parameter on click
+# Introduce a 'max_count' parameter on click.Option
 
 ## Background
-
-Introduce a 'max_count' parameter on click.Option that restricts the maximum number of times a repeating flag (e.g., count=True or multiple=True) can be specified on the command line, raising a UsageError if the user exceeds the specified limit.
 
 Strict validation is essential for tools wrapping underlying APIs or system binaries that enforce hard argument cardinality limits, failing fast to prevent malformed upstream payloads.
 

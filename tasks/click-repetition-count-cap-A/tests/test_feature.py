@@ -78,7 +78,7 @@ def test_preserved__R1_R2__standard_options_unaffected():
 # ---- pivot tests: expectations derived from the ticket ----
 def test_new__R2__pivot_probe():
     outcome = run(['-v', '-v', '-v'], env={}, input=None)
-    assert (outcome.exit_code != 0), 'R2: the command exits with a nonâ€‘zero status'
+    assert (outcome.exit_code != 0), 'R2: the command exits with a non‑zero status'
     assert (outcome.exception_type is None), 'R2: no uncaught exception is reported'
     assert ('too many' in outcome.output.lower()), 'R2: the error message mentions that the option was provided too many times'
     assert ('-v' in outcome.output), 'R2: the error message references the offending option'

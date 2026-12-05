@@ -1,8 +1,6 @@
-# Add an 'exclusive' keyword to click
+# Add an 'exclusive' keyword to click.Option
 
 ## Background
-
-Add an 'exclusive' keyword to click.Option that accepts a list of other option names. When any option in the exclusive set receives a value from the command line, all other options in the set are marked as conflicting. During post-processing, Click detects when multiple mutually exclusive options are provided simultaneously and raises a UsageError.
 
 Complex wrapper tools and automated script generators often append default flags dynamically, making non-fatal fallback behavior with a warning desirable so existing command pipelines continue to run without crashing.
 

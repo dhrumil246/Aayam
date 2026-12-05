@@ -1,8 +1,6 @@
-# A new `xor_group` parameter on `click
+# A new `xor_group` parameter on `click.Option`
 
 ## Background
-
-A new `xor_group` parameter on `click.Option` that accepts a string identifier to link options into an exclusive-or requirement pool, where exactly zero or one option from the pool may be provided, raising a usage error if more than one is supplied.
 
 Silent rightmost-wins resolution is preferred in wrapper CLI tools or aliases where users frequently override default configuration flags by appending a more specific flag at the end of the command line.
 

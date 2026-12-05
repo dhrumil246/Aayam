@@ -1,8 +1,6 @@
-# Add an 'exclusive' keyword to click
+# Add an 'exclusive' keyword to click.Option
 
 ## Background
-
-Add an 'exclusive' keyword to click.Option that accepts a list of other option names. When any option in the exclusive set receives a value from the command line, all other options in the set are marked as conflicting. During post-processing, Click detects when multiple mutually exclusive options are provided simultaneously and raises a UsageError.
 
 Strict safety-critical CLI applications prefer failing loudly with a clear error message whenever a user passes contradictory flags (like --dry-run and --execute) so that scripts fail fast instead of silently misbehaving.
 

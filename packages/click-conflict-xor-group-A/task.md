@@ -1,8 +1,6 @@
-# A new `xor_group` parameter on `click
+# A new `xor_group` parameter on `click.Option`
 
 ## Background
-
-A new `xor_group` parameter on `click.Option` that accepts a string identifier to link options into an exclusive-or requirement pool, where exactly zero or one option from the pool may be provided, raising a usage error if more than one is supplied.
 
 Strict validation is preferred in automation and CI/CD tools where passing ambiguous or redundant conflicting flags indicates a user typo or script bug that should fail fast rather than lead to unpredictable execution.
 

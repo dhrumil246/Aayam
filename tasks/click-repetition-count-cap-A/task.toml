@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "aayam/click-repetition-count-cap-A"
-description = "Introduce a 'max_count' parameter on click"
+description = "Introduce a 'max_count' parameter on click.Option"
 authors = [{ name = "Team Aayam" }]
 keywords = ["python", "click", "feature", "twin-ticket"]
 

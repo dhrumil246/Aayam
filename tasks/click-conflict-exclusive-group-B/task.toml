@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "aayam/click-conflict-exclusive-group-B"
-description = "Add an 'exclusive' keyword to click"
+description = "Add an 'exclusive' keyword to click.Option"
 authors = [{ name = "Team Aayam" }]
 keywords = ["python", "click", "feature", "twin-ticket"]
 

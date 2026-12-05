@@ -1,8 +1,6 @@
-# Introduce a 'max_count' parameter on click
+# Introduce a 'max_count' parameter on click.Option
 
 ## Background
-
-Introduce a 'max_count' parameter on click.Option that restricts the maximum number of times a repeating flag (e.g., count=True or multiple=True) can be specified on the command line, raising a UsageError if the user exceeds the specified limit.
 
 Clipping excess verbosity flags or debug levels is useful for end-users who might pass repetitive aliases in shell scripts or configuration wrappers, letting the command proceed gracefully at maximum intensity.
 

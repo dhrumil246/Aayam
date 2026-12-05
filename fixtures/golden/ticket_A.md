@@ -1,8 +1,6 @@
-# Add a conflicts_with parameter to click
+# Add a conflicts_with parameter to click.Option
 
 ## Background
-
-Add a conflicts_with parameter to click.Option (and click.option) accepting a sequence of other option names or flags that conflict with this option.
 
 Automated scripts should fail loudly when given contradictory flags instead of silently guessing which one the caller meant.
 
