@@ -41,7 +41,9 @@ def invocations(grammar: dict) -> st.SearchStrategy[Invocation]:
         else:
             groups.append((None, (opt["flag"],)))
     arg_max = {}
-    for arg in grammar.get("args", []):
+    args = grammar.get("args")
+    args = args if isinstance(args, list) else []  # models sometimes write {"values": []}: no positional args
+    for arg in (a for a in args if isinstance(a, dict)):
         arg_max[arg["name"]] = arg.get("max", max_tokens)
         groups += [(arg["name"], (v,)) for v in arg["values"]]
 

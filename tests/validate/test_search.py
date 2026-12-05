@@ -265,3 +265,18 @@ def test_classify_cut_off_json_every_time_gives_up(fake_llm):
     fake_llm["replies"] = ['{"label": "piv'] * 6
     with pytest.raises(ValueError, match="no valid label"):
         search.classify_finding(FINDING, TICKET_A, TICKET_B)
+
+
+def test_invocations_ignore_malformed_args():
+    """Gemini wrote `"args": {"values": []}` (an object, not a list) and search crashed mid-pair."""
+    from hypothesis import given, settings
+    grammar = {"options": [{"flag": "--x", "kind": "flag"}], "args": {"values": []}, "max_tokens": 2}
+
+    @settings(max_examples=10, database=None)
+    @given(search.invocations(grammar))
+    def check(inv):
+        assert set(inv.argv) <= {"--x"}
+
+    check()
+    grammar["args"] = ["files", {"name": "f", "values": ["a.txt"]}]  # a bare string entry is skipped too
+    search.invocations(grammar).example()
