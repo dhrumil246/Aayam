@@ -64,11 +64,12 @@ def _accepts(pair: Pair, grader: str, patch: Patch) -> bool:
     return bool(run.passed) and not run.failed
 
 
-def _actually_valid(pair: Pair, side: str, patch: Patch) -> bool:
-    """A "wrong" patch the final grader accepts: does the judge say the ticket allows its behaviour?"""
+def _ticket_allows(pair: Pair, side: str, patch: Patch) -> bool | None:
+    """Does the ticket allow this patch's behaviour where it differs from the reference?
+    The judge sees only the ticket, the demo app and the two outcomes. None: no difference found."""
     c = pair.contracts[side]
     found = search.diff_search(pair.pin, pair.references[side].path, patch.path, c.demo_app, c.grammar)
-    return bool(found) and diagnose.judge(pair.tickets[side], found[0], c.demo_app)["allowed_2"] is True
+    return diagnose.judge(pair.tickets[side], found[0], c.demo_app)["allowed_2"] is True if found else None
 
 
 def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
@@ -76,7 +77,10 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
 
     Wrong patches that don't apply graded nothing and are left out of the counts. A
     wrong patch the final grader accepts and the judge calls correct is recorded as
-    "heldout_actually_valid" and not counted against the grader.
+    "heldout_actually_valid" and not counted against the grader. Symmetrically, a
+    valid alternative the final grader rejects and the judge says the ticket forbids is
+    "valid_alt_actually_wrong": the grader was right, so it doesn't fail the gate, but
+    `valid_alt_passes` is None (no evidence either way) and `note` says so.
     """
     final = pair.graders[side]
     snapshot = Path(final).with_name(f"test_{side}_initial.py")  # written by pipeline.py before any repair
@@ -90,17 +94,25 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
         row["final"] = _accepts(pair, final, p)
         if p.kind == "heldout_wrong":
             row["initial"] = _accepts(pair, initial, p)
-            if row["final"] and _actually_valid(pair, side, p):
+            if row["final"] and _ticket_allows(pair, side, p):
                 row["verdict"] = "heldout_actually_valid"
+        elif not row["final"] and _ticket_allows(pair, side, p) is False:
+            row["verdict"] = "valid_alt_actually_wrong"
     wrong = [r for r in per_patch.values() if r["kind"] == "heldout_wrong" and "verdict" not in r]
     alts = [r for r in per_patch.values() if r["kind"] == "valid_alt"]
+    judged_wrong = [r for r in alts if r.get("verdict") == "valid_alt_actually_wrong"]
+    usable = [r for r in alts if r not in judged_wrong]
     detail = {
         "initial_accepted_wrong": sum(r["initial"] for r in wrong),
         "final_accepted_wrong": sum(r["final"] for r in wrong),
-        "valid_alt_passes": bool(alts) and all(r.get("final") for r in alts),
+        "valid_alt_passes": bool(usable) and all(r.get("final") for r in usable),
         "per_patch": per_patch,
     }
-    if not detail["valid_alt_passes"]:
-        detail["reason"] = ("no valid alternative applied" if not alts or any("verdict" in r for r in alts)
+    passed = detail["valid_alt_passes"]
+    if judged_wrong and not usable:  # the grader rightly rejected the only alternative(s)
+        detail["valid_alt_passes"], passed = None, True
+        detail["note"] = "no correct valid alternative: the model's alternative broke the ticket and the grader rejected it"
+    elif not passed:
+        detail["reason"] = ("no valid alternative applied" if not usable or any("verdict" in r for r in usable)
                             else "the final grader rejects the valid alternative")
-    return GateResult("G6h", passed=detail["valid_alt_passes"], detail=detail)
+    return GateResult("G6h", passed=passed, detail=detail)

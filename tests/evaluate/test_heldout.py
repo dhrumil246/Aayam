@@ -57,7 +57,8 @@ def test_g6h_counts(pair, fake_sandbox, tmp_path, failing):
     assert d["per_patch"]["w1.patch"] == {"kind": "heldout_wrong", "final": False, "initial": True}
 
 
-def test_g6h_valid_alt_rejected_fails_gate(pair, fake_sandbox, tmp_path, failing):
+def test_g6h_valid_alt_rejected_fails_gate(pair, fake_sandbox, monkeypatch, tmp_path, failing):
+    monkeypatch.setattr(heldout.search, "diff_search", lambda *a, **k: [])  # nothing shows the alternative is wrong
     result = heldout.g6h_heldout(pair, "A", _g6h_setup(pair, fake_sandbox, tmp_path, failing, final_rejects_alt=True))
     assert not result.passed and "valid alternative" in result.detail["reason"]
 
@@ -90,3 +91,26 @@ def test_bad_ideas_json_is_retried_then_skipped(pair, fake_llm, fake_sandbox, fa
 
     fake_llm["replies"] = ["{"] * (2 * heldout.MAX_IDEA_TRIES)
     assert heldout.make_heldout(pair.tickets["B"], pair.pin, tmp_path / "heldout_B", n_wrong=1) == []
+
+
+def test_g6h_valid_alt_the_ticket_forbids_does_not_fail_the_gate(pair, fake_sandbox, monkeypatch, tmp_path, failing):
+    """A real run: the model's 'valid alternative' ignored its ticket's rule and the final grader rightly
+    rejected it. The judge (ticket only) says the ticket forbids its outcome, so the grader isn't over-strict."""
+    patches = _g6h_setup(pair, fake_sandbox, tmp_path, failing, final_rejects_alt=True)
+    finding = Finding(Invocation(["--json", "--yaml"]), Outcome(2, "Error: ..."), Outcome(0, "fmt=json"))
+    monkeypatch.setattr(heldout.search, "diff_search", lambda *a, **k: [finding])
+    monkeypatch.setattr(heldout.diagnose, "judge",
+                        lambda ticket, f, demo_app="": {"ticket_decides": True, "allowed_2": False})
+    result = heldout.g6h_heldout(pair, "A", patches)
+    assert result.passed and result.detail["valid_alt_passes"] is None
+    assert result.detail["per_patch"]["alt.patch"]["verdict"] == "valid_alt_actually_wrong"
+    assert "no correct valid alternative" in result.detail["note"]
+
+
+def test_g6h_valid_alt_the_ticket_allows_still_fails_the_gate(pair, fake_sandbox, monkeypatch, tmp_path, failing):
+    patches = _g6h_setup(pair, fake_sandbox, tmp_path, failing, final_rejects_alt=True)
+    finding = Finding(Invocation(["--json", "--yaml"]), Outcome(2, "a"), Outcome(2, "b"))
+    monkeypatch.setattr(heldout.search, "diff_search", lambda *a, **k: [finding])
+    monkeypatch.setattr(heldout.diagnose, "judge",
+                        lambda ticket, f, demo_app="": {"ticket_decides": True, "allowed_2": True})
+    assert not heldout.g6h_heldout(pair, "A", patches).passed  # a correct alternative was rejected
