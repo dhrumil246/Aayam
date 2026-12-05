@@ -1,0 +1,31 @@
+schema_version = "1.4"
+
+[task]
+name = "aayam/click-repetition-count-cap-A"
+description = "Introduce a 'max_count' parameter on click"
+authors = [{ name = "Team Aayam" }]
+keywords = ["python", "click", "feature", "twin-ticket"]
+
+[metadata]
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+license_url = "https://github.com/pallets/click/blob/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1/LICENSE.txt"
+language = "python"
+category = "feature"
+twin_task = "aayam/click-repetition-count-cap-B"
+pivot_requirement = "When the user exceeds 'max_count' for a repeating option, Click aborts immediately during argument parsing with a UsageError indicating that the option was provided too many times."
+fail_to_pass = "tests/fail_to_pass.json"
+pass_to_pass = "tests/pass_to_pass.json"
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 900.0
+memory_mb = 4096

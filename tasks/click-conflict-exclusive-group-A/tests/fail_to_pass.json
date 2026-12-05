@@ -1,0 +1,5 @@
+[
+  "_feature_tests/test_feature.py::test_new__R1__option_accepts_exclusive_parameter",
+  "_feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+  "_feature_tests/test_feature.py::test_new__R4__pivot_probe"
+]

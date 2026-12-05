@@ -1,0 +1,5 @@
+[
+  "_feature_tests/test_feature.py::test_new__R1__option_accepts_xor_group_parameter",
+  "_feature_tests/test_feature.py::test_new__R2__multiple_xor_group_options_raise_usage_error",
+  "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+]

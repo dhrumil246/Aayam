@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = Path(__file__).with_name("index.html")
 LABELS = {"G9": "Realism (G9)", "contracts": "Contract checks", "G6": "Mutants survived (G6)", "G8": "Novelty (G8)",
           "G7": "Traceability (G7)", "G2": "Pass-after (G2)", "G5": "Twin separation (G5)", "G5s": "Shared-clause search (G5s)",
-          "G6h": "Held-out check (G6h)", "expectations": "Twins expect the same", "references": "Reference patches"}
+          "G6h": "Held-out check (G6h)", "expectations": "Twins expect the same", "references": "Reference patches",
+          "heldout": "Held-out patches (stage error)", "graders": "Hidden tests (stage error)"}
 
 
 def figures(runs: Path, tests: int) -> dict:
