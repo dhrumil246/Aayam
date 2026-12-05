@@ -1,0 +1,5 @@
+[
+  "_feature_tests/test_feature.py::test_new__R1__option_accepts_max_count_parameter",
+  "_feature_tests/test_feature.py::test_new__R2__max_count_caps_repeating_option_silently",
+  "_feature_tests/test_feature.py::test_new__R2__pivot_probe"
+]
