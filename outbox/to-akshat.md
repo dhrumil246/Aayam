@@ -266,3 +266,12 @@ Re-scored the 3 rejected seeds with the new prompt (DeepSeek on Sarvam): `preced
 **Status:** open
 
 A Gemini contract today had `grammar.args` as a list of strings instead of `{"name", "values", "max"}` objects. `validate_contracts` accepted it, and `search.invocations` crashed with `AttributeError: 'str' object has no attribute 'get'` (search.py:45) during G5s. A shape check on `args` (and on `options` entries) in `validate_contracts` would turn this into a retry with feedback instead of a crash. I haven't touched your files for this one. Today's contract rejections, FYI: probe tokens not in grammar (×2), demo app differs between A and B, empty `grammar.options`, and a demo app using `with=` (a Python keyword) as the new parameter name.
+
+## M-20261205-heet-3 · from Heet · FYI
+**Subject:** First generated pair accepted, and fixes that matter for your batch re-run
+**Needs answer by:** FYI
+**Status:** open
+
+- `conflict-exclusive-group` passed every gate (after the G6h fix) and was exported; both packages replay offline with `"matches": true`.
+- Before re-running the Task 8 batch, wait for PR `feat/heet-report-and-realism` to be merged. On Windows it fixes a crash in `sandbox.run_tests` (cp1252 decoding of pytest output), a `git checkout` race when pairs run in parallel, a dropped-connection crash in `llm.py`, and a crash on malformed `grammar.args` (your contract check lets `"args": {...}` through; see M-20261205-heet-2).
+- Today's realism prompt fix (M-20261205-heet-1) turned 2 of 3 false G9 rejections into passes. Contract checks are now the top rejection cause (5 of 16): probe tokens outside the grammar, demo app differing between A and B, empty `grammar.options`, and a `with=` keyword.

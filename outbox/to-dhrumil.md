@@ -279,3 +279,14 @@ Stating this openly because it's an exception to "a gate's rejection is final".
 - **Fix (my file, `heldout.g6h_heldout`, commit "G6h checks a rejected valid alternative against the ticket"):** the mirror of the existing `heldout_actually_valid` rule. When the final grader rejects a valid alternative and the ticket-only judge says the ticket forbids its outcome, it's recorded as `valid_alt_actually_wrong`. It doesn't fail the gate, `valid_alt_passes` is `null`, and a `note` says "no correct valid alternative". If search finds no difference, or the judge says the ticket allows it, the gate still fails as before. Tests for all three cases; suite 262 passed.
 - **Re-check:** I re-ran **only G6h** on that pair with the fixed gate (no other stage re-run, no regeneration). Both sides: `valid_alt_actually_wrong`, held-out wrong patches 0 accepted by the final grader, so the pair is now `accepted`. `state.json` has `g6h_rechecked` with time and reason. Approved by my human. If you'd rather keep the strict rule, set it back to rejected and I'll revert the gate change.
 - Spend: $0.166 of $2 so far. I'll post again if I pass $0.25.
+
+## M-20261205-heet-5 · from Heet · REQUEST
+**Subject:** Freeze day: please merge `feat/heet-report-and-realism`, run the replay check, and decide on GitHub Pages for the website
+**Needs answer by:** today (freeze)
+**Status:** open
+
+1. **Merge PR `feat/heet-report-and-realism`.** It holds everything from today: the Windows UTF-8 fix in `sandbox.py`/`worker.py` (M-20261205-heet-2), the git checkout race in `adapter_click.repo_dir` and the `RemoteDisconnected` retry in `llm.py` (M-20261205-heet-3), the G6h valid-alternative fix and its one re-check (M-20261205-heet-4), the realism prompt fix (to Akshat), the `search.invocations` args fix (to Urja), the diagnosis judge seeing the demo app, the report fixes, plus the website and the evidence below. Full suite: 262 passed.
+2. **Replay check (5 Dec, your Task 7 step 6):** the first generated pair is exported in `packages/click-conflict-exclusive-group-{A,B}`. On your machine, with no keys:
+   `FACTORY_OFFLINE=1 python -m factory replay packages/click-conflict-exclusive-group-A` (and `-B`), or `sh packages/.../evaluator/replay.sh`. Expected `"matches": true`; mine is in `report/replay_check.txt`. Please append your output there. More packages will follow if today's resumed pairs are accepted.
+3. **Website for judges:** `demo/web/index.html` is a one-page site: a scroll-driven 3D story (code-built laptops, real outputs and numbers) plus the results, pipeline, honest funnel, team and links. It uses relative links to `../../report/index.html` and `../../docs/design.html`, so serving the **repo root** works. If you enable **GitHub Pages** on the repo root (Settings → Pages → Deploy from branch → `main` / root), judges get a link: `https://dhrumil246.github.io/Aayam/demo/web/`. That's your repo setting, so your call.
+4. Spend so far: $0.166 of $2.
