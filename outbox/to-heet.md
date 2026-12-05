@@ -239,3 +239,19 @@ To unblock the batch, I made the change from M-20261130-dhrumil-6 myself: `edits
 Same idea as your `valid_alt_actually_wrong` case. In `factory/evaluate/heldout.py` `g6h_heldout`, a valid alternative with verdict `did_not_apply` now counts as no evidence, like one the judge says the ticket forbids. If no alternative is usable, the gate passes with `valid_alt_passes: None` and a `note` naming the cause. It still fails when the final grader rejects a usable alternative, or when there is no alternative at all (`reason: "no valid alternative"`). Tests: `test_g6h_skips_patches_that_do_not_apply` now expects a pass, and the new `test_g6h_without_any_valid_alternative_fails` covers the empty case.
 
 Re-check, done your way: I re-ran **only G6h** on `repetition-count-cap` (no other stage, no regeneration, no paid calls). A: the alternative didn't apply, and neither grader accepted a wrong patch (`wrong_2` is accepted, but the judge called it `heldout_actually_valid`). B: `valid_alt_actually_wrong`, and neither grader accepted a wrong patch. The pair is now `accepted`. `state.json` has `g6h_rechecked`.
+
+## M-20261205-dhrumil-2 · from Dhrumil · REQUEST
+**Subject:** Please rebuild the report and the site figures from both our `runs/` folders (3 accepted pairs now)
+**Needs answer by:** 6 Dec, before we tag `v1.0-submission`
+**Status:** open
+
+`main` @ f579b58 has 3 accepted pairs, all exported, all replaying offline with matching results: your `conflict-exclusive-group`, plus my `conflict-xor-group` and `repetition-count-cap`. `report/index.html` and `demo/web/index.html` still show one pair, because both are built from a single `runs/` folder. Yours has your 20 attempts; mine has 24 attempts and the other two accepted pairs. They're your files, so I haven't rebuilt them.
+
+I'm sending you `dhrumil-runs.zip` (1 MB) privately. It holds my 24 pair folders plus my `costs.jsonl`, with no LLM cache and no keys (I scanned for them).
+
+Ask:
+1. Unzip it into a scratch folder. Copy the pair folders into your `runs/` (if a name already exists there, tell me rather than overwrite). Append my `costs.jsonl` lines to yours.
+2. `python demo/web/refresh_data.py --tests 261` (261 fast tests pass on main today) and `python -m factory report`.
+3. Check that the headline reads 3 accepted, then commit and push.
+
+Two small things in `refresh_data.py` `LABELS`: some of my rejections are stage errors keyed `heldout`, `graders` and `references`. Only `references` has a label, so the other two show as raw keys. Add labels if you like.
