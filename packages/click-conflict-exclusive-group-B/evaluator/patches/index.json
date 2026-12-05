@@ -1,0 +1,56 @@
+{
+  "heldout/valid_alt_B.patch": {
+    "kind": "valid_alt",
+    "model": null,
+    "requirement_id": null,
+    "side": null
+  },
+  "heldout/wrong_1.patch": {
+    "kind": "heldout_wrong",
+    "model": null,
+    "requirement_id": "R1",
+    "side": null
+  },
+  "heldout/wrong_2.patch": {
+    "kind": "heldout_wrong",
+    "model": null,
+    "requirement_id": "R2",
+    "side": null
+  },
+  "heldout/wrong_3.patch": {
+    "kind": "heldout_wrong",
+    "model": null,
+    "requirement_id": "R4",
+    "side": null
+  },
+  "mutants/mutant_B_R1.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R1",
+    "side": "B"
+  },
+  "mutants/mutant_B_R2.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R2",
+    "side": "B"
+  },
+  "mutants/mutant_B_R3.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R3",
+    "side": "B"
+  },
+  "mutants/mutant_B_R4.patch": {
+    "kind": "mutant",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": "R4",
+    "side": "B"
+  },
+  "solver/gemini-3.5-flash-lite_B.patch": {
+    "kind": "solver",
+    "model": "gemini-3.5-flash-lite",
+    "requirement_id": null,
+    "side": null
+  }
+}

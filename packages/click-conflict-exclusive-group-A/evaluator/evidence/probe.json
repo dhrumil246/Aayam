@@ -1,0 +1,69 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": true
+      },
+      {
+        "assertion": "'--foo' in outcome.output",
+        "ok": true
+      },
+      {
+        "assertion": "'--bar' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code != 0",
+        "ok": false
+      },
+      {
+        "assertion": "'--foo' in outcome.output",
+        "ok": true
+      },
+      {
+        "assertion": "'--bar' in outcome.output",
+        "ok": true
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "raises a usage error for mutually exclusive options",
+      "python": "outcome.exit_code != 0",
+      "requirement_id": "R4"
+    },
+    {
+      "description": "the error names the competing foo option",
+      "python": "'--foo' in outcome.output",
+      "requirement_id": "R4"
+    },
+    {
+      "description": "the error names the competing bar option",
+      "python": "'--bar' in outcome.output",
+      "requirement_id": "R4"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options '--foo', '--bar' are mutually exclusive.\n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "Warning: '--bar' is ignored because it conflicts with '--foo'.\nfoo=True bar=False baz=False\n"
+    }
+  }
+}

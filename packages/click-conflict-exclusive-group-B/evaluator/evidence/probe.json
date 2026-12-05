@@ -1,0 +1,82 @@
+{
+  "checks": {
+    "reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": true
+      },
+      {
+        "assertion": "'warning' in outcome.output.lower() or 'warn' in outcome.output.lower()",
+        "ok": true
+      },
+      {
+        "assertion": "'foo=True' in outcome.output",
+        "ok": true
+      },
+      {
+        "assertion": "'bar=False' in outcome.output",
+        "ok": true
+      }
+    ],
+    "twin_reference": [
+      {
+        "assertion": "outcome.exit_code == 0",
+        "ok": false
+      },
+      {
+        "assertion": "'warning' in outcome.output.lower() or 'warn' in outcome.output.lower()",
+        "ok": false
+      },
+      {
+        "assertion": "'foo=True' in outcome.output",
+        "ok": false
+      },
+      {
+        "assertion": "'bar=False' in outcome.output",
+        "ok": false
+      }
+    ]
+  },
+  "expectations": [
+    {
+      "description": "the command exits successfully without raising a usage error",
+      "python": "outcome.exit_code == 0",
+      "requirement_id": "R4"
+    },
+    {
+      "description": "the command prints a diagnostic warning to stderr",
+      "python": "'warning' in outcome.output.lower() or 'warn' in outcome.output.lower()",
+      "requirement_id": "R4"
+    },
+    {
+      "description": "the first encountered option foo retains its value",
+      "python": "'foo=True' in outcome.output",
+      "requirement_id": "R4"
+    },
+    {
+      "description": "the subsequently parsed conflicting option bar is silently dropped",
+      "python": "'bar=False' in outcome.output",
+      "requirement_id": "R4"
+    }
+  ],
+  "invocation": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "outcomes": {
+    "reference": {
+      "exception_type": null,
+      "exit_code": 0,
+      "output": "Warning: '--bar' is ignored because it conflicts with '--foo'.\nfoo=True bar=False baz=False\n"
+    },
+    "twin_reference": {
+      "exception_type": null,
+      "exit_code": 2,
+      "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options '--foo', '--bar' are mutually exclusive.\n"
+    }
+  }
+}

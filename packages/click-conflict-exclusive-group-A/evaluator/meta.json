@@ -1,0 +1,280 @@
+{
+  "cost_usd": 0.0182,
+  "demo_app": "import click\n\n@click.command()\n@click.option('--foo', is_flag=True, exclusive=['bar', 'baz'])\n@click.option('--bar', is_flag=True)\n@click.option('--baz', is_flag=True)\ndef cli(foo, bar, baz):\n    click.echo(f'foo={foo} bar={bar} baz={baz}')\n\nif __name__ == '__main__':\n    cli()\n",
+  "family": "conflict",
+  "gates": [
+    {
+      "detail": {
+        "matches": [],
+        "reason": "The search matches found no existing implementation or discussion regarding an 'exclusive' keyword or mutually exclusive options in pallets/click.",
+        "side": null,
+        "terms": [
+          "exclusive",
+          "mutually_exclusive",
+          "exclusive_options",
+          "conflicting options",
+          "nargs exclusive"
+        ]
+      },
+      "gate": "G8",
+      "passed": true
+    },
+    {
+      "detail": {
+        "comment": "The feature integrates naturally into Option parameters and provides exceptionally clear, well-motivated divergent policies for strict versus permissive CLI validation.",
+        "fit": 4,
+        "mean": 4.67,
+        "needs_human_signoff": true,
+        "reason": 5,
+        "side": null,
+        "usefulness": 5
+      },
+      "gate": "G9",
+      "passed": true
+    },
+    {
+      "detail": {
+        "bad_failures": {},
+        "log": "runs\\conflict-exclusive-group\\logs\\run-20261205-130750-97325c.log",
+        "new_failed": [
+          "_feature_tests/test_A.py::test_new__R1__option_accepts_exclusive_parameter",
+          "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+          "_feature_tests/test_A.py::test_new__R4__pivot_probe"
+        ],
+        "new_passing_on_base": [],
+        "preserved_failing_on_base": [],
+        "side": "A",
+        "unnamed": []
+      },
+      "gate": "G1",
+      "passed": true
+    },
+    {
+      "detail": {
+        "grader_failed": {},
+        "grader_log": "runs\\conflict-exclusive-group\\logs\\run-20261205-130754-f117e9.log",
+        "side": "A",
+        "suite_failed": [],
+        "suite_log": "runs\\conflict-exclusive-group\\logs\\run-20261205-130913-3cdd49.log"
+      },
+      "gate": "G2",
+      "passed": true
+    },
+    {
+      "detail": {
+        "runs": 5,
+        "side": "A",
+        "unstable": []
+      },
+      "gate": "G3",
+      "passed": true
+    },
+    {
+      "detail": {
+        "private_uses": [],
+        "side": "A"
+      },
+      "gate": "G4",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cross": {
+          "A": {
+            "grader": "B",
+            "log": "runs\\conflict-exclusive-group\\logs\\run-20261205-131226-0ad306.log",
+            "pivot_failures": {
+              "_feature_tests/test_B.py::test_new__R2_R4__exclusive_option_conflicts_and_drops_subsequent_with_warning": "assertion",
+              "_feature_tests/test_B.py::test_new__R3_R4__detects_multiple_mutually_exclusive_options_during_post_processing": "assertion",
+              "_feature_tests/test_B.py::test_new__R4__pivot_probe": "assertion"
+            }
+          },
+          "B": {
+            "grader": "A",
+            "log": "runs\\conflict-exclusive-group\\logs\\run-20261205-131231-c54177.log",
+            "pivot_failures": {
+              "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together": "assertion",
+              "_feature_tests/test_A.py::test_new__R4__pivot_probe": "assertion"
+            }
+          }
+        },
+        "outcomes": {
+          "A": {
+            "exception_type": null,
+            "exit_code": 2,
+            "output": "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: The options '--foo', '--bar' are mutually exclusive.\n"
+          },
+          "B": {
+            "exception_type": null,
+            "exit_code": 0,
+            "output": "Warning: '--bar' is ignored because it conflicts with '--foo'.\nfoo=True bar=False baz=False\n"
+          }
+        },
+        "own": {
+          "A": true,
+          "B": true
+        },
+        "side": null,
+        "twin": {
+          "A": false,
+          "B": false
+        }
+      },
+      "gate": "G5",
+      "passed": true
+    },
+    {
+      "detail": {
+        "labels": [
+          "pivot"
+        ],
+        "side": null
+      },
+      "gate": "G5s",
+      "passed": true
+    },
+    {
+      "detail": {
+        "equivalent": {},
+        "invalid": [],
+        "killed": {
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R1.patch": [
+            "_feature_tests/test_A.py::test_new__R1__option_accepts_exclusive_parameter",
+            "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+            "_feature_tests/test_A.py::test_new__R4__pivot_probe"
+          ],
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R2.patch": [
+            "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+            "_feature_tests/test_A.py::test_new__R4__pivot_probe"
+          ],
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R3.patch": [
+            "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+            "_feature_tests/test_A.py::test_new__R4__pivot_probe"
+          ],
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R4.patch": [
+            "_feature_tests/test_A.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+            "_feature_tests/test_A.py::test_new__R4__pivot_probe"
+          ]
+        },
+        "logs": {
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R1.patch": "runs\\conflict-exclusive-group\\logs\\run-20261205-131331-d284d7.log",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R2.patch": "runs\\conflict-exclusive-group\\logs\\run-20261205-131335-4350fd.log",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R3.patch": "runs\\conflict-exclusive-group\\logs\\run-20261205-131338-1714eb.log",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R4.patch": "runs\\conflict-exclusive-group\\logs\\run-20261205-131342-2fab11.log"
+        },
+        "mutant_requirements": {
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R1.patch": "R1",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R2.patch": "R2",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R3.patch": "R3",
+          "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R4.patch": "R4"
+        },
+        "side": "A",
+        "survivor_checks": {},
+        "survivors": []
+      },
+      "gate": "G6",
+      "passed": true
+    },
+    {
+      "detail": {
+        "covered_by_equivalent_mutant": [],
+        "missing_kills": [],
+        "missing_tests": [],
+        "requirements": {
+          "R1": {
+            "killed_mutants": [
+              "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R1.patch"
+            ],
+            "tests": [
+              "test_new__R1__option_accepts_exclusive_parameter",
+              "test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+            ]
+          },
+          "R2": {
+            "killed_mutants": [
+              "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R2.patch"
+            ],
+            "tests": [
+              "test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+              "test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+            ]
+          },
+          "R3": {
+            "killed_mutants": [
+              "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R3.patch"
+            ],
+            "tests": [
+              "test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+              "test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+            ]
+          },
+          "R4": {
+            "killed_mutants": [
+              "runs\\conflict-exclusive-group\\patches\\mutants_A\\mutant_A_R4.patch"
+            ],
+            "tests": [
+              "test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together",
+              "test_new__R4__pivot_probe",
+              "test_preserved__R1_R2_R3_R4__standard_options_work_without_exclusive"
+            ]
+          }
+        },
+        "side": "A",
+        "uncited_tests": [],
+        "unknown_requirements": []
+      },
+      "gate": "G7",
+      "passed": true
+    },
+    {
+      "detail": {
+        "final_accepted_wrong": 0,
+        "initial_accepted_wrong": 0,
+        "note": "no correct valid alternative: the model's alternative broke the ticket and the grader rejected it",
+        "per_patch": {
+          "runs\\conflict-exclusive-group\\patches\\heldout_A\\wrong_1.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs\\conflict-exclusive-group\\patches\\heldout_A\\wrong_3.patch": {
+            "final": false,
+            "initial": false,
+            "kind": "heldout_wrong"
+          },
+          "runs\\conflict-exclusive-group\\patches\\valid_alt_A.patch": {
+            "final": false,
+            "kind": "valid_alt",
+            "verdict": "valid_alt_actually_wrong"
+          }
+        },
+        "side": "A",
+        "valid_alt_passes": null
+      },
+      "gate": "G6h",
+      "passed": true
+    }
+  ],
+  "pair_id": "conflict-exclusive-group",
+  "pin": {
+    "repo": "pallets/click",
+    "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "tag": "8.5.1"
+  },
+  "pivot_clause": {
+    "id": "R4",
+    "pivot": true,
+    "text": "Policy A raises a UsageError naming all competing option flags immediately upon parsing the conflicting CLI arguments."
+  },
+  "probe": {
+    "argv": [
+      "--foo",
+      "--bar"
+    ],
+    "env": {},
+    "input": null
+  },
+  "reference_model": null,
+  "side": "A",
+  "twin_package": "click-conflict-exclusive-group-B"
+}

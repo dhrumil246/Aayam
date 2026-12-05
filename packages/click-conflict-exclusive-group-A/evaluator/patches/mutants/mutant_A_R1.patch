@@ -1,0 +1,34 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,23 @@
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            cmdline_opts = [
++                p
++                for p in self.get_params(ctx)
++                if isinstance(p, Option)
++                and ctx.get_parameter_source(p.name) is ParameterSource.COMMANDLINE
++            ]
++            for p in cmdline_opts:
++                if getattr(p, "exclusive", None):
++                    conflicting = [p]
++                    for o in cmdline_opts:
++                        if o is not p and (o.name in p.exclusive or o.opts and any(opt in p.exclusive for opt in o.opts)):
++                            conflicting.append(o)
++                    if len(conflicting) > 1:
++                        flags = ", ".join(repr(flag) for o in conflicting for flag in o.opts)
++                        ctx.fail(f"The options {flags} are mutually exclusive.")
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -3009,6 +3026,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = []
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

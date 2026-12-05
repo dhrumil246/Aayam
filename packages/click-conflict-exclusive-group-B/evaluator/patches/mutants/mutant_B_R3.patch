@@ -1,0 +1,85 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1370,9 +1370,13 @@
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        dropped = _resolve_exclusive_options(ctx, param_order)
+ 
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+-            _, args = param.handle_parse_result(ctx, opts, args)
++            param_opts = opts
++            if any(param is d for d in dropped):
++                param_opts = {k: v for k, v in opts.items() if k != param.name}
++            _, args = param.handle_parse_result(ctx, param_opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+@@ -2194,6 +2198,50 @@
+             rv.update(source.list_commands(ctx))
+ 
+         return sorted(rv)
++
++
++def _exclusive_conflict(a: Parameter, b: Parameter) -> bool:
++    if a is b or not isinstance(a, Option) or not isinstance(b, Option):
++        return False
++
++    return (
++        b.name in a.exclusive
++        or any(o in a.exclusive for o in b.opts)
++        or a.name in b.exclusive
++        or any(o in b.exclusive for o in a.opts)
++    )
++
++
++def _resolve_exclusive_options(
++    ctx: Context, param_order: cabc.Sequence[Parameter]
++) -> list[Parameter]:
++    accepted: list[Parameter] = []
++    dropped: list[Parameter] = []
++
++    for param in param_order:
++        if param in accepted or param in dropped:
++            continue
++
++        winner = next((q for q in accepted if _exclusive_conflict(param, q)), None)
++
++        if winner is None:
++            accepted.append(param)
++            continue
++
++        dropped.append(param)
++
++        if not ctx.resilient_parsing:
++            echo(
++                _(
++                    "Warning: {ignored} is ignored because it conflicts with {kept}."
++                ).format(
++                    ignored=param.get_error_hint(ctx),
++                    kept=winner.get_error_hint(ctx),
++                ),
++                file=sys.stderr,
++            )
++
++    return dropped
+ 
+ 
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+@@ -2999,6 +3047,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: cabc.Iterable[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3058,8 @@
+             help=help,
+             **attrs,
+         )
++
++        self.exclusive: list[str] = list(exclusive) if exclusive else []
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

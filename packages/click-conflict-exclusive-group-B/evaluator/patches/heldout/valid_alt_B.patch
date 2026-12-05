@@ -1,0 +1,73 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,7 +1371,49 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params_list = self.get_params(ctx)
++        processed_params = iter_params_for_processing(param_order, params_list)
++
++        exclusive_sets: dict[frozenset[str], list[str]] = {}
++        for param in params_list:
++            if isinstance(param, Option) and param.exclusive:
++                names = [param.name] + param.exclusive
++                fset = frozenset(names)
++                exclusive_sets[fset] = names
++
++        provided_exclusive_opts: dict[frozenset[str], list[str]] = {}
++        for param in processed_params:
++            if isinstance(param, Option) and param.exclusive:
++                # Check if this option received a value from command line
++                val, src = param.consume_value(ctx, opts)
++                if src == ParameterSource.COMMANDLINE and val is not UNSET:
++                    for fset, names in exclusive_sets.items():
++                        if param.name in names:
++                            provided_exclusive_opts.setdefault(fset, []).append(param.name)
++
++        for fset, provided_names in provided_exclusive_opts.items():
++            if len(provided_names) > 1:
++                # Policy B: silently drop all subsequently parsed conflicting options in favor of the first, logging warning to stderr
++                # Determine order of encounter in param_order / invocation order
++                def option_order_key(p_name: str) -> float:
++                    for idx, p in enumerate(processed_params):
++                        if p.name == p_name:
++                            return idx
++                    return float('inf')
++                provided_names.sort(key=option_order_key)
++                first_name = provided_names[0]
++                dropped_names = provided_names[1:]
++                # Remove dropped options from opts dict so they are ignored
++                for drop_name in dropped_names:
++                    for p in params_list:
++                        if p.name == drop_name:
++                            for opt_str in p.opts:
++                                opts.pop(opt_str.lstrip('-').replace('-', '_'), None)
++                                opts.pop(opt_str, None)
++                            opts.pop(drop_name, None)
++                print(f"Warning: conflicting options provided for {list(fset)}; dropping {dropped_names} in favor of {first_name}", file=sys.stderr)
++
++        for param in processed_params:
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -2980,6 +3022,8 @@
+     show_choices: bool
+     show_envvar: bool
+ 
++    exclusive: list[str] | None
++
+     def __init__(
+         self,
+         param_decls: cabc.Sequence[str] | None = None,
+@@ -2999,8 +3043,10 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.exclusive = exclusive
+         super().__init__(
+             param_decls,
+             type=type,

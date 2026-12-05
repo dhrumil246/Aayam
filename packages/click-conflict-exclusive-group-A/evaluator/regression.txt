@@ -1,0 +1,4 @@
+Inside env/ (the pinned image): python -m pytest tests/
+
+Excluded identically in every run:
+  tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[[]*less*[]]

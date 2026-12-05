@@ -1,0 +1,10 @@
+--- packages/click-conflict-exclusive-group-A
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-conflict-exclusive-group-B
+{
+  "matches": true,
+  "diffs": []
+}

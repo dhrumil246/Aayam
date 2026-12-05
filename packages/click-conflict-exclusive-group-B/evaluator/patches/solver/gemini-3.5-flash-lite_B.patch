@@ -1,0 +1,47 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2967,6 +2967,7 @@
+     prompt_required: bool
+     hide_input: bool
+     hidden: bool
++    exclusive: list[str] | None
+ 
+     _flag_needs_value: bool
+     is_flag: bool
+@@ -2999,6 +3000,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3011,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = exclusive
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3692,7 +3695,19 @@
+             return value
+ 
+         # in the normal case, rely on Parameter.process_value
+-        return super().process_value(ctx, value)
++        val = super().process_value(ctx, value)
++        if self.exclusive and val is not UNSET and not (self.multiple and val == ()) and val is not None and (not self.is_bool_flag or val is not False):
++            if "_exclusive_seen" not in ctx.meta:
++                ctx.meta["_exclusive_seen"] = {}
++            seen = ctx.meta["_exclusive_seen"]
++            ex_set = {self.name, *self.exclusive}
++            for other in self.exclusive:
++                if other in ctx.params and ctx.params[other] is not UNSET and ctx.params[other] is not None and ctx.get_parameter_source(other) in (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT, ParameterSource.PROMPT, ParameterSource.DEFAULT_MAP):
++                    first_opt = seen.get(other, other)
++                    echo(f"Warning: Option {self.get_error_hint(ctx)} conflicts with {other!r}. Ignoring.", err=True)
++                    return UNSET
++            seen[self.name] = self.get_error_hint(ctx)
++        return val
+ 
+ 
+ class Argument(Parameter):

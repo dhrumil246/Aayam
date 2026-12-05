@@ -1,0 +1,66 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,8 +1371,37 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params_to_process = iter_params_for_processing(param_order, self.get_params(ctx))
++        for param in params_to_process:
+             _, args = param.handle_parse_result(ctx, opts, args)
++
++        # Check for mutually exclusive options
++        provided_exclusive_opts: dict[str, list[Option]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option) and param.exclusive:
++                source = ctx.get_parameter_source(param.name)
++                if source is not None and source < ParameterSource.DEFAULT:
++                    for group_name in param.exclusive:
++                        provided_exclusive_opts.setdefault(group_name, []).append(param)
++
++        if provided_exclusive_opts:
++            # Gather all flags that were provided among exclusive options
++            competing = []
++            seen_opts = set()
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.exclusive:
++                    source = ctx.get_parameter_source(param.name)
++                    if source is not None and source < ParameterSource.DEFAULT:
++                        for opt_str in (*param.opts, *param.secondary_opts):
++                            if opt_str not in seen_opts:
++                                seen_opts.add(opt_str)
++                                competing.append(opt_str)
++            if len(competing) > 1:
++                ctx.fail(
++                    _("Options {options} are mutually exclusive.").format(
++                        options=" / ".join(f"'{o}'" for o in competing)
++                    )
++                )
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+@@ -2889,6 +2918,8 @@
+ 
+ 
+ class Option(Parameter):
++    exclusive: list[str] | None
++
+     """Options are usually optional values on the command line and
+     have some extra features that arguments don't have.
+ 
+@@ -2999,6 +3030,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3041,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = exclusive
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

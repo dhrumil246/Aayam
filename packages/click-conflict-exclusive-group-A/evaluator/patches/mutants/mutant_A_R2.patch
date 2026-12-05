@@ -1,0 +1,37 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,18 @@
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            cmdline_opts = [
++                p
++                for p in self.get_params(ctx)
++                if isinstance(p, Option)
++                and ctx.get_parameter_source(p.name) is ParameterSource.COMMANDLINE
++            ]
++            for p in cmdline_opts:
++                if p.exclusive and any(ctx.get_parameter_source(o) is ParameterSource.COMMANDLINE for o in p.exclusive):
++                    flags = ", ".join(repr(f) for f in p.opts)
++                    ctx.fail(f"The options {flags} are mutually exclusive.")
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2999,6 +3011,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: cabc.Iterable[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3022,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive: list[str] = list(exclusive or [])
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

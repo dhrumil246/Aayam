@@ -1,0 +1,26 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together _
+
+    def test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together():
+        # R2, R3, R4: When multiple mutually exclusive options are provided, raise UsageError naming competing flags.
+        result = run(['--foo', '--bar'])
+>       assert result.exit_code != 0
+E       AssertionError: assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='foo=True bar=True baz=False\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:53: AssertionError
+__________________________ test_new__R4__pivot_probe ___________________________
+
+    def test_new__R4__pivot_probe():
+        outcome = run(['--foo', '--bar'], env={}, input=None)
+>       assert (outcome.exit_code != 0), 'R4: raises a usage error for mutually exclusive options'
+E       AssertionError: R4: raises a usage error for mutually exclusive options
+E       assert 0 != 0
+E        +  where 0 = namespace(exit_code=0, output='foo=True bar=True baz=False\n', exception_type=None).exit_code
+
+_feature_tests/test_feature.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED _feature_tests/test_feature.py::test_new__R2_R3_R4__exclusive_options_raise_usage_error_when_provided_together
+FAILED _feature_tests/test_feature.py::test_new__R4__pivot_probe - AssertionE...
+2 failed, 2 passed in 1.51s

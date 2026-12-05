@@ -1,0 +1,57 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,7 +1371,32 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params = self.get_params(ctx)
++        provided_options = {}
++        for param in params:
++            if isinstance(param, Option) and param.name in opts and opts[param.name] is not UNSET:
++                provided_options[param.name] = param
++
++        for param in params:
++            if isinstance(param, Option) and param.exclusive:
++                for excl in param.exclusive:
++                    if param.name in provided_options and excl in provided_options:
++                        first_param = param
++                        second_param = None
++                        for p in param_order:
++                            if p.name == param.name:
++                                second_param = param
++                                first_param = provided_options[excl]
++                                break
++                            elif p.name == excl:
++                                second_param = provided_options[excl]
++                                first_param = param
++                                break
++                        if second_param and first_param:
++                            opts.pop(second_param.name, None)
++                            print(f"Warning: option {second_param.name} is mutually exclusive with {first_param.name} and was ignored.", file=sys.stderr)
++
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -2979,6 +3004,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    exclusive: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3025,12 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if isinstance(exclusive, cabc.Sequence) and not isinstance(exclusive, str):
++            raise TypeError("exclusive must be a string")
++        self.exclusive = exclusive
+         super().__init__(
+             param_decls,
+             type=type,
