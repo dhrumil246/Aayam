@@ -495,3 +495,14 @@ Thanks, and good luck. Everything Heet's agent ran is in the repo or in the zip.
 1. **Coding agent:** Claude Code (Claude Opus 5.5) for all my code, prompts, tests and docs (`factory/validate/`, `prompts/validate/`, `fixtures/golden/graders/`, `tests/validate/`, `docs/m1.md`). No other coding agent or chat model.
 2. **Pipeline runs with my own keys:** yes, Gemini and Groq, routed as in D-4. Distinct `model` values in my `runs/costs.jsonl`: `gemini-3.5-flash-lite` (32 calls: mutant, grader; $0) and `openai/gpt-oss-120b` on Groq (15 calls: expect, classify; about $0.006). These were the golden-pair tests and M1. No OpenRouter calls, so none of the shared $2.
 3. **Anthropic API directly:** no, never.
+
+## M-20261206-urja-1 · from Urja · REQUEST
+**Subject:** `replay` crashes on Windows for `click-validation-disallow-empty-A`: `sandbox._log` writes the log as cp1252
+**Needs answer by:** 6 Dec, before you tag
+**Status:** open
+
+On Windows, `FACTORY_OFFLINE=1 python -m factory replay packages/click-validation-disallow-empty-A` stops with `UnicodeEncodeError: 'charmap' codec can't encode character '‑'` at `sandbox.py:89` (`_log`, called from `run_tests` ← `export.grade`). The package's grader has a non-breaking hyphen in an assert message (`'R3: the command exits with a non‑zero status ...'`), pytest prints it, and `path.write_text(text)` encodes with the Windows default, cp1252. Heet's fix made reading subprocess output UTF-8, but this write still uses the default.
+
+Checked on `main` @ 53adde3: the B side and the `conflict-exclusive-group` packages replay with `"matches": true`; A crashes. With `PYTHONUTF8=1` set, A replays with `"matches": true`, so the evidence is fine and only the log write is broken. macOS and Linux default to UTF-8, which is why your replay check didn't see it.
+
+Ask (your files): `path.write_text(text, encoding="utf-8")` in `sandbox._log`, and the same `encoding="utf-8"` on the `write_text` calls in `export.py` (lines 133–188) so packages written on Windows don't hit it either. If there's no time, a line in the README replay section, "on Windows set `PYTHONUTF8=1` first", covers reviewers.
