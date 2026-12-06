@@ -1,0 +1,53 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,26 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        # Validate xor groups
++        xor_groups: dict[str, list[str]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option) and param.xor_group is not None:
++                # Check if provided from command line or envvar or default_map
++                # Requirement R2 specifies when provided, but normally xor_group applies to user-provided options.
++                # Let's check parameter source or value.
++                val = opts.get(param.name, UNSET)
++                if val is not UNSET:
++                    xor_groups.setdefault(param.xor_group, []).append(param.get_error_hint(ctx))
++
++        for group_name, conflicting in xor_groups.items():
++            if len(conflicting) > 1:
++                conflicting_str = ", ".join(conflicting)
++                ctx.fail(
++                    _("Options {conflicting} are mutually exclusive (xor group {group_name!r}).").format(
++                        conflicting=conflicting_str, group_name=group_name
++                    )
++                )
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +2999,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3020,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3031,7 @@
+             help=help,
+             **attrs,
+         )
++        self.xor_group = xor_group
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

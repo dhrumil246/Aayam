@@ -1,0 +1,69 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,42 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        # Handle exclusive options: if multiple mutually exclusive options
++        # are provided, silently drop all subsequently parsed conflicting options
++        # in favor of the first option encountered, and log a warning to stderr.
++        params_map = {p.name: p for p in self.get_params(ctx) if isinstance(p, Option) and p.exclusive}
++        if params_map:
++            # Determine first-encountered order based on param_order
++            seen_options = []
++            for param in param_order:
++                if isinstance(param, Option) and param.name in params_map and param.name not in seen_options:
++                    seen_options.append(param.name)
++
++            # Also check if any exclusive options were provided via environment variables or defaults if not in param_order
++            for opt_name, param in params_map.items():
++                if opt_name in opts and param not in param_order:
++                    if opt_name not in seen_options:
++                        seen_options.append(opt_name)
++
++            # Resolve mutual exclusions across all exclusive sets
++            dropped_opts = set()
++            for opt_name in list(seen_options):
++                if opt_name in dropped_opts:
++                    continue
++                param = params_map.get(opt_name)
++                if param and param.exclusive:
++                    for other_name in param.exclusive:
++                        if other_name in opts and other_name in seen_options and other_name != opt_name and other_name not in dropped_opts:
++                            dropped_opts.add(other_name)
++                            # Log warning to stderr
++                            other_param = params_map.get(other_name)
++                            other_hints = other_param.get_error_hint(ctx) if other_param else other_name
++                            first_hints = param.get_error_hint(ctx)
++                            echo(f"Warning: {other_hints} is mutually exclusive with {first_hints}. Ignoring {other_hints}.", file=sys.stderr)
++
++            for other_name in dropped_opts:
++                opts.pop(other_name, None)
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +3015,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    exclusive: list[str] | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3036,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3047,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = exclusive
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

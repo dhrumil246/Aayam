@@ -1,0 +1,56 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,29 @@
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        # Check for mutually exclusive options
++        if not ctx.resilient_parsing:
++            exclusive_provided = set()
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.exclusive:
++                    source = ctx.get_parameter_source(param.name)
++                    if source is not None and source < ParameterSource.DEFAULT:
++                        exclusive_provided.add(param)
++            if exclusive_provided:
++                # Check all options involved
++                all_exclusive_opts = list(exclusive_provided)
++                for param in self.get_params(ctx):
++                    if isinstance(param, Option) and param.exclusive:
++                        source = ctx.get_parameter_source(param.name)
++                        if source is not None and source < ParameterSource.DEFAULT:
++                            if param not in all_exclusive_opts:
++                                all_exclusive_opts.append(param)
++                if len(all_exclusive_opts) > 1:
++                    opt_names = []
++                    for p in all_exclusive_opts:
++                        opt_names.extend(p.opts or [p.human_readable_name])
++                    raise UsageError(f"Options {', '.join(opt_names)} are mutually exclusive.", ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2979,6 +3002,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    exclusive: list[str]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3023,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3034,7 @@
+             help=help,
+             **attrs,
+         )
++        self.exclusive = exclusive or []
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

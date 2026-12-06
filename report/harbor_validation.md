@@ -28,6 +28,8 @@ commit and deletes any `conftest.py` or pytest config the agent added.
 | click-validation-disallow-empty-A | 7 | 2405 | 0.0 | 1.0 |
 | click-validation-disallow-empty-B | 5 | 2405 | 0.0 | 1.0 |
 
+**Rerun on 6 Dec with the hardened verifier** (`python -P` plus the tamper check; see `report/reward_hacking.md`), on macOS with Harbor 0.25.0 and the same command: all 8 tasks again score `nop` 0.0 and `oracle` 1.0.
+
 The two `validation-disallow-empty` rows were run by Dhrumil on macOS on 5 Dec, with Harbor 0.25.0 and the same command. That pair was generated after the ticket fix (7b4c0fd). Its recorded patches have not been through the cross-check below yet.
 
 ## Every recorded patch through Harbor's verifier

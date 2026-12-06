@@ -1,0 +1,78 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2324,6 +2324,7 @@
+     )
+     deprecated: bool | str
+     help: str | None
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2353,7 @@
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        disallow_empty: bool = False,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2392,6 +2394,8 @@
+ 
+         self.help = help
+ 
++        self.disallow_empty = disallow_empty
++
+         if __debug__:
+             if self.type.is_composite and nargs != self.type.arity:
+                 raise ValueError(
+@@ -2663,6 +2667,9 @@
+ 
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
++
++        if self.disallow_empty and value == "":
++            raise BadParameter(_("Value cannot be empty."), ctx=ctx, param=self)
+ 
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+@@ -2979,6 +2986,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    disallow_empty: bool
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3007,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3016,7 @@
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            disallow_empty=disallow_empty,
+             **attrs,
+         )
+ 
+@@ -3715,6 +3725,7 @@
+         param_decls: cabc.Sequence[str],
+         required: bool | None = None,
+         help: str | None = None,
++        disallow_empty: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3730,7 +3741,7 @@
+         if "multiple" in attrs:
+             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+ 
+-        super().__init__(param_decls, required=required, help=help, **attrs)
++        super().__init__(param_decls, required=required, help=help, disallow_empty=disallow_empty, **attrs)
+ 
+     @property
+     def human_readable_name(self) -> str:

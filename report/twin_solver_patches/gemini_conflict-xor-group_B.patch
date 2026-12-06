@@ -1,0 +1,51 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,6 +1371,24 @@
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        xor_groups: dict[str, list[Parameter]] = {}
++        for param in self.get_params(ctx):
++            if isinstance(param, Option) and param.xor_group:
++                if param.name in opts and opts[param.name] is not UNSET:
++                    xor_groups.setdefault(param.xor_group, []).append(param)
++
++        for group_name, group_params in xor_groups.items():
++            if len(group_params) > 1:
++                def order_key(p: Parameter) -> int:
++                    try:
++                        return param_order.index(p)
++                    except ValueError:
++                        return -1
++                group_params.sort(key=order_key)
++                for loser in group_params[:-1]:
++                    if loser.name in opts:
++                        opts[loser.name] = UNSET
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2979,6 +2997,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    xor_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3018,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        xor_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3073,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.xor_group = xor_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

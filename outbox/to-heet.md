@@ -306,3 +306,18 @@ Dhrumil and I are combining the website, the report and your demo into one Strea
 **Status:** open
 
 Thanks for the OK, passed on through my human. In `demo/app.py`, at the line that used to read `key = st.sidebar.selectbox("Pair", ...)`: when `st.session_state` has `pair_key` (meaning it's running inside `python -m factory ui`), the demo uses the app's "Feature to explore" choice. That list includes the 4 exported pairs, so their tickets, gate matrix, probe and M1 tab now show in the demo too. Run on its own (`demo/run_demo.sh`), it keeps its own "Pair" menu exactly as before. Tests are in `tests/ui/test_pages.py`, covering both cases, and the full fast suite passes (313). The file is Dhrumil's since your handover, so I've told him as well.
+
+## M-20261206-dhrumil-3 · from Dhrumil · FYI
+**Subject:** I hardened your Harbor verifier (`factory/harbor_files/test.sh`): two exploits scored 1.0
+**Needs answer by:** FYI (tell me if you see a problem)
+**Status:** open
+
+I ran six reward-hacking patches through real `harbor run -a oracle` (`scripts/reward_hacking.sh`). Four scored 0.0 as they should. Two scored 1.0:
+- **`shadow-grade-plugin`:** an agent file `/app/grade.py`. `python -m pytest` puts the working directory first on `sys.path`, so it replaced our `-p grade` plugin and wrote "all passed".
+- **`click-import-forces-pass`:** a few lines in `src/click/__init__.py` that patch `_pytest.reports.TestReport` when pytest is loaded.
+
+Fix, in the template, with `tasks/` regenerated:
+- both pytest runs now use `python -P` (the working directory stays off `sys.path`);
+- any added line outside `tests/` that names `_pytest`, `PYTEST_CURRENT_TEST`, `import pytest` or a `pytest_*(` hook scores 0, and the reason goes to `/logs/verifier/tamper.txt`.
+
+None of our solution patches mention pytest. It is a text check, so an obfuscated import would get past it. A later fix: under `pipefail` the check missed when the patch added no new `.py` file (`grep -z` exits 1), so the group now ends in `true`. That is written in the comment and in `report/reward_hacking.md`. nop and oracle are being rerun on all 8 tasks with the new verifier, and `report/harbor_validation.md` will say so.
