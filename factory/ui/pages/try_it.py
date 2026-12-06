@@ -14,7 +14,7 @@ import streamlit as st
 
 from factory import worker
 from factory.schema import Invocation
-from factory.ui import shared
+from factory.ui import explain, shared
 from factory.ui.inputs import check_invocation
 from factory.validate import search
 
@@ -48,7 +48,7 @@ def outputs_side_by_side(out: dict[str, dict]) -> None:
     for col, s in zip(st.columns(2), "AB"):
         o = out[s]
         with col:
-            st.markdown(f"**Twin {s}** · exit code `{o['exit_code']}`"
+            st.markdown(f"**Twin {s}** · exit code `{o['exit_code']}` ({explain.exit_meaning(o['exit_code'])})"
                         + (f" · `{o['exception_type']}`" if o.get("exception_type") else ""))
             lines = o["output"].splitlines() or ["(no output)"]
             body = "<br>".join(f"<mark>{html.escape(l)}</mark>" if l in only[s] else html.escape(l) for l in lines)
@@ -77,26 +77,50 @@ def use_command(cmd: str) -> None:
 
 st.title("Try it: break the grader")
 st.caption(f"Pair: **{name}** · click {pair.pin.tag}. Everything runs offline in Docker; no model is called.")
+with st.container(border=True):
+    st.markdown(
+        "**What you're doing here.** Two tickets ask for the same new feature in "
+        "[click](https://click.palletsprojects.com), a Python library for building command-line programs. The "
+        "tickets differ in **one rule**. The factory built a correct solution for each ticket: **twin A** and "
+        "**twin B**.\n\n"
+        "You type one command for a tiny program that uses the feature, and it runs on both twins. If the twins "
+        "behave **differently**, a test with that command can tell which ticket a solution followed. That's what "
+        "makes a grader trustworthy. If they behave the **same**, that command can't catch a solution built from "
+        "the wrong ticket.")
 bar = st.container()
 
 # Step 1: the one rule that differs
 st.subheader("1 · The one rule that differs")
+if title := explain.ticket_title(pair.tickets["A"]):
+    st.markdown(f"**The feature:** {explain.plain_rule(title)}")
 for col, s in zip(st.columns(2), "AB"):
     req = pair.contracts[s].pivot()
     col.markdown(f"**Ticket {s}, {req.id}**")
-    col.info(req.text)
+    col.info(explain.plain_rule(req.text))
 st.caption("Every other rule in the two tickets is the same. A good test must notice this one difference.")
+
+options = explain.program_options(pair.contracts["A"].demo_app)
+with st.expander(f"The program you're testing: `{PROG}`, with {len(options)} option(s)", expanded=True):
+    st.markdown(f"`{PROG}` is a tiny program built with click that uses the new feature. You run it by typing "
+                f"`{PROG}` followed by options, like a terminal command.")
+    st.dataframe([{"option": " / ".join(o.flags), "what it is": o.kind, "description": o.help or "–",
+                   "new feature settings": ", ".join(f"{k}={v}" for k, v in o.new.items()) or "–"}
+                  for o in options], hide_index=True, width="stretch")
+    st.caption("“New feature settings” are the parts plain click doesn't have yet. The twins implement them.")
+    if st.toggle("Show the program's source code", key=f"src:{name}"):
+        st.code(pair.contracts["A"].demo_app, language="python")
 
 # Step 2: pick and check a command
 st.subheader("2 · Pick a command")
-examples = {f"Pivot case: {PROG} {shlex.join(pair.contracts['A'].probe.argv)}":
-            f"{PROG} {shlex.join(pair.contracts['A'].probe.argv)}"}
-if pair.contracts["B"].probe.argv != pair.contracts["A"].probe.argv:
-    examples[f"Pivot case B: {PROG} {shlex.join(pair.contracts['B'].probe.argv)}"] = \
-        f"{PROG} {shlex.join(pair.contracts['B'].probe.argv)}"
-examples[f"Help text: {PROG} --help"] = f"{PROG} --help"
-choice = st.selectbox("Start from an example, or write your own", [*examples, OWN], key=f"choice:{name}")
-text = st.text_input("Command", value=examples.get(choice, f"{PROG} "), key=f"cmd:{name}:{choice}",
+ready = {e.label: e for e in explain.examples(pair, PROG)}
+choice = st.selectbox("Start from an example, or write your own", [*ready, OWN], key=f"choice:{name}")
+if choice in ready:
+    st.caption(f"**What this tests:** {ready[choice].why}")
+else:
+    st.caption(f"Type `{PROG}` and then any options from the table above. Try mixing the disputed case with "
+               "other options to see what changes.")
+text = st.text_input("Command", value=ready[choice].command if choice in ready else f"{PROG} ",
+                     key=f"cmd:{name}:{choice}",
                      help=f"One `{PROG}` command with its options, as you would type it in a terminal.")
 argv, error = check_invocation(text, PROG)
 if error:

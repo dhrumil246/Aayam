@@ -599,3 +599,17 @@ for p in Path("runs").glob("*/pair.json"):
         save(pair, p)
 ```
 Then the headline becomes 0 / 0, with a note that `validation-disallow-empty B` is left out and its final grader accepts 1 wrong patch. If you'd rather not backfill on tag day, the note alone is honest too.
+
+## M-20261206-urja-10 · from Urja · FYI
+**Subject:** New file `factory/ui/explain.py` (mine); please add it to my row in `AGENTS.md`
+**Needs answer by:** FYI
+**Status:** open
+
+Try it now explains itself for a first-time user:
+- a "What you're doing here" box;
+- the feature's title, taken from the ticket;
+- "The program you're testing": a table of the demo program's options, with the new feature's settings, plus its source code;
+- a "What this tests" line under each ready command;
+- each exit code in plain words (`2` = click refused the command line).
+
+Everything is generated from each pair's own data: the options come from parsing the demo app, the rules from the contracts, the title from the ticket. So the same code covers all 5 pairs and any new one. The new tests are in `tests/ui/test_explain.py`, and the full fast suite passes, 310. The code lives in the new `factory/ui/explain.py`; D-7 doesn't list it yet, so please add it to my files.
