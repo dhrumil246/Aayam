@@ -1,10 +1,10 @@
-> DRAFT by Heet, 5 Dec 2026, for Dhrumil to finish. **[VERIFY]** marks are facts not yet confirmed from the repo. The Harbor parts are verified.
+> Written by Heet and Dhrumil, 5–6 Dec 2026. Two facts still waiting on a teammate's answer are marked **[VERIFY]**.
 
 # Aayam: Twin-Ticket Task Factory — Technical Explanation
 
 Innodata AI Hackathon, Track 1 (Coding Task Factory) · target repo `pallets/click` 8.5.1 (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) · draft of 5 Dec 2026
 
-> Items marked **[VERIFY]** could not be confirmed from the repository and must be checked before submission.
+> Every figure comes from files in this repository (`runs/` merged from both generation machines, `packages/`, `tasks/`, `report/`) unless marked otherwise.
 
 ## 1. What it is
 
@@ -12,7 +12,7 @@ Innodata AI Hackathon, Track 1 (Coding Task Factory) · target repo `pallets/cli
 2. Tasks come in **twins**: two standalone tickets that share a feature and differ in exactly one rule (the *pivot*), e.g. "conflicting flags are a usage error" vs "the last flag wins".
 3. Every grader must pass a gauntlet: fail-before / pass-after / stability / public-API lint, then twin separation, differential search, LLM mutants with ticket-based equivalence, traceability, and a held-out check with wrong patches written before the reference existed.
 4. All patched code runs in Docker (`python:3.12-slim` pinned by digest, hash-locked dependencies, `--network none`).
-5. Every exported package can be re-checked **with zero model calls** (`python -m factory replay <package>`), and all 6 exported packages have been replayed on a second machine with matching results.
+5. Every exported package can be re-checked **with zero model calls** (`python -m factory replay <package>`), and all 8 exported packages replay with matching results (macOS with every API key unset; the exclusive-group pair also on Windows).
 
 ## 2. Pipeline architecture
 
@@ -151,23 +151,24 @@ Notes: models missing from `llm.PRICES` are costed at $0 by design (free tiers),
 
 **Twin rule pairs.** Within a pair, one numbered requirement (the pivot) differs. Everything else, including the demo app and the public API, is identical. Variation between twins is therefore behavioural and *proven by execution*: G5 shows each reference meets its own pivot assertions and fails its twin's, and the cross-grade fails the twin on a `test_new__<pivot>__…` test with an assertion. Rewording can't pass this gate.
 
-**Accepted tasks (3 pairs, 6 packages):**
+**Accepted tasks (4 pairs, 8 tasks):**
 
 | Pair | Family | Feature | Pivot A | Pivot B | Probe |
 |---|---|---|---|---|---|
 | `conflict-exclusive-group` | conflict | `click.Option(exclusive=[...])` | usage error naming all competing flags (exit 2) | keep the first flag, drop later ones, warn (exit 0) | `--foo --bar` |
 | `conflict-xor-group` | conflict | `click.Option(xor_group="…")` | usage error listing conflicting options | rightmost option wins silently | `--foo --bar` |
 | `repetition-count-cap` | repetition | `click.Option(max_count=N)` | usage error when exceeded | silently cap at N | `-v -v -v` |
+| `validation-disallow-empty` | validation | `click.Option/Argument(disallow_empty=True)` | whitespace-only values are rejected too | whitespace-only values are valid; only `""` is rejected | `--name '   '` |
 
-**Honest note on distinctness.** The six packages are six standalone, separately graded tasks, and the A/B tasks in each pair require different observable behaviour. But we planned to count a twin pair as **one feature** for variation (design §19). On that count we have three features in two families, and `conflict-exclusive-group` and `conflict-xor-group` are close relatives: both add option-level mutual exclusion. The target of 8–12 pairs across ≥5 families was not met. 44 pairs were attempted across all 7 families, and the funnel (§8) shows where the rest were rejected. [VERIFY: the final count if more pairs are accepted before submission]
+**Distinctness.** The 8 tasks are standalone and separately graded, and the A and B tasks in each pair require different observable behaviour, which G5 proves by execution. Counted strictly, `conflict-exclusive-group` A and `conflict-xor-group` A ask for the same rule (error on mutually exclusive options), so we count **7 substantively different tasks**, above the minimum of 5. Counting a twin pair as one feature (design §19), we have **4 features in 3 families** (conflict, repetition, validation), short of our own target of 8–12 pairs across at least 5 families. 54 pairs were attempted across all 7 families; the funnel (§8) shows why the rest were rejected. Precedence and retry seeds keep failing realism (G9): the judge finds those features don't fit click.
 
 ## 8. Validation evidence
 
 All figures below come from files in the repo unless marked otherwise.
 
-**Basic matrix (Harbor's nop = 0.0 / oracle = 1.0 equivalent).** For all 6 packages, `evaluator/evidence/matrix.json` records G1 (every `test_new__*` fails on base with `missing_api` or an assertion; every `test_preserved__*` passes), G2 (reference passes its grader and click's full suite; `existing_suite_failed: []`), G3 (5 identical runs) and G4 (no private names). All pass (`packages/*/evaluator/meta.json`, `gates`). Harbor itself agrees: `harbor run -a nop` gives **0.0** and `-a oracle` gives **1.0** on all 6 tasks in `tasks/` (Harbor 0.25.0, 5 Dec; `report/harbor_validation.md`). We also put each of the 37 recorded mutant, held-out and solver patches in `solution/` and ran Harbor's verifier. It agrees with the factory's grading on 36. Equivalent mutants and accepted valid alternatives score 1.0, and every wrong patch scores below 1.0. The 37th, count-cap-A `wrong_2`, passes the feature tests but breaks 6 of click's `test_info_dict` tests: G6h grades held-out patches with feature tests only, while Harbor's reward also runs the regression suite and scores it 0.0.
+**Basic matrix (Harbor's nop = 0.0 / oracle = 1.0 equivalent).** For all 8 packages, `evaluator/evidence/matrix.json` records G1 (every `test_new__*` fails on base with `missing_api` or an assertion; every `test_preserved__*` passes), G2 (reference passes its grader and click's full suite; `existing_suite_failed: []`), G3 (5 identical runs) and G4 (no private names). All pass (`packages/*/evaluator/meta.json`, `gates`). Harbor itself agrees: `harbor run -a nop` gives **0.0** and `-a oracle` gives **1.0** on all 8 tasks in `tasks/` (Harbor 0.25.0, 5 Dec; `report/harbor_validation.md`). For the first 6 tasks we also put each of the 37 recorded mutant, held-out and solver patches in `solution/` and ran Harbor's verifier. It agrees with the factory's grading on 36. Equivalent mutants and accepted valid alternatives score 1.0, and every wrong patch scores below 1.0. The 37th, count-cap-A `wrong_2`, passes the feature tests but breaks 6 of click's `test_info_dict` tests: G6h grades held-out patches with feature tests only, while Harbor's reward also runs the regression suite and scores it 0.0.
 
-**Twin separation (G5).** All 3 pairs pass. Example (`conflict-exclusive-group`, `--foo --bar`): ref A exits 2 with `Error: The options '--foo', '--bar' are mutually exclusive.`, ref B exits 0 with `Warning: '--bar' is ignored…`. Cross-grading fails each reference on the twin's pivot tests, as assertions only.
+**Twin separation (G5).** All 4 pairs pass. Example (`conflict-exclusive-group`, `--foo --bar`): ref A exits 2 with `Error: The options '--foo', '--bar' are mutually exclusive.`, ref B exits 0 with `Warning: '--bar' is ignored…`. Cross-grading fails each reference on the twin's pivot tests, as assertions only.
 
 **Mutation testing (G6/G7), accepted packages.**
 
@@ -179,24 +180,26 @@ All figures below come from files in the repo unless marked otherwise.
 | xor-group B | 2 | 2 | 0 | 0 |
 | count-cap A | 2 | 2 | 0 | 0 |
 | count-cap B | 2 | 2 | 0 | 0 |
-| **Total** | **16** | **14** | **2** | **0** |
+| disallow-empty A | 3 | 2 | 1 (R1: no distinguishing input in grammar) | 0 |
+| disallow-empty B | 3 | 3 | 0 | 0 |
+| **Total** | **22** | **19** | **3** | **0** |
 
 Golden pair: 4/4 killed on both sides after the retry fix, up from 0/4 + 1/4 (outbox M-20261129-urja-4).
 
 **Held-out check (G6h).**
 - **Golden pair (headline):** the weak initial grader accepts **3 of 3** held-out wrong patches. The final grader accepts **0 of 3**, and `valid_alt_A` still passes (outbox M-20261205-heet-2; website `DATA.heldout`). The third wrong patch, which ignores conflicts declared by parameter name, was caught only after G6h exposed it and a name-based test was added (M-20261129-urja-3).
 - **M1 (`docs/m1.md`):** search found `--yaml --json` (exit 2 vs exit 0) and `--json --yaml` (unnamed options). The ticket-only expectation produced one new test that rejects both wrong patches and still accepts the reference and a valid alternative the repair never saw.
-- **Accepted generated pairs:** 13 held-out wrong patches. One (count-cap A `wrong_2`) was judged `heldout_actually_valid`. The other 12 were rejected by **both** initial and final graders (0 → 0). On these pairs the initial grader was already strict, so G6h shows no improvement from the gauntlet. Valid alternatives: 2 of 2 usable ones pass (xor-group A, B). Three were model-written alternatives that broke their own ticket (`valid_alt_actually_wrong`), and one didn't apply.
+- **Accepted generated pairs:** 19 held-out wrong patches. Two (count-cap A `wrong_2`, disallow-empty A `wrong_1`) were judged `heldout_actually_valid`. Of the other 17, 16 were rejected by **both** the initial and final graders (0 → 0). The last, disallow-empty B `wrong_1`, is accepted by the final grader. Its initial grader rejected it, but that grader also rejected the correct reference (`initial_passes_reference: false`, the reason G2 failed and the grader was repaired), so the rejection wasn't evidence. The final grader misses it for a real reason: the patch checks for empty values before type coercion, R1 says after, and no test uses a coercing type (`docs/m1.md`, "A known gap on an accepted pair"). The same check shows exclusive-group B's initial grader also rejected its reference. The report leaves both sides out of its headline (0 → 0) and names them in a note. On generated pairs, then, G6h shows no improvement: the initial graders that worked were already strict. Valid alternatives: all 4 usable ones pass (xor-group A and B, disallow-empty A and B). Three were model-written alternatives that broke their own ticket (`valid_alt_actually_wrong`), and one didn't apply.
 
-**Offline replay.** `report/replay_check.txt`: all 6 packages return `"matches": true, "diffs": []` with `FACTORY_OFFLINE=1`. The exclusive-group pair matched on Windows (Heet) and macOS (Dhrumil, every API key unset). The xor-group and count-cap pairs matched on macOS.
+**Offline replay.** `report/replay_check.txt`: all 6 packages exported by 5 Dec return `"matches": true, "diffs": []` with `FACTORY_OFFLINE=1`. The exclusive-group pair matched on Windows (Heet) and macOS (Dhrumil, every API key unset). The xor-group and count-cap pairs matched on macOS, and so did disallow-empty (6 Dec). On Windows, Urja confirmed side B; side A crashed there on a log-encoding bug (not an evidence difference), fixed on 6 Dec, re-check pending.
 
-**Grader repairs.** Only `conflict-exclusive-group` B needed one (a G2 failure: the initial test expected a conflict between two options the demo app doesn't declare as exclusive). The other 5 final graders are identical to their initial snapshots. Graders hold 4–5 tests each.
+**Grader repairs.** Two sides needed one, both after G2 failures. In `conflict-exclusive-group` B, the initial test expected a conflict between two options the demo app doesn't declare as exclusive. In `validation-disallow-empty` B, the initial grader also rejected the correct reference; the repaired grader still misses one held-out wrong patch (above). The other 6 final graders are identical to their initial snapshots. Graders hold 4–8 tests each.
 
-**Blind solver / diagnosis.** `gemini-3.5-flash-lite` on `conflict-exclusive-group`: 0/2 pass, both diagnosed `solver_mistake` with the judge quoting R4 (`report/index.html`). On the golden pair, both sides were `solver_mistake` (`outbox/to-dhrumil.md`, M-20261205-heet-2) [VERIFY which model; not saved in this checkout]. Not run on the other two pairs (`solver.json` empty).
+**Blind solver / diagnosis.** `gemini-3.5-flash-lite` on `conflict-exclusive-group`: 0/2 pass, both diagnosed `solver_mistake` with the judge quoting R4 (`report/index.html`). On the golden pair, `deepseekv4.1-flash-1017` and `gemini-3.5-flash-lite` both missed the pivot on both sides (`runs/sensitivity_*.json`). Not run on the other three generated pairs (`solver.json` empty).
 
-**Sensitivity.** Golden pair only: `gemini-3.5-flash-lite` and `deepseekv4.1-flash-1017` each had shared-clause pass 1.0, pivot pass 0.0, labelled `pivot_miss` (`runs/sensitivity_*.json`). This is a demonstration, not a benchmark.
+**Sensitivity.** Golden pair only: `gemini-3.5-flash-lite` and `deepseekv4.1-flash-1017` each had shared-clause pass 1.0, pivot pass 0.0, labelled `pivot_miss` (`runs/sensitivity_*.json`). DeepSeek's ticket-A patch didn't answer the pivot wrong: it crashed on the probe (`UnboundLocalError`, exit 1). This is a demonstration, not a benchmark.
 
-**Funnel.** Heet's runs: 20 attempted, 1 accepted, 3 still in draft. Rejections: G9 ×5, contract checks ×5, G6 ×2, G2 ×1, G7 ×1, G8 ×1, identical expectations ×1 (`report/index.html`). Dhrumil's runs: 24 attempted, 2 accepted (M-20261205-dhrumil-2) [VERIFY breakdown]. Total: **3 accepted of 44 attempted**. The committed `report/index.html` still shows only Heet's 20 pairs (rebuild pending, M-20261205-dhrumil-2).
+**Funnel** (`report/index.html`, both machines' `runs/` merged): **54 attempted, 4 accepted, 4 never finished, 46 rejected**. Rejections: realism (G9) 12, contract checks 8, pass-after (G2) 6, identical expectations 4, reference patches 3, held-out patches (stage error) 3, novelty (G8) 3, twin separation (G5) 3, mutants survived (G6) 2, hidden tests (stage error) 1, traceability (G7) 1. In all, 1,189 model calls and $0.64 of paid spend.
 
 **Tests.** 263 fast tests collected on `main` @ `7367fc7` (no Docker, no key) plus 39 Docker/LLM tests. Outbox messages quote 261 and 262 at earlier commits. CI runs the fast suite on every PR, plus a key-free Docker twin-replay of the golden pair.
 
@@ -235,7 +238,7 @@ Golden pair: 4/4 killed on both sides after the retry fix, up from 0/4 + 1/4 (ou
 **Known issues in the accepted tasks (not fixed):**
 - xor-group B's and count-cap B's "Left to you" sections mention usage-error wording and exit codes, though neither B raises an error. Open items come from the shared contract (Akshat, M-20261205-dhrumil-3).
 - The repaired grader in exclusive-group B contains the model's reasoning as comments ("Wait, the failure in R3/R4 test was…"). They're comments only, so grading is unaffected.
-- G6h side B of `validation-disallow-empty`: the final grader accepts 1 of its held-out wrong patches (measurement only).
+- G6h side B of `validation-disallow-empty`: the final grader accepts 1 held-out wrong patch, which checks for empty values before type coercion while R1 says after (measurement only; `docs/m1.md`, "A known gap on an accepted pair").
 
 **Packaging.** Two forms of each task. `tasks/<name>/` is the Harbor 0.25 deliverable: `instruction.md` (the ticket), `task.toml` (repo, 40-char `base_commit`, BSD-3-Clause licence, twin task, pivot clause), `environment/` (the sandbox's digest-pinned base image and hash-locked requirements, click cloned at the commit), `solution/` (reference patch + `solve.sh`), `tests/` (hidden feature tests, `fail_to_pass.json` = the `test_new__*` tests, `pass_to_pass.json` = the `test_preserved__*` tests plus click's 2,404 passing suite tests, `test.sh`, `grade.py`). The verifier first restores click's `tests/` and `pyproject.toml` to the base commit and deletes any added `conftest.py`/pytest config, so an agent cannot raise its score by editing tests. `packages/<name>/` keeps the full evidence bundle (mutants, held-out patches, logs) for offline replay.
 
