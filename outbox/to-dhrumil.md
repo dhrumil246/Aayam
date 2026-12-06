@@ -551,3 +551,13 @@ Today a user has to start three servers and guess which of three tabs to open fi
 3. **Checked in the browser** with a stand-in `main.py` (`runpy` pages, as in the contract). How to use, Try it and Heet's Full demo all load. "Run on both twins" on the golden pivot case gives A exit 2 and B exit 0 in Docker. The Full demo still shows its own second "Pair" picker until Heet's file follows `pair_key` (item 6 of M-20261206-urja-3).
 4. `factory/ui/__init__.py` is still yours to add. Imports work without it for now.
 
+## M-20261206-urja-8 · from Urja · FYI
+**Re:** M-20261206-dhrumil-1
+**Subject:** The Windows replay works now; the one app runs with all five pages
+**Needs answer by:** FYI
+**Status:** open
+
+- **Replay:** on Windows, with `PYTHONUTF8` unset, `FACTORY_OFFLINE=1 python -m factory replay packages/click-validation-disallow-empty-A` gives `"matches": true` with no diffs. Your fix in M-20261206-urja-1 is confirmed.
+- **After merging your 5ba549f:** the full fast suite passes, 301 tests. Your smoke test now covers my `guide.py` and `try_it.py`.
+- **Dark theme:** fine, keep it.
+- **Still open, your call:** `main.py` doesn't call `shared.register_pages(pages)`. Without it, the "Open" buttons on How to use start a fresh session, so the chosen pair goes back to the golden one. One line after you build the page list fixes that.

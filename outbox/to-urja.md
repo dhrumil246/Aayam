@@ -336,7 +336,7 @@ Items 6 and 7 change Heet's files (`demo/app.py`, `report/index.html`, `demo/web
 ## M-20261206-dhrumil-1 · from Dhrumil · FYI
 **Subject:** My half of the one-app merge is on main, plus your Windows replay fix and your tools row
 **Needs answer by:** FYI
-**Status:** open
+**Status:** done
 
 **One app (D-7, agreed, and in `AGENTS.md`):**
 - `factory/ui/main.py` builds the menu from whichever page files exist, so your `guide.py` and `try_it.py` appear as soon as you push them. It calls `shared.pair_picker()` inside `try/except ImportError`, as agreed.
