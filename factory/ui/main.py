@@ -4,8 +4,8 @@ Run: `python -m factory ui` (sets FACTORY_OFFLINE=1, port 8501). The old entry p
 (demo/web/index.html, report/index.html, demo/run_demo.sh) keep working; this app only embeds
 or runs them. Only this file calls st.set_page_config and builds st.navigation (D-7).
 
-A first-time visitor lands on "Start here", which explains the idea in one screen and sends
-them on: Try it (hands-on), Story (the pitch), then the deeper pages.
+A visitor lands on "Factory": the engineer's flow (Request, Tickets, Generate, Evidence, Ship)
+with every saved run in the left rail. The older pages sit under "More" in the top bar.
 """
 from __future__ import annotations
 
@@ -36,12 +36,11 @@ def _file_page(name: str, title: str, url_path: str, **kw) -> st.Page | None:
 
 
 sections = {
-    "Start": [_file_page("guide.py", "Start here", "guide", icon=":material/home:", default=True)],
-    "See it work": [
+    "Factory": [_file_page("factory.py", "Factory", "factory", icon=":material/factory:", default=True)],
+    "More": [
+        _file_page("guide.py", "Start here", "guide", icon=":material/home:"),
         _file_page("try_it.py", "Try it yourself", "try", icon=":material/play_circle:"),
         _file_page("story.py", "The story (2 min)", "story", icon=":material/auto_stories:"),
-    ],
-    "Go deeper": [
         st.Page(full_demo, title="Full demo", url_path="demo", icon=":material/dashboard:"),
         _file_page("evidence.py", "Evidence", "evidence", icon=":material/fact_check:"),
     ],
@@ -49,7 +48,7 @@ sections = {
 sections = {k: [p for p in v if p is not None] for k, v in sections.items()}
 if shared is not None:
     shared.register_pages([p for v in sections.values() for p in v])
-nav = st.navigation({k: v for k, v in sections.items() if v})
-if shared is not None:
+nav = st.navigation({k: v for k, v in sections.items() if v}, position="top")
+if shared is not None and nav.title != "Factory":  # the factory page has its own rail of runs
     shared.pair_picker()
 nav.run()

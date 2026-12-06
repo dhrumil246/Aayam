@@ -57,3 +57,18 @@ It is additive: the website, the report and `demo/run_demo.sh` keep working on t
 **Ownership:** Dhrumil owns `factory/ui/__init__.py`, `main.py`, `pages/story.py`, `pages/evidence.py` and `.streamlit/`. Urja owns `factory/ui/shared.py`, `inputs.py`, `pages/guide.py`, `pages/try_it.py` and `tests/ui/`. Heet's `demo/` and `factory/report/` are unchanged. The ownership is also in `AGENTS.md`.
 **Why:** today a reviewer has to start three servers and guess which to open first.
 **Agreed by:** Urja (proposal, M-20261206-urja-2), Dhrumil.
+
+## D-8 · 2026-12-06 · The app opens on the engineer's flow
+**Decided:** `python -m factory ui` opens on a new Factory page (`factory/ui/pages/factory.py`, data in `factory/ui/flow.py`):
+- a left rail with every saved run (accepted, unfinished, rejected);
+- five steps for the selected pair: Request, Tickets, Generate, Evidence, Ship.
+
+Navigation moves to the top bar. The D-7 pages stay, unchanged, under **More**. The sidebar pair picker now shows only on those pages.
+- **Recorded runs** replay offline.
+- **`--live`** sets `FACTORY_LIVE=1` and lets the New feature screen start `python -m factory generate`. Not tried with real model calls yet.
+- **Ship's "Rebuild and compare"** rebuilds the Harbor tasks in a temporary folder and compares them with `tasks/`. It never writes to tracked files.
+- **Draft PR and Jira** are shown as "not connected yet", never faked.
+
+The theme is now light only, with tinted neutrals.
+**Why:** a reviewer, or an engineer, should see one feature go from request to shipped tasks in the order the work happens, not five pages grouped by audience.
+**Agreed by:** Dhrumil (design brief confirmed 6 Dec). Urja informed: M-20261206-dhrumil-2.

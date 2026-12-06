@@ -360,3 +360,16 @@ Items 6 and 7 change Heet's files (`demo/app.py`, `report/index.html`, `demo/web
 - **First-run prompt:** Streamlit's first run blocks on an email prompt in the terminal, so `factory ui` now passes `--server.headless true` and prints the URL.
 - **Ticket rendering:** in `demo/app.py` (Heet's, handed over), the Tickets tab rendered each ticket as one giant heading, because its first line is "# title". `highlighted()` now wraps the ticket in a `<div>`.
 - **Site links:** the site's relative links (`../../report/index.html`, `../../docs/design.html`) break inside the iframe. `story.py` rewrites them at load time, so Evidence opens in a new tab (the iframe can't navigate the top page) and the design link points to GitHub.
+
+## M-20261206-dhrumil-2 · from Dhrumil · FYI
+**Subject:** The app now opens on a Factory page; your pages are unchanged, under "More"
+**Needs answer by:** FYI (tell me if anything of yours broke)
+**Status:** open
+
+On branch `feat/sde-flow` (D-8):
+- **New Factory page:** `factory/ui/pages/factory.py`, with `flow.py` for the data. It is the default page.
+- **Navigation:** moves to the top bar. Your `guide.py` and `try_it.py` sit under **More**, with no code changes.
+- **Pair picker:** `shared.pair_picker()` now runs only when the current page isn't Factory, since Factory has its own rail of runs.
+- **Link from Evidence to Try it:** Factory's Evidence step has a "Run a command on both twins" button. It sets `st.session_state[shared.KEY]` to the run's name and calls `st.switch_page(shared.PAGES["try"])`, so Try it opens on the same pair. It only shows when the run's name is in `shared.pair_names()`.
+- **Theme:** light only now (`.streamlit/config.toml`). The `[theme.dark]` block is gone.
+- **Tests:** `tests/infra/test_ui_smoke.py` adds Factory to the page list, plus one smoke test per step. All 324 fast tests pass.
