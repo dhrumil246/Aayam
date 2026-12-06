@@ -94,8 +94,24 @@ def pair_picker() -> None:
     names = pair_names()
     if st.session_state.get(KEY) not in names:
         st.session_state[KEY] = names[0]
-    st.sidebar.selectbox("Pair", names, key=KEY,
-                         format_func=lambda n: n if n == GOLDEN_NAME else f"{n} · {_pairs()[n].status}")
+    st.sidebar.selectbox("Feature to explore", names, key=KEY, format_func=pair_label,
+                         help="Each choice is one feature with its two twin tickets. Every page shows the one "
+                              "you pick here.")
+
+
+def pair_label(name: str) -> str:
+    """What a visitor sees in the picker: the new setting and what kind of rule it is."""
+    from factory.ui.explain import program_options
+    pair = _pairs()[name]
+    new = [k for o in program_options(pair.contracts["A"].demo_app) for k in o.new]
+    kind = FAMILY_WORDS.get(pair.seed.family, pair.seed.family)
+    label = f"{new[0]} · {kind}" if new else name
+    return f"{label} (example)" if name == GOLDEN_NAME else label
+
+
+FAMILY_WORDS = {"conflict": "options that clash", "precedence": "which setting wins",
+                "repetition": "repeat limits", "validation": "input checks", "lifecycle": "setup and cleanup",
+                "deprecation": "deprecated options", "retry": "retries"}
 
 
 def load_pair(name: str) -> Pair:
