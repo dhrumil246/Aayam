@@ -1,17 +1,16 @@
-# Theme for `python -m factory ui`. Light and dark are both defined, so the app follows the
-# visitor's system setting, and anyone can switch under ⋮ → Settings → Theme.
-# Dark matches the project website (demo/web/index.html palette).
-[theme.light]
-primaryColor = "#3557d4"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f2f4f8"
-textColor = "#141821"
-
-[theme.dark]
-primaryColor = "#7b9dff"
-backgroundColor = "#0e1014"
-secondaryBackgroundColor = "#161921"
-textColor = "#f2f3f5"
+# Theme for `python -m factory ui`: light only. Scene: an engineer at a desk in daylight, reviewing a
+# run the way they review a pull request. Tinted neutrals (hue 260), one blue accent for actions
+# and the current step. Hex values are the sRGB of these OKLCH colours:
+#   background oklch(0.985 0.004 260), panels oklch(0.962 0.007 260),
+#   text oklch(0.24 0.015 260), accent oklch(0.52 0.17 264)
+[theme]
+base = "light"
+primaryColor = "#3a5bd0"
+backgroundColor = "#f9fafc"
+secondaryBackgroundColor = "#f0f2f6"
+textColor = "#1d212a"
+borderColor = "#dde1e8"
+showSidebarBorder = true
 
 [browser]
 gatherUsageStats = false

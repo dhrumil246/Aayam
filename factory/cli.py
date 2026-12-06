@@ -31,12 +31,13 @@ def _pairs(ids: list[str], all_: bool) -> list[Pair]:
     return [load(Pair, root / i / "pair.json") for i in ids]
 
 
-def _run_ui(port: int) -> int:
-    """Streamlit on factory/ui/main.py, offline: the app reads saved runs and only calls Docker."""
+def _run_ui(port: int, live: bool = False) -> int:
+    """Streamlit on factory/ui/main.py, offline: the app reads saved runs and only calls Docker.
+    `live` lets the Factory page start real runs (model calls, so API keys in .env)."""
     import os
     import subprocess
     app = Path(__file__).with_name("ui") / "main.py"
-    env = {**os.environ, "FACTORY_OFFLINE": "1"}
+    env = {**os.environ, "FACTORY_LIVE": "1"} if live else {**os.environ, "FACTORY_OFFLINE": "1"}
     # headless: no first-run email prompt (it blocks on stdin) and no browser auto-open
     cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--server.port", str(port),
            "--server.headless", "true"]
@@ -72,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
 
     u = sub.add_parser("ui", help="open the one-page app (story, demo, evidence); no model calls")
     u.add_argument("--port", type=int, default=8501)
+    u.add_argument("--live", action="store_true", help="let the Factory page start real runs (model calls)")
 
     a = ap.parse_args(argv)
 
@@ -94,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         print(_heet("build_report")(adapter_click._runs(), Path(a.out)))
         return 0
     if a.cmd == "ui":
-        return _run_ui(a.port)
+        return _run_ui(a.port, a.live)
     result = _heet("replay")(Path(a.package_dir))
     print(json.dumps(result, indent=2, default=str))
     return 0 if result.get("matches") else 1

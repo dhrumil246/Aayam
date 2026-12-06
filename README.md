@@ -26,7 +26,7 @@ uv venv -p 3.12 .venv && uv pip install -p .venv -e '.[dev,demo]' 'harbor==0.25.
    ```bash
    for p in packages/*/; do FACTORY_OFFLINE=1 .venv/bin/python -m factory replay "$p"; done
    ```
-4. **The app:** one page with the story, a guided "try it", the live demo and the evidence report.
+4. **The app:** the Factory page walks any saved run through Request, Tickets, Generate, Evidence and Ship; the story, "try it", full demo and report are under **More**.
    ```bash
    .venv/bin/python -m factory ui      # then open http://localhost:8501
    ```
@@ -95,10 +95,10 @@ Only `reference` and `repair_reference` are paid; every other role stays on free
 
 ## Commands
 
-**Run the app first:** `python -m factory ui` opens one page at http://localhost:8501 with the story, a guided "try it", the full live demo and the evidence report. It needs `.[demo]` installed (`uv pip install -p .venv -e '.[demo]'`) and Docker for the live parts, and it makes no model calls. The older entry points below still work on their own.
+**Run the app first:** `python -m factory ui` opens http://localhost:8501 on the Factory page: every saved run in the left rail, and five steps (Request, Tickets, Generate, Evidence, Ship) that follow one pair from the feature request to its Harbor tasks. The story, a guided "try it", the full demo and the evidence report sit under **More**. Add `--live` (with keys in `.env`) to start real runs from the New feature screen. It needs `.[demo]` installed (`uv pip install -p .venv -e '.[demo]'`) and Docker for the live parts, and it makes no model calls. The older entry points below still work on their own.
 
 ```bash
-.venv/bin/python -m factory ui                                                  # the one-page app (offline)
+.venv/bin/python -m factory ui [--live]                                         # the app (offline unless --live)
 .venv/bin/python -m factory generate --family conflict [--n 3] [--pair-id ID]   # generate + validate twin pairs (resumable)
 .venv/bin/python -m factory evaluate PAIR_ID --models claude-sonnet-5-5,claude-opus-5-5   # blind solver + diagnosis
 .venv/bin/python -m factory export --all [--out packages]                      # write task packages for accepted pairs
