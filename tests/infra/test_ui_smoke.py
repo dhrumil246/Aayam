@@ -15,7 +15,7 @@ def _app(monkeypatch) -> AppTest:
     return AppTest.from_file(str(MAIN), default_timeout=60)
 
 
-def test_app_opens_on_the_story_page(monkeypatch):
+def test_app_opens_on_the_default_page(monkeypatch):
     at = _app(monkeypatch).run()
     assert not at.exception
 
