@@ -139,16 +139,16 @@
     </div></section>
     <section><div class="caption">
       <h2>Wrong solutions try to pass the tests.</h2>
-      <p>Written from the ticket alone, never seeing the answer. The first tests let <b class="d-initial">3</b> of <b class="d-total">3</b> through.
+      <p>Written from the ticket alone, never seeing the answer. On our hand-built calibration pair, the first tests let <b class="d-initial">3</b> of <b class="d-total">3</b> through.
          After the factory hardened them: <b class="d-final">0</b>.</p>
     </div></section>
     <section><div class="caption">
       <h2>Then an AI solves each ticket, blind.</h2>
-      <p><span class="d-models">Two models</span> passed every shared requirement, then missed the one rule that changed, on both tickets.</p>
+      <p>On the calibration pair, <span class="d-models">two models</span> passed every shared requirement, then missed the one rule that changed, on both tickets. One answered it wrong; the other crashed on it.</p>
     </div></section>
     <section><div class="caption">
       <h2>Each twin ships as a sealed task.</h2>
-      <p>Ticket, hidden tests and evidence. Anyone can replay it offline, with no AI at all, and get the same results.</p>
+      <p>Ticket, hidden tests and evidence, shown here for a generated pair. Anyone can replay it offline, with no AI at all, and get the same results.</p>
     </div></section>
   </div>
 
@@ -158,17 +158,19 @@
       <p class="lead">Every figure comes from a real run in this repository, on the pinned <code>pallets/click 8.5.1</code>.</p>
       <dl class="ledger">
         <div><dt class="good"><span class="d-initial">3</span> → <span class="d-final">0</span></dt>
-          <dd><b>wrong solutions slip past the tests</b><span>Held-out wrong patches, written blind, against the first tests and then the hardened ones. The valid alternative still passes.</span></dd></div>
+          <dd><b>wrong solutions slip past the tests</b><span>Hand-built calibration pair: held-out wrong patches, written blind, against the first tests and then the hardened ones. The valid alternative still passes. On the 4 generated pairs the first tests already caught every held-out wrong patch, and one slipped past a repaired grader (measured, listed in the report).</span></dd></div>
         <div><dt class="blue">2 of 2</dt>
-          <dd><b>AI models missed the one changed rule</b><span>Both passed every shared requirement on both twins, and failed only the sentence that differs between them.</span></dd></div>
+          <dd><b>AI models missed the one changed rule</b><span>Calibration pair: both passed every shared requirement on both twins and failed only the sentence that differs. DeepSeek crashed on ticket A's changed rule (UnboundLocalError) rather than answering it wrong.</span></dd></div>
+        <div><dt class="good">8 of 8</dt>
+          <dd><b>tasks pass Harbor's official check</b><span>Harbor 0.25.0: nop scores 0.0 and oracle 1.0 on every task. On the first 6 tasks, Harbor agrees with our own grading on 36 of 37 recorded wrong and alternative patches.</span></dd></div>
         <div><dt class="good">Identical</dt>
           <dd><b>results when replayed offline</b><span>Exported packages re-run with no API key and no model: every saved result reproduces from files alone.</span></dd></div>
-        <div><dt><span id="d-accepted">1</span> of <span id="d-attempted">20</span></dt>
-          <dd><b>generated pairs accepted today</b><span>The gates turn down most of what cheap models write, and record the reason each time.</span></dd></div>
-        <div><dt id="d-tests">262</dt>
+        <div><dt><span id="d-accepted">4</span> of <span id="d-attempted">54</span></dt>
+          <dd><b>generated pairs accepted</b><span>The gates turn down most of what cheap models write, and record the reason each time.</span></dd></div>
+        <div><dt id="d-tests">301</dt>
           <dd><b>automated tests passing</b><span>The fast suite needs no Docker and no key; Docker and model tests run on top.</span></dd></div>
-        <div><dt id="d-cost">$0.17</dt>
-          <dd><b>paid model spend across every run</b><span><span id="d-calls">435</span> model calls. Free tiers carry everything except the reference patches.</span></dd></div>
+        <div><dt id="d-cost">$0.64</dt>
+          <dd><b>paid model spend across every run</b><span><span id="d-calls">1189</span> model calls. Free tiers carry everything except the reference patches.</span></dd></div>
       </dl>
     </section>
 
@@ -228,6 +230,8 @@
 </script>
 <script type="module">
 // Every number and output shown comes from a real run (report/index.html, runs/, fixtures/golden/).
+// The story's feature, probe, held-out "3 → 0" and solver results are the hand-built calibration
+// (golden) pair; DATA.runs and the packages are generated pairs.
 const DATA = {
   feature: "Let a click option declare which other options it conflicts with.",
   rules: {
@@ -241,7 +245,7 @@ const DATA = {
   },
   heldout: { initialAccepted: 3, finalAccepted: 0, total: 3 },   // golden pair G6h, measured 5 Dec
   models: ["DeepSeek v4.1 Flash", "Gemini 3.5 Flash-Lite"],      // runs/sensitivity_*.json: both pivot_miss
-  packages: { a: "click-conflict-format-flags-A", b: "click-conflict-format-flags-B" },
+  packages: { a: "click-conflict-xor-group-A", b: "click-conflict-xor-group-B" },  // a real generated pair (packages/)
   replay: "matches ✓",
   runs: {"attempted": 54, "accepted": 4, "inProgress": 4, "calls": 1189, "usd": 0.64, "tests": 301, "rejected": [["Realism (G9)", 12], ["Contract checks", 8], ["Pass-after (G2)", 6], ["Twins expect the same", 4], ["Reference patches", 3], ["Held-out patches (stage error)", 3], ["Novelty (G8)", 3], ["Twin separation (G5)", 3], ["Mutants survived (G6)", 2], ["Hidden tests (stage error)", 1], ["Traceability (G7)", 1]]},
 };

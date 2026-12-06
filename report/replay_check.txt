@@ -42,3 +42,15 @@
   "matches": true,
   "diffs": []
 }
+
+# Dhrumil, 6 Dec, macOS, FACTORY_OFFLINE=1 with every API key unset, newly exported pair (both sides replayed 5–6 Dec)
+--- packages/click-validation-disallow-empty-A
+{
+  "matches": true,
+  "diffs": []
+}
+--- packages/click-validation-disallow-empty-B
+{
+  "matches": true,
+  "diffs": []
+}

@@ -46,7 +46,7 @@ On Windows, use `.venv\Scripts\python` and `.venv\Scripts\harbor`, and run the l
 | [tasks/](tasks/) | The deliverable: 8 tasks (4 twin pairs) in Harbor 0.25 format: `instruction.md`, `task.toml` (40-char `base_commit`), `environment/`, `solution/`, `tests/` with `fail_to_pass.json` and `pass_to_pass.json` |
 | [packages/](packages/) | The same tasks with their full evidence bundle (mutants, held-out patches, logs), for offline replay |
 | [report/](report/) | Harbor validation, replay checks and the evidence report |
-| [docs/handoff/technical-explanation-draft.md](docs/handoff/technical-explanation-draft.md) | Technical explanation: design decisions, assumptions, models, variation strategy, validation evidence, manual interventions |
+| [docs/technical.md](docs/technical.md) | Technical explanation: design decisions, assumptions, models, variation strategy, validation evidence, manual interventions |
 | [factory/](factory/) | The pipeline ([pipeline.py](factory/pipeline.py) runs every stage) |
 
 ## Setup
@@ -127,7 +127,7 @@ Families: `conflict`, `precedence`, `repetition`, `validation`, `lifecycle`, `de
 - **Patched code only runs in Docker:** `python:3.12-slim` pinned by digest, a hash-locked `docker/requirements.lock`, network off ([factory/sandbox.py](factory/sandbox.py), [factory/worker.py](factory/worker.py)).
 - **One model door:** [factory/llm.py](factory/llm.py). It caches responses, logs cost, caps spending per pair and has an offline mode.
 - **Orchestration:** [factory/pipeline.py](factory/pipeline.py) runs every stage and saves state to `runs/<pair_id>/`, so killed runs resume.
-- Full design: [docs/design.md](docs/design.md). Decisions: [outbox/decisions.md](outbox/decisions.md).
+- Technical explanation (design decisions, models, task variation, validation evidence, manual interventions): [docs/technical.md](docs/technical.md). Full design: [docs/design.md](docs/design.md). Decisions: [outbox/decisions.md](outbox/decisions.md).
 
 ## Reused open source
 
