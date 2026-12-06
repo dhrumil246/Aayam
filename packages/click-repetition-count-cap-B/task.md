@@ -15,10 +15,6 @@ Clipping excess verbosity flags or debug levels is useful for end-users who migh
 click.Option(..., max_count=None)
 ```
 
-## Left to you
-
-- Custom exit codes for max_count violations
-
 ## How it will be checked
 
 - Existing `click` tests must continue to pass.

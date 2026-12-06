@@ -68,17 +68,7 @@ def test_new__R3_R4__detects_multiple_mutually_exclusive_options_during_post_pro
     # R4: Policy B drops subsequent options and logs a warning.
     result = run(['--bar', '--baz'])
     assert result.exit_code == 0
-    # In demo app, options are '--foo' (exclusive=['bar', 'baz']), '--bar', '--baz'.
-    # Passing '--bar' and '--baz' means neither is '--foo', so both are provided independently
-    # unless mutual exclusion is symmetric. But looking at the demo app:
-    # @click.option('--foo', is_flag=True, exclusive=['bar', 'baz'])
-    # Only '--foo' has exclusive=['bar', 'baz']. If we pass '--bar' and '--baz', both are received,
-    # but neither is part of '--foo's exclusive set from the perspective of the other unless symmetric.
-    # Wait, the failure in R3/R4 test was:
-    # assert 'baz=False' in result.output, got 'foo=False bar=True baz=True\n'
-    # Because '--bar' and '--baz' do not have exclusive options defined on them, both are True!
-    # To test multiple mutually exclusive options being provided simultaneously where exclusion applies,
-    # we should invoke with options that are actually mutually exclusive, such as '--foo' and '--bar'.
+    # Only '--foo' declares exclusive=['bar', 'baz'], so pass '--foo' with one of its exclusive options.
     result = run(['--foo', '--bar'])
     assert result.exit_code == 0
     assert 'foo=True' in result.output

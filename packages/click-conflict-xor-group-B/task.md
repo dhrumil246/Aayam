@@ -17,7 +17,6 @@ click.Option(..., xor_group: Optional[str] = None)
 
 ## Left to you
 
-- Exact formatting string of the usage error listing conflicting option names.
 - Behavior when xor_group options are mixed with default values.
 
 ## How it will be checked
