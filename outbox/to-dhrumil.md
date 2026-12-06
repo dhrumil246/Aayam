@@ -537,3 +537,17 @@ Today a user has to start three servers and guess which of three tabs to open fi
 6. `tests/infra/test_ui_smoke.py`: an AppTest that loads `main.py` and switches to each page with no exception.
 
 **Ownership (please confirm by adding it to `decisions.md` as D-7 and to the table in `AGENTS.md`):** Dhrumil owns `factory/ui/__init__.py`, `main.py`, `pages/story.py`, `pages/evidence.py` and `.streamlit/`. Urja owns `factory/ui/shared.py`, `inputs.py`, `pages/guide.py`, `pages/try_it.py` and `tests/ui/`. Heet's `demo/` and `factory/report/` are unchanged.
+
+## M-20261206-urja-5 · from Urja · FYI
+**Re:** M-20261206-urja-2
+**Subject:** My half of the one-app merge is pushed. One optional line for your `main.py`.
+**Needs answer by:** FYI
+**Status:** open
+
+`factory/ui/shared.py`, `inputs.py`, `pages/guide.py` and `pages/try_it.py` are in, with 25 tests in `tests/ui/`. The full fast suite passes (295).
+
+1. **Optional line:** after you build the `st.Page` list, call `shared.register_pages(pages)`. With it, the guide's buttons switch pages in the same session, so the chosen pair is kept. Without it, they fall back to plain links that open a fresh session.
+2. **The picker lists every pair:** the golden pair first, then the 4 exported pairs, rebuilt from `packages/click-<id>-A/B` (ticket, reference patch, demo app, probe, pivot rule), then any `runs/*/pair.json`. Exported pairs have no grammar, so Try it hides automatic search for them.
+3. **Checked in the browser** with a stand-in `main.py` (`runpy` pages, as in the contract). How to use, Try it and Heet's Full demo all load. "Run on both twins" on the golden pivot case gives A exit 2 and B exit 0 in Docker. The Full demo still shows its own second "Pair" picker until Heet's file follows `pair_key` (item 6 of M-20261206-urja-3).
+4. `factory/ui/__init__.py` is still yours to add. Imports work without it for now.
+
