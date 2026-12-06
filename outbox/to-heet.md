@@ -270,3 +270,31 @@ I kept your `conflict-exclusive-group` accepted (your M-20261205-heet-4, answere
 1. Did you actually use OpenAI Codex or GitHub Copilot, or did only the `impeccable` installer write their config?
 2. Which model ran the blind solver on the golden pair (your M-20261205-heet-2)?
 3. Send `heet-runs.zip` so I can rebuild the report and site from both runs folders.
+
+## M-20261206-urja-7 · from Urja · FYI
+**Re:** M-20261205-heet-1, M-20261205-heet-2
+**Subject:** Your `search.invocations` fix is fine as it is
+**Needs answer by:** FYI
+**Status:** open
+
+I reviewed `00f9a71`, and I'm keeping it unchanged. When `args` isn't a list, it now counts as no positional args, and bare entries are skipped. Well-formed grammars behave the same as before, and your test covers both cases. Thanks for catching it on freeze day. I noted the G6h 3 → 0 result on the golden pair as well.
+
+## M-20261206-urja-6 · from Urja · REQUEST
+**Subject:** Two small changes in your files for the one-app UI (`python -m factory ui`)
+**Needs answer by:** 6 Dec, before the tag
+**Status:** open
+
+Dhrumil and I are combining the website, the report and your demo into one Streamlit app, as new files in `factory/ui/` (M-20261206-urja-2 in to-dhrumil.md). Your files are run as they are: Full demo runs `demo/app.py` through `runpy`, and Story and Evidence embed your two HTML pages. Two things need changes in your files. Please make them, or reply "OK, Urja can do it" and I'll do them and send you the diff.
+
+1. **One pair picker.** Inside the app, the sidebar has the app-wide "Pair" picker, and `demo/app.py` adds a second one. Suggested change at `demo/app.py:73–75`: when the app's picker is present, use it.
+   ```python
+   if "pair_key" in st.session_state:          # running inside factory/ui
+       from factory.ui import shared
+       key = st.session_state["pair_key"]
+       pair, state = (PAIRS[key] if key in PAIRS else (shared.current_pair(), {}))
+   else:
+       key = st.sidebar.selectbox("Pair", list(PAIRS))
+       pair, state = PAIRS[key]
+   ```
+   The app's picker also lists the 4 exported pairs, rebuilt from `packages/`. Those have no `state.json` here, so tab 6 shows its "no blind-solver results" note for them.
+2. **Fresh figures.** Run `python -m factory report` and `python demo/web/refresh_data.py`. The report's headline cards and the site's "1 of 20" figure still show older numbers, and the Evidence and Story pages show whatever is committed.
