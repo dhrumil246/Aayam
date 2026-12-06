@@ -9,3 +9,6 @@ __pycache__/
 .superpowers/
 *.egg-info/
 jobs/
+
+# demo video build output (frames, captures); the final video is in submission/
+brag-output/
