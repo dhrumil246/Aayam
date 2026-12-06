@@ -44,3 +44,16 @@ Append-only. Each entry: id, date, what was decided, who agreed. Supersede with 
 Gate rejections stay final; a G6h re-check after a rule fix is the only exception, and it is recorded in `state.json` as `g6h_rechecked`.
 **Why:** the rules ask for documented manual fixes, and judges weigh automated reliability over manual correction. A judge who found these only in `outbox/` would read them as goal-post moving.
 **Agreed by:** Dhrumil.
+
+## D-7 · 2026-12-06 · One app for the story, demo and evidence
+**Decided:** `python -m factory ui` runs one Streamlit app (`factory/ui/main.py`, `FACTORY_OFFLINE=1`, port 8501) with five pages:
+- Story (`story`);
+- How to use (`guide`);
+- Try it (`try`);
+- Full demo (`demo`, Heet's `demo/app.py`, run unchanged);
+- Evidence (`evidence`).
+
+It is additive: the website, the report and `demo/run_demo.sh` keep working on their own. Only `main.py` calls `st.set_page_config` and builds `st.navigation`, and pages link to each other by `url_path` only. Pages that aren't written yet are left out of the menu, so the app runs at every stage.
+**Ownership:** Dhrumil owns `factory/ui/__init__.py`, `main.py`, `pages/story.py`, `pages/evidence.py` and `.streamlit/`. Urja owns `factory/ui/shared.py`, `inputs.py`, `pages/guide.py`, `pages/try_it.py` and `tests/ui/`. Heet's `demo/` and `factory/report/` are unchanged. The ownership is also in `AGENTS.md`.
+**Why:** today a reviewer has to start three servers and guess which to open first.
+**Agreed by:** Urja (proposal, M-20261206-urja-2), Dhrumil.

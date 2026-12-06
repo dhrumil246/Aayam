@@ -1,0 +1,10 @@
+# Theme for `python -m factory ui`, matched to the project website (demo/web/index.html palette).
+[theme]
+base = "dark"
+primaryColor = "#7b9dff"
+backgroundColor = "#0e1014"
+secondaryBackgroundColor = "#161921"
+textColor = "#f2f3f5"
+
+[browser]
+gatherUsageStats = false

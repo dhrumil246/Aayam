@@ -116,19 +116,19 @@ One orchestrator (`factory/pipeline.py`) runs the stages listed in `pipeline.STA
 
 ### 6.1 Models in the pipeline
 
-These are the distinct `model` values in the two machines' `runs/costs.jsonl` logs, which together hold every generation run: Heet's (472 calls) and Dhrumil's (717 calls), 28 Nov to 5 Dec. Calls are the two logs summed. Urja's and Akshat's logs are being collected (asked in `outbox/`, 5 Dec); the M1 `expect` calls are listed under Groq.
+These are the distinct `model` values in the two machines' `runs/costs.jsonl` logs, which together hold every generation run: Heet's (472 calls), Dhrumil's (717 calls) and Urja's (47 calls: golden-pair tests and M1), 28 Nov to 5 Dec. Calls are the logs summed. Akshat's log is being collected (asked in `outbox/`, 5 Dec).
 
 | Model | Provider (API) | Calls | Roles | Why | Cost |
 |---|---|---|---|---|---|
-| `gemini-3.5-flash-lite` | Google Gemini, OpenAI-compatible endpoint | 826 (Heet 303, Dhrumil 523) | default for every role in the 5 Dec batches: surface, seed, novelty, realism, contracts, expect, grader, repair_grader, mutant, classify, heldout, valid_alt, reference_files, blind solver, diagnosis judge | Free tier with large input limits (250K tokens/min) that fits prompts containing click source (D-4) | $0 (free tier) |
+| `gemini-3.5-flash-lite` | Google Gemini, OpenAI-compatible endpoint | 858 (Heet 303, Dhrumil 523, Urja 32) | default for every role in the 5 Dec batches: surface, seed, novelty, realism, contracts, expect, grader, repair_grader, mutant, classify, heldout, valid_alt, reference_files, blind solver, diagnosis judge | Free tier with large input limits (250K tokens/min) that fits prompts containing click source (D-4) | $0 (free tier) |
 | `anthropic/claude-haiku-5.5` | OpenRouter (paid) | 79 (Heet 25, Dhrumil 54) | `reference` and `repair_reference` only | Flash Lite wrote no-op references or couldn't fix its own bugs across 8 runs; Haiku costs about $0.005–0.0075 per reference call (D-5) | **$0.60** ($0.22 + $0.38), the team's only paid spend; shared cap $2 |
 | `deepseekv4.1-flash-1017` | Sarvam AI, OpenAI-compatible | 73 | default model 28 Nov–5 Dec on several runs: seed, novelty, realism (incl. re-scoring after the prompt fix), contracts, reference (6), grader, mutant, expect, solver and judge; sensitivity experiment model | Cost; used after Anthropic was dropped (D-3) | $0 (unpriced) |
 | `sarvam-105b` | Sarvam AI | 35 | `heldout` (26), `valid_alt` (9) via `FACTORY_MODEL_HELDOUT` | A held-out author different from the reference model | $0 (unpriced) |
-| `openai/gpt-oss-120b` | Groq | 151 (Heet 11, Dhrumil 140), plus M1 | first real `generate` run (28 Nov): surface, seed, novelty, realism, contracts. D-4 routes `expect, classify, judge, novelty_terms, novelty_judge, reference_files` to it. M1's `expect` calls (2, about $0.001) | Fast free tier for small ticket-only prompts; a different model from the reference writer lowers the risk of a shared misreading (D-4) | $0 (free tier) |
+| `openai/gpt-oss-120b` | Groq | 166 (Heet 11, Dhrumil 140, Urja 15) | first real `generate` run (28 Nov): surface, seed, novelty, realism, contracts. D-4 routes `expect, classify, judge, novelty_terms, novelty_judge, reference_files` to it. M1's `expect` calls (2, about $0.001) | Fast free tier for small ticket-only prompts; a different model from the reference writer lowers the risk of a shared misreading (D-4) | $0 (free tier) |
 | `gemini-3-flash-preview` | Google Gemini | 21 | 28 Nov trials: heldout (14), valid_alt (4), reference (2), reference_files (1) | Trial of a stronger Gemini for patch writing | $0 |
 | `gemini-flash-latest` | Google Gemini | 2 | heldout (28 Nov trial) | Trial | $0 |
 | `qwen/qwen3.8-27b` | Groq | 2 | heldout (28 Nov trial) | Trial | $0 |
-| `claude-opus-5-5` | Anthropic API | **0 recorded** | code default (`llm.DEFAULT_MODEL`) and default in early messages; dropped as too costly (D-3, 28 Nov) | Original default | none in either log; Urja and Akshat are confirming theirs |
+| `claude-opus-5-5` | Anthropic API | **0 recorded** | code default (`llm.DEFAULT_MODEL`) and default in early messages; dropped as too costly (D-3, 28 Nov) | Original default | none in any log; Urja confirmed she never called it; Akshat is confirming |
 | `claude-sonnet-5-5`, `claude-haiku-5-5` | Anthropic API | 0 recorded | price table and the README example for `evaluate --models` only | — | not used |
 
 Evaluated and **not** used: NVIDIA NIM MiniMax M3.1 Flash (stalled on 43K-token prompts), and Antigravity (only supports Gemini's Interactions API) (D-5).
@@ -142,7 +142,8 @@ Notes: models missing from `llm.PRICES` are costed at $0 by design (free tiers),
 | **Claude Code** (Anthropic), model **Claude Opus 5.5** | `Co-Authored-By: Claude Opus 5.5` on 72 of 120 commits (Heet 39, Dhrumil 33); per-person plans in `docs/agents/*.md` are written for agentic workers using the `superpowers` subagent-driven-development / executing-plans skills; this document was drafted with Claude Code | Heet, Dhrumil |
 | Claude Code skills `impeccable` (UI design) and `web3d` (three.js, from `Heet-P/skills`, `skills-lock.json`) | Untracked `.claude/skills`, `.agents/skills`, `skills-lock.json` on Heet's machine (5 Dec) | Heet, project website |
 | OpenAI Codex, GitHub Copilot | Only config the `impeccable` skill installer wrote (`.codex/hooks.json`, `.github/agents/impeccable-*.agent.md`, `.github/hooks/`); no commit evidence | [VERIFY: were they used?] |
-| Unknown | Urja's 38 and Akshat's 5 commits carry no agent trailer | [VERIFY: Urja's and Akshat's coding agents/models] |
+| Claude Code (Claude Opus 5.5), no other agent | Urja's reply, M-20261205-urja-1 | Urja |
+| Unknown | Akshat's commits carry no agent trailer | [VERIFY: Akshat's coding agents/models] |
 
 ## 7. Task variation strategy
 

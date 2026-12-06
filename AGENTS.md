@@ -10,9 +10,9 @@ A Python CLI that takes a pinned `pallets/click` commit and generates **twin fea
 
 | Person | Role | Owns (only they edit) |
 |---|---|---|
-| **Dhrumil** | Repo & execution, integrator | `README.md`, `pyproject.toml`, `.gitignore`, `docs/design.md`, `factory/__init__.py`, `factory/__main__.py`, `factory/pin.json`, `factory/flaky.json`, `factory/schema.py`, `factory/llm.py`, `factory/sandbox.py`, `factory/worker.py`, `factory/adapter_click.py`, `factory/gates_basic.py`, `factory/pipeline.py`, `factory/cli.py`, `docker/`, `tests/infra/`, `.github/` |
+| **Dhrumil** | Repo & execution, integrator | `README.md`, `pyproject.toml`, `.gitignore`, `docs/design.md`, `factory/__init__.py`, `factory/__main__.py`, `factory/pin.json`, `factory/flaky.json`, `factory/schema.py`, `factory/llm.py`, `factory/sandbox.py`, `factory/worker.py`, `factory/adapter_click.py`, `factory/gates_basic.py`, `factory/pipeline.py`, `factory/cli.py`, `factory/ui/__init__.py`, `factory/ui/main.py`, `factory/ui/pages/story.py`, `factory/ui/pages/evidence.py`, `.streamlit/`, `docker/`, `tests/infra/`, `.github/` |
 | **Akshat** | Features, contracts, references | `factory/propose/`, `prompts/propose/`, `fixtures/golden/` (except `graders/` and `heldout/`), `tests/propose/` |
-| **Urja** | Graders, search, validation | `factory/validate/`, `prompts/validate/`, `fixtures/golden/graders/`, `tests/validate/`, `docs/m1.md` |
+| **Urja** | Graders, search, validation | `factory/validate/`, `prompts/validate/`, `fixtures/golden/graders/`, `tests/validate/`, `docs/m1.md`, `factory/ui/shared.py`, `factory/ui/inputs.py`, `factory/ui/pages/guide.py`, `factory/ui/pages/try_it.py`, `tests/ui/` |
 | **Heet** | Independent evaluation, export & replay, report, demo | `factory/evaluate/`, `factory/export.py`, `factory/report/`, `prompts/evaluate/`, `demo/`, `fixtures/golden/heldout/`, `tests/evaluate/` |
 
 **Rule 1: edit only files you own.** Need a change in someone else's file? Send them a message in `outbox/` (below); don't edit it. The one exception: anyone may **append** to `outbox/to-<name>.md` and `outbox/decisions.md`.

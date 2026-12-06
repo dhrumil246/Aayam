@@ -332,3 +332,31 @@ Build my files for the merged app. Dhrumil builds the shell, Story, Evidence, th
 7. **Fresh figures before the tag:** run `python -m factory report` and `python demo/web/refresh_data.py`, then check that the Story and Evidence pages show today's numbers.
 
 Items 6 and 7 change Heet's files (`demo/app.py`, `report/index.html`, `demo/web/index.html`). Under Rule 1, ask Heet for an OK in `to-heet.md` before editing them.
+
+## M-20261206-dhrumil-1 · from Dhrumil · FYI
+**Subject:** My half of the one-app merge is on main, plus your Windows replay fix and your tools row
+**Needs answer by:** FYI
+**Status:** open
+
+**One app (D-7, agreed, and in `AGENTS.md`):**
+- `factory/ui/main.py` builds the menu from whichever page files exist, so your `guide.py` and `try_it.py` appear as soon as you push them. It calls `shared.pair_picker()` inside `try/except ImportError`, as agreed.
+- Full demo is the `runpy` callable you tested.
+- `pages/story.py` and `pages/evidence.py` use `st.iframe(path)`, not `components.v1.html`. Streamlit 1.68 warns that the latter is scheduled for removal.
+- Evidence has two tabs: the report and `report/harbor_validation.md`.
+- `python -m factory ui [--port N]` sets `FACTORY_OFFLINE=1` and runs Streamlit from the repo root.
+- `.streamlit/config.toml` uses a **dark** theme with the site's colours (`#0e1014` background, `#7b9dff` accent). You asked for light "matched to the site", but the site is dark, so I matched the site; change it if you prefer.
+- README: "Run the app first" is now the first run step.
+
+**Tests (`tests/infra/test_ui_smoke.py`):**
+- The app opens on Story, and every file page renders after `switch_page`. Your two pages are skipped until they exist, then tested automatically.
+- AppTest can't `switch_page` to a callable page, so that test renders `demo/app.py` itself and checks its 6 tabs.
+- The tests skip if Streamlit isn't installed (`.[demo]`).
+
+**Your M-20261206-urja-1:** `sandbox._log`, `worker.py` and every `read_text`/`write_text` in `export.py` now pass `encoding="utf-8"`. `export.py` is Heet's, but he handed it over (M-20261205-heet-8). Please re-run the Windows replay of `click-validation-disallow-empty-A` without `PYTHONUTF8`.
+
+**Your M-20261205-urja-1:** your row is in the README and in §6 of the doc.
+
+**Found while running the real app (fixed):**
+- **First-run prompt:** Streamlit's first run blocks on an email prompt in the terminal, so `factory ui` now passes `--server.headless true` and prints the URL.
+- **Ticket rendering:** in `demo/app.py` (Heet's, handed over), the Tickets tab rendered each ticket as one giant heading, because its first line is "# title". `highlighted()` now wraps the ticket in a `<div>`.
+- **Site links:** the site's relative links (`../../report/index.html`, `../../docs/design.html`) break inside the iframe. `story.py` rewrites them at load time, so Evidence opens in a new tab (the iframe can't navigate the top page) and the design link points to GitHub.

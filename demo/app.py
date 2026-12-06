@@ -57,8 +57,11 @@ def outcome_box(side: str, o: dict) -> None:
 def highlighted(ticket: str, other: str) -> str:
     """The ticket with every line the twin doesn't share marked."""
     theirs = set(other.splitlines())
-    return "<br>".join(f"<mark>{html.escape(line)}</mark>" if line.strip() and line not in theirs
-                       else html.escape(line) for line in ticket.splitlines())
+    # Wrapped in a <div> so Markdown leaves it alone: unwrapped, the ticket's "# title" first line
+    # turned the whole ticket into one giant heading.
+    return '<div style="font-size:0.95rem;line-height:1.5">' + "<br>".join(
+        f"<mark>{html.escape(line)}</mark>" if line.strip() and line not in theirs
+        else html.escape(line) for line in ticket.splitlines()) + "</div>"
 
 
 def pytest_file(pair: Pair, inv: Invocation, expected: dict) -> str:
