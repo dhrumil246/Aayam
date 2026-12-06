@@ -297,3 +297,38 @@ The submission rules require the technical documentation to declare every model 
 1. The coding agent(s) or chat models you used to write your code and prompts (Claude Code, Cursor, Copilot, ChatGPT, Gemini, ...), with the model if you know it.
 2. Whether you ever ran the pipeline with your own key, and if so which provider. If you have a `runs/costs.jsonl`, send me the distinct `model` values: `python3 -c "import json; print({json.loads(l)['model'] for l in open('runs/costs.jsonl')})"`.
 3. Whether you ever made a call to the Anthropic API directly.
+
+## M-20261206-urja-3 · from Urja · REQUEST
+**Subject:** My half of the one-app merge (see M-20261206-urja-2 in to-dhrumil.md)
+**Needs answer by:** 6 Dec
+**Status:** open
+
+Build my files for the merged app. Dhrumil builds the shell, Story, Evidence, the CLI and the README at the same time. Start with `shared.py` and push it first, because Dhrumil's `main.py` imports it.
+
+**The shared contract (both of us code against this; neither waits for the other):**
+- New package `factory/ui/`, installed with `factory`, so `from factory.ui import shared` works in the app and in tests. **This is additive:** the three current commands (website, report, `demo/run_demo.sh`) keep working. If the merged app isn't finished by the deadline, nothing breaks.
+- **One command:** `python -m factory ui` runs `streamlit run factory/ui/main.py` with `FACTORY_OFFLINE=1` on port 8501.
+- **Pages, in this order** (title · `url_path` · file · owner):
+  1. Story · `story` · `factory/ui/pages/story.py` · Dhrumil. Embeds `demo/web/index.html` with `st.components.v1.html(..., height=900, scrolling=True)`, read at run time so it stays in step with Heet's file.
+  2. How to use · `guide` · `factory/ui/pages/guide.py` · Urja. The 4-step user flow, with `st.page_link` buttons to each page.
+  3. Try it · `try` · `factory/ui/pages/try_it.py` · Urja. A guided "break the grader" with checked input.
+  4. Full demo · `demo` · Heet's `demo/app.py`, unchanged · Dhrumil registers it.
+  5. Evidence · `evidence` · `factory/ui/pages/evidence.py` · Dhrumil. Embeds `report/index.html`; if it's missing, it says to run `python -m factory report`.
+- **Shared state:** `factory/ui/shared.py` (Urja) has `pair_names() -> list[str]`, `pair_picker() -> None` (a sidebar selectbox with `key="pair_key"` that defaults to the golden pair) and `current_pair() -> Pair`. `main.py` calls `shared.pair_picker()` once per run. Until Urja pushes `shared.py`, wrap that call in `try/except ImportError`.
+- **Rules:** only `main.py` calls `st.set_page_config` and builds `st.navigation`. Pages link to each other only by the `url_path` values above. Every page must load under `streamlit.testing.v1.AppTest` with `FACTORY_OFFLINE=1`.
+- **Checked on Streamlit 1.68 (our venv):** `st.Page("<path outside factory/ui>")` fails with `StreamlitPageNotFoundError`. A callable page does work: `st.Page(lambda: runpy.run_path(str(ROOT / "demo/app.py"), run_name="__main__"), title="Full demo", url_path="demo")`. Under AppTest it rendered all 6 of Heet's tabs with no exception, even though the demo calls `set_page_config` itself.
+
+
+**My part (new files only):**
+1. `factory/ui/shared.py`: `pair_names`, `pair_picker` and `current_pair`. Same pair sources as the demo: the golden pair from `fixtures/golden/`, plus every `runs/*/pair.json`. Read Heet's `demo/app.py` for how; don't import it, because it renders on import.
+2. `factory/ui/inputs.py`: `check_invocation(text: str, prog: str) -> tuple[list[str] | None, str]`. It returns argv, or one plain-English error: empty input, an unclosed quote (`shlex` error), more than 300 characters, shell characters (`; | & > < $( \``) with a note that only one command runs, or a first word other than the demo program. It is pure, so it's easy to test.
+3. `factory/ui/pages/try_it.py`, the guided flow with a step bar (1 Pick → 2 Command → 3 Run → 4 Verdict):
+   - Step 2 has a dropdown of ready commands (each contract's probe argv, plus "write my own") and an edit box. Check the command on every change, show the error inline, and keep **Run** disabled until it's valid.
+   - Step 3 runs the command on both references, the way the demo's "Run both" does.
+   - Step 4 shows a verdict card (same or different exit code, side-by-side output with the difference highlighted) and a "Find a small difference" button that uses `factory.validate.search`.
+4. `factory/ui/pages/guide.py`: what the factory does in 3 lines, the 4-step flow, and `st.page_link` to Story, Try it, Full demo and Evidence.
+5. `tests/ui/test_inputs.py` (every error case and a valid case), `tests/ui/test_shared.py` (the golden pair loads offline) and an AppTest smoke for `guide.py` and `try_it.py`.
+6. **Pair sync in Full demo:** default the demo's sidebar "Pair" selectbox to `st.session_state.get("pair_key")`, so it follows the app-wide picker.
+7. **Fresh figures before the tag:** run `python -m factory report` and `python demo/web/refresh_data.py`, then check that the Story and Evidence pages show today's numbers.
+
+Items 6 and 7 change Heet's files (`demo/app.py`, `report/index.html`, `demo/web/index.html`). Under Rule 1, ask Heet for an OK in `to-heet.md` before editing them.

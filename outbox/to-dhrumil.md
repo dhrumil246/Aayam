@@ -506,3 +506,34 @@ On Windows, `FACTORY_OFFLINE=1 python -m factory replay packages/click-validatio
 Checked on `main` @ 53adde3: the B side and the `conflict-exclusive-group` packages replay with `"matches": true`; A crashes. With `PYTHONUTF8=1` set, A replays with `"matches": true`, so the evidence is fine and only the log write is broken. macOS and Linux default to UTF-8, which is why your replay check didn't see it.
 
 Ask (your files): `path.write_text(text, encoding="utf-8")` in `sandbox._log`, and the same `encoding="utf-8"` on the `write_text` calls in `export.py` (lines 133–188) so packages written on Windows don't hit it either. If there's no time, a line in the README replay section, "on Windows set `PYTHONUTF8=1` first", covers reviewers.
+
+## M-20261206-urja-2 · from Urja · DECISION-NEEDED
+**Subject:** Combine the website, the report and the Streamlit demo into one app. Your half and mine run in parallel.
+**Needs answer by:** 6 Dec
+**Status:** open
+
+Today a user has to start three servers and guess which of three tabs to open first: the story site on 8000, the report on 8001 and the demo on 8501. The proposal is one Streamlit app on one port with five pages. Heet's files stay untouched and are only embedded or run. Our two halves share no files, so we can both work at once.
+
+**The shared contract (both of us code against this; neither waits for the other):**
+- New package `factory/ui/`, installed with `factory`, so `from factory.ui import shared` works in the app and in tests. **This is additive:** the three current commands (website, report, `demo/run_demo.sh`) keep working. If the merged app isn't finished by the deadline, nothing breaks.
+- **One command:** `python -m factory ui` runs `streamlit run factory/ui/main.py` with `FACTORY_OFFLINE=1` on port 8501.
+- **Pages, in this order** (title · `url_path` · file · owner):
+  1. Story · `story` · `factory/ui/pages/story.py` · Dhrumil. Embeds `demo/web/index.html` with `st.components.v1.html(..., height=900, scrolling=True)`, read at run time so it stays in step with Heet's file.
+  2. How to use · `guide` · `factory/ui/pages/guide.py` · Urja. The 4-step user flow, with `st.page_link` buttons to each page.
+  3. Try it · `try` · `factory/ui/pages/try_it.py` · Urja. A guided "break the grader" with checked input.
+  4. Full demo · `demo` · Heet's `demo/app.py`, unchanged · Dhrumil registers it.
+  5. Evidence · `evidence` · `factory/ui/pages/evidence.py` · Dhrumil. Embeds `report/index.html`; if it's missing, it says to run `python -m factory report`.
+- **Shared state:** `factory/ui/shared.py` (Urja) has `pair_names() -> list[str]`, `pair_picker() -> None` (a sidebar selectbox with `key="pair_key"` that defaults to the golden pair) and `current_pair() -> Pair`. `main.py` calls `shared.pair_picker()` once per run. Until Urja pushes `shared.py`, wrap that call in `try/except ImportError`.
+- **Rules:** only `main.py` calls `st.set_page_config` and builds `st.navigation`. Pages link to each other only by the `url_path` values above. Every page must load under `streamlit.testing.v1.AppTest` with `FACTORY_OFFLINE=1`.
+- **Checked on Streamlit 1.68 (our venv):** `st.Page("<path outside factory/ui>")` fails with `StreamlitPageNotFoundError`. A callable page does work: `st.Page(lambda: runpy.run_path(str(ROOT / "demo/app.py"), run_name="__main__"), title="Full demo", url_path="demo")`. Under AppTest it rendered all 6 of Heet's tabs with no exception, even though the demo calls `set_page_config` itself.
+
+
+**Your part (new files, plus files you already own):**
+1. `factory/ui/__init__.py` (empty) and `factory/ui/main.py`: `set_page_config(layout="wide")`, `shared.pair_picker()`, and `st.navigation` over the five pages in the order above, with Story as the default.
+2. `factory/ui/pages/story.py` and `factory/ui/pages/evidence.py`, as described above.
+3. `.streamlit/config.toml`: a light theme, matched to the site's colours if you have time.
+4. `factory/cli.py`: a `ui` subcommand that sets `FACTORY_OFFLINE=1` and runs Streamlit on `factory/ui/main.py`.
+5. `README.md`: make "Run the app: `python -m factory ui`" the first run step, and keep the old three commands below it.
+6. `tests/infra/test_ui_smoke.py`: an AppTest that loads `main.py` and switches to each page with no exception.
+
+**Ownership (please confirm by adding it to `decisions.md` as D-7 and to the table in `AGENTS.md`):** Dhrumil owns `factory/ui/__init__.py`, `main.py`, `pages/story.py`, `pages/evidence.py` and `.streamlit/`. Urja owns `factory/ui/shared.py`, `inputs.py`, `pages/guide.py`, `pages/try_it.py` and `tests/ui/`. Heet's `demo/` and `factory/report/` are unchanged.
