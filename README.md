@@ -2,6 +2,8 @@
 
 We turn `pallets/click` into new, runnable feature tasks. Tasks come in **twins**: two standalone tickets that differ in one rule. The factory finds the exact case a grader must check to tell them apart, and proves its tests reject plausible wrong implementations.
 
+A blind solver missed the changed rule in 4 of 8 tickets, and each miss failed exactly that rule's tests ([report/twin_solver_matrix.md](report/twin_solver_matrix.md)). A task every model solves can't tell good agents from bad ones; ours catch a real failure: not reading the ticket.
+
 ## Quickstart for reviewers
 
 Needs Python 3.12, git and Docker (running). None of these steps needs an API key. Times are on a laptop; the first Docker build takes about 2 minutes.
