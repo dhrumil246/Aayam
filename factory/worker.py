@@ -29,7 +29,7 @@ class Worker:
                 self._tmp.cleanup()
                 raise ValueError(f"patch does not apply: {proc.stderr.strip()}")
         (root / "demo").mkdir()
-        (root / "demo" / "app.py").write_text(demo_app)
+        (root / "demo" / "app.py").write_text(demo_app, encoding="utf-8")
         self._image = adapter_click.image(pin)
         self._name: str | None = None
         self._root = root

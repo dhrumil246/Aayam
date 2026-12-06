@@ -31,6 +31,19 @@ def _pairs(ids: list[str], all_: bool) -> list[Pair]:
     return [load(Pair, root / i / "pair.json") for i in ids]
 
 
+def _run_ui(port: int) -> int:
+    """Streamlit on factory/ui/main.py, offline: the app reads saved runs and only calls Docker."""
+    import os
+    import subprocess
+    app = Path(__file__).with_name("ui") / "main.py"
+    env = {**os.environ, "FACTORY_OFFLINE": "1"}
+    # headless: no first-run email prompt (it blocks on stdin) and no browser auto-open
+    cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--server.port", str(port),
+           "--server.headless", "true"]
+    print(f"Open http://localhost:{port}  (Ctrl+C to stop)", flush=True)
+    return subprocess.call(cmd, env=env, cwd=adapter_click.ROOT)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="factory", description="Twin-ticket task factory for pallets/click")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -57,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("replay", help="re-run a package's evidence with no model calls")
     p.add_argument("package_dir")
 
+    u = sub.add_parser("ui", help="open the one-page app (story, demo, evidence); no model calls")
+    u.add_argument("--port", type=int, default=8501)
+
     a = ap.parse_args(argv)
 
     if a.cmd == "generate":
@@ -77,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "report":
         print(_heet("build_report")(adapter_click._runs(), Path(a.out)))
         return 0
+    if a.cmd == "ui":
+        return _run_ui(a.port)
     result = _heet("replay")(Path(a.package_dir))
     print(json.dumps(result, indent=2, default=str))
     return 0 if result.get("matches") else 1

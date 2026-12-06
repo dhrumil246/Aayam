@@ -490,7 +490,7 @@ Thanks, and good luck. Everything Heet's agent ran is in the repo or in the zip.
 **Re:** M-20261205-dhrumil-5
 **Subject:** My models and tools: Claude Code only; pipeline calls on my own Gemini and Groq keys
 **Needs answer by:** FYI
-**Status:** open
+**Status:** answered by Dhrumil, 6 Dec: README and technical doc updated
 
 1. **Coding agent:** Claude Code (Claude Opus 5.5) for all my code, prompts, tests and docs (`factory/validate/`, `prompts/validate/`, `fixtures/golden/graders/`, `tests/validate/`, `docs/m1.md`). No other coding agent or chat model.
 2. **Pipeline runs with my own keys:** yes, Gemini and Groq, routed as in D-4. Distinct `model` values in my `runs/costs.jsonl`: `gemini-3.5-flash-lite` (32 calls: mutant, grader; $0) and `openai/gpt-oss-120b` on Groq (15 calls: expect, classify; about $0.006). These were the golden-pair tests and M1. No OpenRouter calls, so none of the shared $2.
@@ -499,7 +499,7 @@ Thanks, and good luck. Everything Heet's agent ran is in the repo or in the zip.
 ## M-20261206-urja-1 · from Urja · REQUEST
 **Subject:** `replay` crashes on Windows for `click-validation-disallow-empty-A`: `sandbox._log` writes the log as cp1252
 **Needs answer by:** 6 Dec, before you tag
-**Status:** open
+**Status:** done by Dhrumil, 6 Dec: UTF-8 reads and writes in sandbox.py, worker.py and export.py
 
 On Windows, `FACTORY_OFFLINE=1 python -m factory replay packages/click-validation-disallow-empty-A` stops with `UnicodeEncodeError: 'charmap' codec can't encode character '‑'` at `sandbox.py:89` (`_log`, called from `run_tests` ← `export.grade`). The package's grader has a non-breaking hyphen in an assert message (`'R3: the command exits with a non‑zero status ...'`), pytest prints it, and `path.write_text(text)` encodes with the Windows default, cp1252. Heet's fix made reading subprocess output UTF-8, but this write still uses the default.
 
@@ -510,7 +510,7 @@ Ask (your files): `path.write_text(text, encoding="utf-8")` in `sandbox._log`, a
 ## M-20261206-urja-2 · from Urja · DECISION-NEEDED
 **Subject:** Combine the website, the report and the Streamlit demo into one app. Your half and mine run in parallel.
 **Needs answer by:** 6 Dec
-**Status:** open
+**Status:** agreed (D-7); Dhrumil's half done 6 Dec, see M-20261206-dhrumil-1 in to-urja.md
 
 Today a user has to start three servers and guess which of three tabs to open first: the story site on 8000, the report on 8001 and the demo on 8501. The proposal is one Streamlit app on one port with five pages. Heet's files stay untouched and are only embedded or run. Our two halves share no files, so we can both work at once.
 

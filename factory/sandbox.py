@@ -45,7 +45,7 @@ def _run_pytest(pin: RepoPin, workdir: Path | None, args: list[str],
             kill_container(name)
             code, text = None, f"pytest timed out after {timeout}s; container {name} killed"
         report = Path(out) / "report.jsonl"
-        rows = [json.loads(l) for l in report.read_text().splitlines()] if report.exists() else []
+        rows = [json.loads(l) for l in report.read_text(encoding="utf-8").splitlines()] if report.exists() else []
     return rows, text, code
 
 
@@ -86,7 +86,7 @@ def _log(pair_id: str | None, text: str) -> str:
     logs = adapter_click._runs() / (pair_id or "adhoc") / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     path = logs / f"run-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}.log"
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return str(path)
 
 

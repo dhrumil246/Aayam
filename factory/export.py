@@ -28,7 +28,7 @@ def package_name(pair_id: str, side: str) -> str:
 
 def _state(pair_id: str) -> dict:
     path = adapter_click._runs() / pair_id / "state.json"
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def _recorded_patches(state: dict, side: str) -> dict[str, list[dict]]:
@@ -43,7 +43,7 @@ def _recorded_patches(state: dict, side: str) -> dict[str, list[dict]]:
 
 def _cost(pair_id: str) -> float:
     path = adapter_click._runs() / "costs.jsonl"
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.exists() else []
     return round(sum(r.get("usd", 0) for r in rows if r.get("pair_id") == pair_id), 4)
 
 
@@ -52,7 +52,7 @@ def _cost(pair_id: str) -> float:
 def _measure(pkg: Path, logs: list[str] | None = None) -> dict[str, dict]:
     """Re-run everything a package claims; returns {evidence file name: content}."""
     ev = pkg / "evaluator"
-    meta = json.loads((ev / "meta.json").read_text())
+    meta = json.loads((ev / "meta.json").read_text(encoding="utf-8"))
     pin = RepoPin(**meta["pin"])
     final, initial = ev / "tests" / "test_feature.py", ev / "tests" / "test_feature_initial.py"
 
@@ -92,7 +92,7 @@ def replay(package_dir: Path) -> dict:
     pkg = Path(package_dir)
     pkg = pkg.parent if pkg.name == "evaluator" else pkg
     evidence = pkg / "evaluator" / "evidence"
-    stored = {name: json.loads((evidence / name).read_text()) if (evidence / name).exists() else {}
+    stored = {name: json.loads((evidence / name).read_text(encoding="utf-8")) if (evidence / name).exists() else {}
               for name in ("matrix.json", "probe.json", "mutants.json", "heldout.json", "solver.json")}
     diffs = _diffs(stored, _measure(pkg))
     return {"matches": not diffs, "diffs": diffs}
@@ -130,7 +130,7 @@ def _write_package(pair: Pair, side: str, pkg: Path) -> Path:
     shutil.rmtree(pkg, ignore_errors=True)
     for d in ("env", "evaluator/tests", "evaluator/evidence/logs", *(f"evaluator/patches/{s}" for s in PATCH_DIRS)):
         (pkg / d).mkdir(parents=True, exist_ok=True)
-    (pkg / "task.md").write_text(pair.tickets[side], newline="\n")
+    (pkg / "task.md").write_text(pair.tickets[side], newline="\n", encoding="utf-8")
     shutil.copy(adapter_click.ROOT / "docker" / "click.Dockerfile", pkg / "env" / "Dockerfile")
     shutil.copy(adapter_click.ROOT / "docker" / "requirements.lock", pkg / "env" / "requirements.lock")
 
@@ -148,12 +148,12 @@ def _write_package(pair: Pair, side: str, pkg: Path) -> Path:
             if src.is_file():  # solver patches are already named <model>_<side>.patch
                 shutil.copy(src, ev / "patches" / sub / src.name)
                 patch_meta[f"{sub}/{src.name}"] = {k: v for k, v in row.items() if k != "path"}
-    (ev / "patches" / "index.json").write_text(json.dumps(patch_meta, indent=2, sort_keys=True))
+    (ev / "patches" / "index.json").write_text(json.dumps(patch_meta, indent=2, sort_keys=True), encoding="utf-8")
 
     (ev / "regression.txt").write_text(
         "Inside env/ (the pinned image): python -m pytest tests/\n\nExcluded identically in every run:\n"
-        + "".join(f"  {t}\n" for t in [*adapter_click.FLAKY, *adapter_click.ENV_EXCLUDED]), newline="\n")
-    (ev / "replay.sh").write_text("#!/bin/sh\n" + REPLAY_SH, newline="\n")
+        + "".join(f"  {t}\n" for t in [*adapter_click.FLAKY, *adapter_click.ENV_EXCLUDED]), newline="\n", encoding="utf-8")
+    (ev / "replay.sh").write_text("#!/bin/sh\n" + REPLAY_SH, newline="\n", encoding="utf-8")
     os.chmod(ev / "replay.sh", 0o755)
     (ev / "meta.json").write_text(json.dumps({
         "pair_id": pid, "side": side, "twin_package": package_name(pid, TWIN[side]),
@@ -162,7 +162,7 @@ def _write_package(pair: Pair, side: str, pkg: Path) -> Path:
         "demo_app": contract.demo_app, "probe": dataclasses.asdict(contract.probe),
         "reference_model": pair.references[side].model, "cost_usd": _cost(pid),
         "gates": [dataclasses.asdict(g) for g in pair.gates if g.detail.get("side") in (side, None)],
-    }, indent=2, sort_keys=True))
+    }, indent=2, sort_keys=True), encoding="utf-8")
 
     logs: list[str] = []
     measured = _measure(pkg, logs)
@@ -170,7 +170,7 @@ def _write_package(pair: Pair, side: str, pkg: Path) -> Path:
     for name, extra in _derived(pair, side, measured, patch_meta).items():
         evidence.setdefault(name, {}).update(extra)
     for name, content in evidence.items():
-        (ev / "evidence" / name).write_text(json.dumps(content, indent=2, sort_keys=True))
+        (ev / "evidence" / name).write_text(json.dumps(content, indent=2, sort_keys=True), encoding="utf-8")
     for log in logs:
         if Path(log).is_file():
             shutil.copy(log, ev / "evidence" / "logs" / Path(log).name)
@@ -190,5 +190,5 @@ def export_pair(pair: Pair, out_dir: Path) -> list[Path]:
         "probe": dataclasses.asdict(pair.contracts["A"].probe),
         "pivots": {s: dataclasses.asdict(pair.contracts[s].pivot()) for s in ("A", "B")},
         "cross_grade": g5.get("cross", {}),
-    }, indent=2, sort_keys=True))
+    }, indent=2, sort_keys=True), encoding="utf-8")
     return written + [link]
