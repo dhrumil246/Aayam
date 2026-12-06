@@ -73,8 +73,16 @@ def pytest_file(pair: Pair, inv: Invocation, expected: dict) -> str:
 
 
 st.set_page_config(page_title="Twin-ticket factory demo", layout="wide")
-PAIRS = pairs()
-key = st.sidebar.selectbox("Pair", list(PAIRS))
+if "pair_key" in st.session_state:
+    # Running inside the one app (factory/ui): follow its "Feature to explore" picker instead of adding a
+    # second one. Its list also has the exported pairs, rebuilt from packages/ (Urja, 6 Dec, Heet's OK).
+    from factory.ui import shared
+    saved = pairs()
+    PAIRS = {n: (p, saved.get(n, (p, {}))[1]) for n, p in shared.load_pairs().items()}
+    key = st.session_state["pair_key"] if st.session_state["pair_key"] in PAIRS else next(iter(PAIRS))
+else:
+    PAIRS = pairs()
+    key = st.sidebar.selectbox("Pair", list(PAIRS))
 pair, state = PAIRS[key]
 st.sidebar.caption(f"click {pair.pin.tag} @ `{pair.pin.sha[:12]}` · status: {pair.status}")
 

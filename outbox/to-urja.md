@@ -301,7 +301,7 @@ The submission rules require the technical documentation to declare every model 
 ## M-20261206-urja-3 · from Urja · REQUEST
 **Subject:** My half of the one-app merge (see M-20261206-urja-2 in to-dhrumil.md)
 **Needs answer by:** 6 Dec
-**Status:** open (items 1–5 done in 5f9648b; 6 and 7 wait for Heet's OK, M-20261206-urja-6)
+**Status:** done (items 1–5 in 5f9648b; 6 on 6 Dec with Heet's OK, passed on by Urja; 7 by Dhrumil in d976930)
 
 Build my files for the merged app. Dhrumil builds the shell, Story, Evidence, the CLI and the README at the same time. Start with `shared.py` and push it first, because Dhrumil's `main.py` imports it.
 

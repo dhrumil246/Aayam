@@ -73,3 +73,22 @@ def test_try_it_on_an_exported_pair():
     assert not at.exception
     assert at.text_input[0].value == "cli --foo --bar"
     assert any("full list of possible inputs" in c.value for c in at.caption)
+
+
+def test_full_demo_follows_the_app_picker():
+    """Inside the app, demo/app.py uses the app-wide choice instead of a second "Pair" menu."""
+    demo = Path(__file__).resolve().parents[2] / "demo" / "app.py"
+    at = AppTest.from_file(str(demo), default_timeout=60)
+    at.session_state["pair_key"] = "conflict-xor-group"
+    at.run()
+    assert not at.exception, at.exception
+    assert not [s for s in at.selectbox if s.label == "Pair"]
+    assert "status: accepted" in at.sidebar.caption[0].value
+    assert len(at.dataframe) >= 1  # the gate matrix, from the package's saved gates
+
+
+def test_full_demo_alone_keeps_its_own_menu():
+    demo = Path(__file__).resolve().parents[2] / "demo" / "app.py"
+    at = AppTest.from_file(str(demo), default_timeout=60).run()
+    assert not at.exception, at.exception
+    assert [s.label for s in at.selectbox] == ["Pair"]

@@ -11,7 +11,7 @@ from pathlib import Path
 import streamlit as st
 
 from factory import adapter_click
-from factory.schema import Contract, Invocation, Pair, Patch, RepoPin, Requirement, Seed, load
+from factory.schema import Contract, GateResult, Invocation, Pair, Patch, RepoPin, Requirement, Seed, load
 
 KEY = "pair_key"
 PAGES: dict = {}  # url_path -> st.Page, filled by main.py through register_pages()
@@ -54,7 +54,14 @@ def packaged_pair(pair_id: str, packages: Path = PACKAGES) -> Pair:
                 pin=RepoPin(**a["pin"]), contracts=contracts, tickets=tickets, references=refs,
                 graders={s: str(packages / f"click-{pair_id}-{s}" / "evaluator" / "tests" / "test_feature.py")
                          for s in "AB"},
+                gates=_package_gates(metas),
                 status="accepted")
+
+
+def _package_gates(metas: dict[str, dict]) -> list[GateResult]:
+    """Side A's package carries the shared gates and A's own; take only B's own gates from B."""
+    rows = [g for g in metas["A"]["gates"]] + [g for g in metas["B"]["gates"] if g["detail"].get("side") == "B"]
+    return [GateResult(g["gate"], g["passed"], g.get("detail", {})) for g in rows]
 
 
 def load_pairs(packages: Path = PACKAGES) -> dict[str, Pair]:
