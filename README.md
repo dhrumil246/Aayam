@@ -1,18 +1,63 @@
 # Aayam: Twin-Ticket Task Factory
 
-Deadline: 6 Dec 2026.
-
 We turn `pallets/click` into new, runnable feature tasks. Tasks come in **twins**: two standalone tickets that differ in one rule. The factory finds the exact case a grader must check to tell them apart, and proves its tests reject plausible wrong implementations.
+
+## Quickstart for reviewers
+
+Needs Python 3.12, git and Docker (running). None of these steps needs an API key. Times are on a laptop; the first Docker build takes about 2 minutes.
+
+```bash
+git clone https://github.com/dhrumil246/Aayam && cd Aayam
+uv venv -p 3.12 .venv && uv pip install -p .venv -e '.[dev,demo]' 'harbor==0.25.*'
+```
+
+1. **Fast tests** (seconds, no Docker):
+   ```bash
+   .venv/bin/python -m pytest
+   ```
+2. **Harbor validation** of every task, using the official nop and oracle commands. Expect `nop` = 0.0 and `oracle` = 1.0, about 3 minutes per run. Our results are in [report/harbor_validation.md](report/harbor_validation.md).
+   ```bash
+   for t in tasks/*/; do
+     .venv/bin/harbor run -p "$t" -a nop    -k 1 -o jobs/nop    --no-delete -y
+     .venv/bin/harbor run -p "$t" -a oracle -k 1 -o jobs/oracle --no-delete -y
+   done
+   ```
+3. **Offline replay** of each task's full evidence: tests, mutants, held-out patches and probe. It makes no model calls, and every package should print `"matches": true`.
+   ```bash
+   for p in packages/*/; do FACTORY_OFFLINE=1 .venv/bin/python -m factory replay "$p"; done
+   ```
+4. **The app:** one page with the story, a guided "try it", the live demo and the evidence report.
+   ```bash
+   .venv/bin/python -m factory ui      # then open http://localhost:8501
+   ```
+5. **Generate a new pair** (needs model keys: `cp .env.example .env`, then fill it in; see "Models and tools used"):
+   ```bash
+   .venv/bin/python -m factory generate --family validation      # prints accepted or the gate that rejected it
+   .venv/bin/python -m factory export <pair_id>                   # packages/click-<pair_id>-A|B
+   .venv/bin/python -m factory.harbor packages/click-<pair_id>-A packages/click-<pair_id>-B   # tasks/
+   ```
+
+On Windows, use `.venv\Scripts\python` and `.venv\Scripts\harbor`, and run the loops in Git Bash or WSL.
+
+**What's where**
+
+| Path | What it is |
+|---|---|
+| [tasks/](tasks/) | The deliverable: 8 tasks (4 twin pairs) in Harbor 0.25 format: `instruction.md`, `task.toml` (40-char `base_commit`), `environment/`, `solution/`, `tests/` with `fail_to_pass.json` and `pass_to_pass.json` |
+| [packages/](packages/) | The same tasks with their full evidence bundle (mutants, held-out patches, logs), for offline replay |
+| [report/](report/) | Harbor validation, replay checks and the evidence report |
+| [docs/handoff/technical-explanation-draft.md](docs/handoff/technical-explanation-draft.md) | Technical explanation: design decisions, assumptions, models, variation strategy, validation evidence, manual interventions |
+| [factory/](factory/) | The pipeline ([pipeline.py](factory/pipeline.py) runs every stage) |
 
 ## Setup
 
 Needs Python 3.12, git, and Docker Desktop (running).
 
 ```bash
-uv venv -p 3.12 .venv && uv pip install -p .venv -e '.[dev,llm]'
+uv venv -p 3.12 .venv && uv pip install -p .venv -e '.[dev,demo]'
 ```
 
-or, without uv: `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev,llm]'`.
+or, without uv: `python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev,demo]'`.
 
 Model settings: `cp .env.example .env` and fill in your key. `.env` is gitignored, and shell variables win over it. It isn't read under pytest, so export the variables in your shell for `pytest -m llm`.
 
@@ -115,19 +160,10 @@ Every model call goes through [factory/llm.py](factory/llm.py) and is logged to 
 - 24 click pager tests that need the `less` binary are excluded (`adapter_click.ENV_EXCLUDED`).
 - The sensitivity experiment covers few models and pairs. It's a demonstration, not a benchmark result.
 
-## Team: start here
+## License
 
-1. Read [AGENTS.md](AGENTS.md): who owns which files, shared interfaces, branch and test rules, key dates.
-   Then read your messages in [outbox/](outbox/) (`to-<your-name>.md` and `decisions.md`). Check them at the start of every session.
-2. Read your own plan and hand it to your coding agent:
+The factory is MIT-licensed ([LICENSE](LICENSE)). Generated tasks modify `pallets/click`, which is BSD-3-Clause; each task's `task.toml` records that licence.
 
-   | Person | Role | Plan |
-   |---|---|---|
-   | Dhrumil | Repo, sandbox, worker, pipeline, CLI | [docs/agents/dhrumil.md](docs/agents/dhrumil.md) |
-   | Akshat | Features, contracts, tickets, reference patches | [docs/agents/akshat.md](docs/agents/akshat.md) |
-   | Urja | Graders, search, validation, Milestone M1 | [docs/agents/urja.md](docs/agents/urja.md) |
-   | Heet | Held-out patches, blind solver, diagnosis, export and replay, report, demo | [docs/agents/heet.md](docs/agents/heet.md) |
+## Contributing
 
-3. The full design is in [docs/design.md](docs/design.md) (also [docs/design.html](docs/design.html) for reading in a browser).
-4. Shared data types live in [factory/schema.py](factory/schema.py).
-5. Branch as `feat/<name>-<topic>` and open small PRs against `main`.
+Who owns which files, and the branch and test rules, are in [AGENTS.md](AGENTS.md). Team decisions are in [outbox/decisions.md](outbox/decisions.md).

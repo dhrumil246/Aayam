@@ -243,7 +243,7 @@ const DATA = {
   models: ["DeepSeek v4.1 Flash", "Gemini 3.5 Flash-Lite"],      // runs/sensitivity_*.json: both pivot_miss
   packages: { a: "click-conflict-format-flags-A", b: "click-conflict-format-flags-B" },
   replay: "matches ✓",
-  runs: {"attempted": 20, "accepted": 1, "inProgress": 3, "calls": 435, "usd": 0.17, "tests": 262, "rejected": [["Realism (G9)", 5], ["Contract checks", 5], ["Mutants survived (G6)", 2], ["Twins expect the same", 1], ["Pass-after (G2)", 1], ["Novelty (G8)", 1], ["Traceability (G7)", 1]]},
+  runs: {"attempted": 54, "accepted": 4, "inProgress": 4, "calls": 1189, "usd": 0.64, "tests": 301, "rejected": [["Realism (G9)", 12], ["Contract checks", 8], ["Pass-after (G2)", 6], ["Twins expect the same", 4], ["Reference patches", 3], ["Held-out patches (stage error)", 3], ["Novelty (G8)", 3], ["Twin separation (G5)", 3], ["Mutants survived (G6)", 2], ["Hidden tests (stage error)", 1], ["Traceability (G7)", 1]]},
 };
 const setAll = (sel, v) => document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
 setAll(".d-initial", DATA.heldout.initialAccepted); setAll(".d-final", DATA.heldout.finalAccepted);
