@@ -54,18 +54,35 @@ def build_report(runs_dir: Path, out: Path) -> Path:
             costs[row.get("pair_id")] += row.get("usd", 0)
 
     # 1. Headline: held-out wrong patches accepted by initial vs final graders.
-    g6h = [g.detail for p, _ in entries for g in p.gates if g.gate == "G6h"]
+    sides = [(f'{p.seed.pair_id} {g.detail.get("side")}', g.detail) for p, _ in entries for g in p.gates
+             if g.gate == "G6h"]
+    g6h = [d for _, d in sides]
+    # A side whose initial grader also rejected the correct reference rejected everything: its initial
+    # count isn't evidence, so the side is left out of both counts and named in a note instead.
+    compared = [d for d in g6h if d.get("initial_passes_reference") is not False]
+    broken = [(n, d) for n, d in sides if d.get("initial_passes_reference") is False]
     # None = the only valid alternative turned out wrong (G6h note): no evidence either way, so not counted
     alts = [d["valid_alt_passes"] for d in g6h if d.get("valid_alt_passes") is not None]
     headline = '<div class="headline">' + "".join(
         f'<div class="stat"><b>{v}</b><span>{escape(k)}</span></div>' for k, v in [
-            ("held-out wrong patches accepted by the initial graders", sum(d.get("initial_accepted_wrong", 0) for d in g6h)),
-            ("accepted by the final graders", sum(d.get("final_accepted_wrong", 0) for d in g6h)),
+            ("held-out wrong patches accepted by the initial graders", sum(d.get("initial_accepted_wrong", 0) for d in compared)),
+            ("accepted by the final graders", sum(d.get("final_accepted_wrong", 0) for d in compared)),
             ("valid alternatives accepted by the final graders", f"{sum(map(bool, alts))}/{len(alts)}" if alts else "none yet"),
             ("pairs accepted / attempted", f"{len(accepted)}/{len(entries)}"),
         ]) + "</div>"
+    notes = [f"Left out of both counts: {escape(n)}. Its initial grader also rejected the correct solution, so its "
+             f"rejections aren't evidence; its final grader accepts {d.get('final_accepted_wrong', 0)} held-out wrong "
+             "patch(es)." for n, d in broken]
+    for n, d in sides:
+        worse = [r for r in d.get("per_patch", {}).values() if r.get("kind") == "heldout_wrong"
+                 and "verdict" not in r and r.get("final") and r.get("initial") is False]
+        if worse and d.get("initial_passes_reference") is None:
+            notes.append(f"{escape(n)}: the final grader accepts {len(worse)} held-out wrong patch(es) the initial "
+                         "grader rejected. This run predates the check of the initial grader against the correct "
+                         "solution, so whether that rejection was evidence isn't recorded.")
     parts = [_section("Held-out result (headline)", headline + '<p class="note">Held-out patches were written from '
-                      "the ticket only, before any reference existed, and never fed a grader repair.</p>")]
+                      "the ticket only, before any reference existed, and never fed a grader repair.</p>"
+                      + "".join(f'<p class="note">{t}</p>' for t in notes))]
 
     # 2. Pairs and their status; drafts greyed with their current stage.
     rows, classes = [], []

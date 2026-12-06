@@ -43,3 +43,29 @@ def test_report_offline(pair, tmp_path):
     assert "mutant_A_R1.patch" in html and "the mutant meets everything the ticket requires" in html
     assert "<code>--bar --foo</code>" in html  # why a survivor was excused, with its distinguishing input
     assert "<script" not in html
+
+
+def _g6h_report(pair, tmp_path, details):
+    runs = tmp_path / "runs"
+    pair.gates = [GateResult("G6h", True, d) for d in details]
+    save(pair, runs / pair.seed.pair_id / "pair.json")
+    return build_report(runs, tmp_path / "report" / "index.html").read_text(encoding="utf-8")
+
+
+def test_headline_leaves_out_an_initial_grader_that_rejects_the_reference(pair, tmp_path):
+    html = _g6h_report(pair, tmp_path, [
+        {"side": "A", "initial_accepted_wrong": 2, "final_accepted_wrong": 0, "initial_passes_reference": True},
+        {"side": "B", "initial_accepted_wrong": 0, "final_accepted_wrong": 1, "initial_passes_reference": False},
+    ])
+    assert re.search(r"<b>2</b><span>held-out wrong patches accepted by the initial graders", html)
+    assert re.search(r"<b>0</b><span>accepted by the final graders", html)
+    assert f"Left out of both counts: {pair.seed.pair_id} B" in html and "accepts 1 held-out wrong" in html
+
+
+def test_headline_flags_a_regression_from_an_older_run(pair, tmp_path):
+    per_patch = {"w1": {"kind": "heldout_wrong", "initial": False, "final": True},
+                 "w2": {"kind": "heldout_wrong", "initial": False, "final": False}}
+    html = _g6h_report(pair, tmp_path, [
+        {"side": "B", "initial_accepted_wrong": 0, "final_accepted_wrong": 1, "per_patch": per_patch}])
+    assert re.search(r"<b>1</b><span>accepted by the final graders", html)
+    assert f"{pair.seed.pair_id} B: the final grader accepts 1 held-out wrong patch(es) the initial" in html

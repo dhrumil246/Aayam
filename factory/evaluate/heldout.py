@@ -109,6 +109,10 @@ def g6h_heldout(pair: Pair, side: str, patches: list[Patch]) -> GateResult:
         "valid_alt_passes": bool(usable) and all(r.get("final") for r in usable),
         "per_patch": per_patch,
     }
+    if initial != final:
+        # An initial grader that also rejects the correct reference rejects everything, so its
+        # "initial_accepted_wrong" isn't evidence; the report leaves such sides out of the comparison.
+        detail["initial_passes_reference"] = _accepts(pair, initial, pair.references[side])
     passed = detail["valid_alt_passes"]
     if alts and not usable:  # no evidence either way about the grader on a correct alternative
         detail["valid_alt_passes"], passed = None, True

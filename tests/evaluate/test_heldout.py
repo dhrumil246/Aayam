@@ -121,3 +121,11 @@ def test_g6h_valid_alt_the_ticket_allows_still_fails_the_gate(pair, fake_sandbox
     monkeypatch.setattr(heldout.diagnose, "judge",
                         lambda ticket, f, demo_app="": {"ticket_decides": True, "allowed_2": True})
     assert not heldout.g6h_heldout(pair, "A", patches).passed  # a correct alternative was rejected
+
+
+def test_g6h_records_whether_the_initial_grader_passes_the_reference(pair, fake_sandbox, tmp_path, failing):
+    patches = _g6h_setup(pair, fake_sandbox, tmp_path, failing)
+    assert heldout.g6h_heldout(pair, "A", patches).detail["initial_passes_reference"] is True
+    ref = Path(pair.references["A"].path).name
+    fake_sandbox["grades"][ref, "test_A_initial.py"] = failing("t.py::test_new__R2__x")  # a broken initial test
+    assert heldout.g6h_heldout(pair, "A", patches).detail["initial_passes_reference"] is False
